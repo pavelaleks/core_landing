@@ -37,7 +37,8 @@ function participationHtml(summary) {
     (note ? '<p class="small muted">' + note + '</p>' : '') +
     '<button type="button" class="btn ' + (state.enabled ? 'btn-ghost' : 'btn-primary') + ' btn-sm" id="rankingToggle"' + (state.canEnable ? '' : ' disabled') + '>' +
     (state.enabled ? 'Выключить участие' : state.needsFee ? 'Участвовать · ' + RANKING_FEE + ' коинов' : 'Включить участие') + '</button>' +
-    (!state.canEnable ? '<p class="small muted">Недостаточно коинов: нужно ' + RANKING_FEE + '.</p>' : '') +
+    (state.canEnable ? '' : !state.verified ? '<p class="small muted">Участие откроется после подтверждения профиля командой CORE.</p>'
+      : '<p class="small muted">Недостаточно коинов: нужно ' + RANKING_FEE + '.</p>') +
     '<p id="rankingMessage" class="auth-message" role="status" aria-live="polite"></p></div>';
 }
 

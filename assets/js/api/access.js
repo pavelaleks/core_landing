@@ -60,7 +60,9 @@ export async function deleteGrant(id) {
 }
 
 export function listMyGrants() { return rpc("my_access_grants"); }
-export function getGrantedProduct(grantId) { return rpc("get_granted_product", { p_grant: grantId }); }
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/* A damaged link is not a grant id: answer "no grant" instead of a database error. */
+export async function getGrantedProduct(grantId) { return UUID.test(grantId) ? rpc("get_granted_product", { p_grant: grantId }) : null; }
 
 export function grantActive(grant, now = new Date()) {
   return !grant.expires_at || new Date(grant.expires_at) > now;

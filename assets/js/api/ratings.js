@@ -54,7 +54,10 @@ export function participationState(summary, today = new Date().toISOString().sli
   const paid = Boolean(paidUntil && paidUntil > today);
   const enabled = Boolean(summary?.ranking_enabled);
   const balance = Number(summary?.coin_balance || 0);
-  return { enabled, paid, paidUntil, balance, needsFee: !enabled && !paid, canEnable: enabled || paid || balance >= RANKING_FEE };
+  // Only profiles verified by CORE join the public ranking; switching off is always allowed.
+  const verified = summary?.is_verified !== false;
+  return { enabled, paid, paidUntil, balance, verified, needsFee: !enabled && !paid,
+    canEnable: enabled || (verified && (paid || balance >= RANKING_FEE)) };
 }
 
 export function ratingErrorMessage(error) {

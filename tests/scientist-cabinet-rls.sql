@@ -214,7 +214,32 @@ do $$ begin
     raise exception 'Monthly fee was not charged';
   end if;
 end $$;
-select public.coin_apply(current_setting('core_sci.s')::uuid, -75, 'adjustment');
+-- The daily job missed several months: one fee, the next date after today, no catch-up charges.
+update public.coin_transactions set period = period - 100 where reason = 'ranking_fee' and user_id = current_setting('core_sci.s')::uuid;
+update public.profiles set ranking_paid_until = current_date - 70 where user_id = current_setting('core_sci.s')::uuid;
+-- Separate statements: a check in the same statement as the charge would read the snapshot taken before it.
+do $$ begin
+  if public.charge_ranking_fees() <> 1 then raise exception 'Missed days should give one fee'; end if;
+end $$;
+do $$ begin
+  if (select coin_balance from public.profiles where user_id = current_setting('core_sci.s')::uuid) <> 70
+    or (select ranking_paid_until from public.profiles where user_id = current_setting('core_sci.s')::uuid) <= current_date then
+    raise exception 'Missed days were charged more than once';
+  end if;
+end $$;
+-- A participant who switched off before the job runs is not charged.
+update public.coin_transactions set period = period - 31 where reason = 'ranking_fee' and user_id = current_setting('core_sci.s')::uuid;
+update public.profiles set ranking_paid_until = current_date, ranking_enabled = false where user_id = current_setting('core_sci.s')::uuid;
+do $$ begin
+  if public.charge_ranking_fees() <> 0 then raise exception 'A switched-off participant was charged'; end if;
+end $$;
+do $$ begin
+  if (select coin_balance from public.profiles where user_id = current_setting('core_sci.s')::uuid) <> 70 then
+    raise exception 'A switched-off participant lost coins';
+  end if;
+end $$;
+update public.profiles set ranking_enabled = true where user_id = current_setting('core_sci.s')::uuid;
+select public.coin_apply(current_setting('core_sci.s')::uuid, -65, 'adjustment');
 -- Simulate a month passing: earlier fees move back, today becomes the paid-until date.
 update public.coin_transactions set period = period - 31 where reason = 'ranking_fee' and user_id = current_setting('core_sci.s')::uuid;
 update public.profiles set ranking_paid_until = current_date where user_id = current_setting('core_sci.s')::uuid;
@@ -233,6 +258,43 @@ begin
     raise exception 'Joined the ranking with 5 coins';
   exception when raise_exception then null;
   end;
+end $$;
+
+-- Only profiles verified by CORE join the public ranking ---------------------------------------
+reset role;
+select set_config('core_sci.u', gen_random_uuid()::text, true);
+insert into auth.users (id, email) values (current_setting('core_sci.u')::uuid, 'core-sci-u@example.invalid');
+insert into public.profiles (user_id, name, organization_id, role)
+select current_setting('core_sci.u')::uuid, 'Test u', id, 'contributor' from public.organizations where type = 'university' order by id limit 1;
+set local role authenticated;
+select set_config('request.jwt.claims', jsonb_build_object('sub', current_setting('core_sci.u'), 'role', 'authenticated')::text, true);
+do $$ begin
+  if (public.my_rating_summary()->>'is_verified')::boolean then raise exception 'Summary should report an unverified profile'; end if;
+  begin
+    perform public.set_ranking_participation(true);
+    raise exception 'An unverified profile joined the ranking';
+  exception when insufficient_privilege then null;
+  end;
+  if (select coin_balance from public.profiles where user_id = auth.uid()) <> 50 then raise exception 'Refused joining charged coins'; end if;
+end $$;
+reset role;
+update public.profiles set ranking_enabled = true, ranking_paid_until = current_date + 10 where user_id = current_setting('core_sci.u')::uuid;
+do $$ begin
+  if exists (select 1 from jsonb_array_elements(public.scientist_ranking()) r where r->>'name' = 'Test u') then raise exception 'Unverified profile is listed'; end if;
+end $$;
+
+-- Deleting several published products of one owner keeps the ledger valid ---------------------------
+with made as (
+  insert into public.datasets (owner_id, organization_id, title, description, product_type, license_id, publication_status)
+  select user_id, organization_id, '{"ru":"Удаляемый"}', '{"ru":"Описание"}', 'dataset', 'metadata-only', 'published'
+  from public.profiles cross join generate_series(1, 2) where user_id = current_setting('core_sci.u')::uuid
+  returning id)
+select count(*) from made;
+delete from public.datasets where owner_id = current_setting('core_sci.u')::uuid;
+do $$ begin
+  if (select count(*) from public.coin_transactions where user_id = current_setting('core_sci.u')::uuid and reason = 'first_publication') <> 2 then
+    raise exception 'Publication bonuses of deleted products should stay in the ledger';
+  end if;
 end $$;
 
 -- Admin panel sees and edits the product type ------------------------------------------------------

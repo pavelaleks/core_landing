@@ -229,6 +229,10 @@ test("ranking participation: fee only without a paid period, paid period survive
   const on = api.participationState({ coin_balance: 0, ranking_enabled: true, ranking_paid_until: "2027-02-01" }, today);
   assert.equal(on.enabled, true);
   assert.equal(on.canEnable, true);
+  const unverified = api.participationState({ coin_balance: 50, ranking_enabled: false, is_verified: false }, today);
+  assert.equal(unverified.verified, false);
+  assert.equal(unverified.canEnable, false);
+  assert.equal(api.participationState({ coin_balance: 0, ranking_enabled: true, is_verified: false }, today).canEnable, true);
   assert.equal(api.ratingErrorMessage({ code: "P0001", message: "Недостаточно коинов" }), "Недостаточно коинов");
   assert.equal(api.ratingErrorMessage({ code: "23514", message: "internal" }), null);
 });
@@ -303,6 +307,7 @@ test("access requests need a contact, keep the name optional and reuse the retry
   assert.equal(new Date(api.grantExpiry("2027-03-01")).getDate(), 1);
   assert.equal(api.grantActive({ expires_at: null }), true);
   assert.equal(api.grantActive({ expires_at: "2020-01-01T00:00:00Z" }), false);
+  assert.equal(await api.getGrantedProduct("not-a-grant"), null);
 });
 
 test("owner sees a grant form only for signed-in requesters; grant card shows metadata without content", async () => {

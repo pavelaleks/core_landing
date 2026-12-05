@@ -31,8 +31,10 @@ create table public.coin_transactions (
   created_at timestamptz not null default now()
 );
 -- One bonus per profile, one publication bonus per product, one fee per paid period.
+-- A publication bonus of a deleted product (dataset_id set to null) leaves the index, so deleting a second product works.
 create unique index coin_transactions_once on public.coin_transactions
-  (user_id, reason, coalesce(dataset_id, ''), coalesce(period, 'infinity'::date)) where reason <> 'adjustment';
+  (user_id, reason, coalesce(dataset_id, ''), coalesce(period, 'infinity'::date))
+  where reason <> 'adjustment' and not (reason = 'first_publication' and dataset_id is null);
 create index coin_transactions_user_idx on public.coin_transactions(user_id, created_at desc);
 comment on table public.coin_transactions is 'Coin ledger. Repeats of the same reason, product and period are ignored.';
 
@@ -280,6 +282,9 @@ begin
     update public.profiles set ranking_enabled = false where user_id = uid;
     return;
   end if;
+  if not exists (select 1 from public.profiles p where p.user_id = uid and p.is_verified) then
+    raise exception 'Участие в рейтинге откроется после подтверждения профиля командой CORE' using errcode = '42501';
+  end if;
   -- An already paid period works again without a new fee.
   if paid_until is not null and paid_until > current_date then
     update public.profiles set ranking_enabled = true where user_id = uid;
@@ -294,29 +299,33 @@ end;
 $$;
 
 -- Daily job: charges 10 coins on the paid-until date, or turns participation off.
+-- One fee per run: days missed by the job are not charged, the next date is the first anchor date after today.
 create function public.charge_ranking_fees() returns integer
 language plpgsql volatile security definer set search_path = '' as $$
-declare participant uuid; due date; anchor integer; charged integer := 0;
+declare participant uuid; due date; anchor integer; enabled boolean; verified boolean; charged integer := 0;
 begin
   for participant in select user_id from public.profiles where ranking_enabled and ranking_paid_until <= current_date loop
-    loop
-      select p.ranking_paid_until, p.ranking_anchor_day into due, anchor from public.profiles p where p.user_id = participant for update;
-      exit when due > current_date;
-      if public.is_scientist(participant) and public.coin_apply(participant, -10, 'ranking_fee', null, due) then
-        update public.profiles set ranking_paid_until = public.next_billing_date(due, anchor) where user_id = participant;
-        charged := charged + 1;
-      else
-        update public.profiles set ranking_enabled = false where user_id = participant;
-        exit;
-      end if;
-    end loop;
+    -- Re-read under the lock: the user may have switched participation off after the list was taken.
+    select p.ranking_paid_until, p.ranking_anchor_day, p.ranking_enabled, p.is_verified into due, anchor, enabled, verified
+    from public.profiles p where p.user_id = participant for update;
+    continue when not enabled or due > current_date;
+    if verified and public.is_scientist(participant) and public.coin_apply(participant, -10, 'ranking_fee', null, due) then
+      loop
+        due := public.next_billing_date(due, anchor);
+        exit when due > current_date;
+      end loop;
+      update public.profiles set ranking_paid_until = due where user_id = participant;
+      charged := charged + 1;
+    else
+      update public.profiles set ranking_enabled = false where user_id = participant;
+    end if;
   end loop;
   return charged;
 end;
 $$;
 
 -- 12. Reading functions ------------------------------------------------------------------
--- Public scientist ranking: only opted-in, paid participants and only public figures.
+-- Public scientist ranking: only opted-in, paid, CORE-verified participants and only public figures.
 create function public.scientist_ranking() returns jsonb
 language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(to_jsonb(r) order by r.place), '[]'::jsonb) from (
@@ -326,7 +335,7 @@ language sql stable security definer set search_path = '' as $$
     from public.profiles p
     join public.organizations o on o.id = p.organization_id
     cross join lateral public.owner_rating_counts(p.user_id) c
-    where p.ranking_enabled and p.ranking_paid_until > current_date and o.type = 'university' and p.role = 'contributor'
+    where p.ranking_enabled and p.ranking_paid_until > current_date and p.is_verified and o.type = 'university' and p.role = 'contributor'
   ) r;
 $$;
 
@@ -334,9 +343,9 @@ $$;
 create function public.my_rating_summary() returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
-    'is_scientist', public.is_scientist(p.user_id), 'coin_balance', p.coin_balance,
+    'is_scientist', public.is_scientist(p.user_id), 'is_verified', p.is_verified, 'coin_balance', p.coin_balance,
     'ranking_enabled', p.ranking_enabled, 'ranking_paid_until', p.ranking_paid_until,
-    'ranking_listed', p.ranking_enabled and p.ranking_paid_until > current_date,
+    'ranking_listed', p.ranking_enabled and p.ranking_paid_until > current_date and p.is_verified,
     'with_doi', c.with_doi, 'without_doi', c.without_doi, 'likes', c.likes, 'activity', null, 'demand', null)
   from public.profiles p cross join lateral public.owner_rating_counts(p.user_id) c
   where p.user_id = (select auth.uid());
