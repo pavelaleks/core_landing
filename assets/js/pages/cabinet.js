@@ -9,6 +9,7 @@ import { organizationName } from "../api/organizations.js";
 import { databaseMessage } from "../api/query.js";
 import { createDatasetRecords } from "./dataset-records.js";
 import { initDatasetNavigation } from "../ui/navigation.js";
+import { createAccessRequestPages } from "./access-requests.js";
 
 export function initCabinet() {
   initDatasetNavigation();
@@ -31,7 +32,10 @@ export function initCabinet() {
       catch { store.auth.notice = "Не удалось загрузить каталог для избранного. Повторите добавление из каталога."; }
     }
     if (favorite && store.load().user && (getCatalog() || []).some(item => item.id === favorite) && !store.favoriteIds().includes(favorite)) store.toggleFavorite(favorite);
-    const destination = favorite ? "#favorites" : "#account";
+    // A grant link opened before signing in continues after the login.
+    let pendingGrant = "";
+    try { pendingGrant = sessionStorage.getItem("core-grant-after-login") || ""; sessionStorage.removeItem("core-grant-after-login"); } catch {}
+    const destination = favorite ? "#favorites" : /^#grant\//.test(pendingGrant) ? pendingGrant : "#account";
     favorite = "";
     go(destination);
     finishingLogin = false;
@@ -56,13 +60,14 @@ export function initCabinet() {
   }
   const pages = createAuthAccountPages({ store, auth, view, go, onLogin, getProfileState, onProfileSaved: refreshProfile });
   const records = createDatasetRecords({ store, view, go, getProfileState });
+  const access = createAccessRequestPages({ view, store });
   const { vFavorites } = createAccountPages({ store, view, DS: [], UNIS: [], go, home: () => "#account" });
 
   function header() {
     const user = store.load().user, nav = document.getElementById("nav"), who = document.getElementById("who");
     nav.hidden = who.hidden = !user;
     if (!user) { nav.innerHTML = who.innerHTML = ""; return; }
-    nav.innerHTML = '<a href="#account"' + (location.hash === "#account" ? ' class="on"' : "") + '>Мой аккаунт</a><a href="#datasets">Мои датасеты</a>' +
+    nav.innerHTML = '<a href="#account"' + (location.hash === "#account" ? ' class="on"' : "") + '>Мой аккаунт</a><a href="#datasets">Мои продукты</a><a href="#access">Доступ</a>' +
       (user.role === "buyer" ? '<a href="#favorites">Избранное</a>' : "") + '<a href="' + esc(store.catalogUrl("ru")) + '">Общий каталог</a>';
     who.innerHTML = '<span class="lbl" title="' + esc(user.org || user.email) + '">' + esc(user.org || user.email) + '</span><button type="button" id="logout" class="mvp-link">Выйти</button>';
     document.getElementById("logout").onclick = async event => {
@@ -73,7 +78,7 @@ export function initCabinet() {
   }
 
   function render() {
-    if (lastHash !== location.hash) { records.cancel(); lastHash = location.hash; }
+    if (lastHash !== location.hash) { records.cancel(); access.cancel(); lastHash = location.hash; }
     const sessionUser = store.load().user;
     if (sessionUser && profile.userId === sessionUser.id && profile.data) {
       // Legacy UI labels only. Database policies always use the trusted profile.
@@ -101,6 +106,7 @@ export function initCabinet() {
     if (!user) {
       if (profile.userId) { profileRevision++; profile = { userId: null, status: "idle", data: null }; }
       if (hash === "#reset-password") { pages.vResetPassword(); return; }
+      if (hash.startsWith("#grant/")) { try { sessionStorage.setItem("core-grant-after-login", hash); } catch {} }
       if (/^#(?:login|register)(?:\/|$)/.test(hash)) pages.vLogin(hash.startsWith("#register"));
       else go("#login");
       return;
@@ -117,6 +123,10 @@ export function initCabinet() {
     if (favorite && !finishingLogin && /^#(?:login|register|account)(?:\/|$)/.test(hash)) { onLogin(); return; }
     if (publicMatch) { try { records.vDetails(decodeURIComponent(publicMatch[1])); } catch { go("#datasets"); } }
     else if (hash === "#datasets") records.vList();
+    else if (hash === "#access") access.vAccess();
+    else if (hash.startsWith("#grant/")) {
+      try { access.vGrant(decodeURIComponent(hash.slice(7))); } catch { go("#access"); }
+    }
     else if (hash === "#datasets/new") records.vEditor();
     else if (hash.startsWith("#datasets/edit/")) {
       try {

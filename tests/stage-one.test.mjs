@@ -205,3 +205,121 @@ test("license labels are localized and full texts resolve only to installed docu
   assert.equal(api.licenseUrl({ document_path: "https://example.org/other" }), "");
   assert.equal(api.licenseUrl({ document_path: "documents/../private.html" }), "");
 });
+
+test("product type defaults to dataset, survives edits and rejects unknown values", async () => {
+  const api = await moduleAt("assets/js/api/datasets.js");
+  assert.equal(api.datasetFields({ title: "Название", description: "Описание" }).product_type, "dataset");
+  assert.equal(api.datasetFields({ title: "Название", description: "Описание" }, "ru", { product_type: "software" }).product_type, "software");
+  assert.equal(api.datasetFields({ title: "Название", description: "Описание", product_type: "article" }, "ru", { product_type: "software" }).product_type, "article");
+  assert.throws(() => api.datasetFields({ title: "Название", description: "Описание", product_type: "video" }), /тип продукта/);
+});
+
+test("ranking participation: fee only without a paid period, paid period survives a zero balance", async () => {
+  const api = await moduleAt("assets/js/api/ratings.js");
+  const today = "2027-01-15";
+  const off = api.participationState({ coin_balance: 50, ranking_enabled: false }, today);
+  assert.equal(off.needsFee, true);
+  assert.equal(off.canEnable, true);
+  const poor = api.participationState({ coin_balance: 9, ranking_enabled: false, ranking_paid_until: "2027-01-15" }, today);
+  assert.equal(poor.needsFee, true);
+  assert.equal(poor.canEnable, false);
+  const paid = api.participationState({ coin_balance: 0, ranking_enabled: false, ranking_paid_until: "2027-02-01" }, today);
+  assert.equal(paid.needsFee, false);
+  assert.equal(paid.canEnable, true);
+  const on = api.participationState({ coin_balance: 0, ranking_enabled: true, ranking_paid_until: "2027-02-01" }, today);
+  assert.equal(on.enabled, true);
+  assert.equal(on.canEnable, true);
+  assert.equal(api.ratingErrorMessage({ code: "P0001", message: "Недостаточно коинов" }), "Недостаточно коинов");
+  assert.equal(api.ratingErrorMessage({ code: "23514", message: "internal" }), null);
+});
+
+test("cabinet journals name the metric, the change and the product, and escape titles", async () => {
+  const ui = await moduleAt("assets/js/ui/account-ratings.js", { window: { CORE_CONFIG: { supabase: { url: "https://example.test", publishableKey: "sb_publishable_test" } } } });
+  const events = ui.ratingEventsTable([{ metric: "productivity_doi", old_value: 0, new_value: 1, reason: "doi_added", created_at: "2027-01-15T10:00:00Z", product: { title: { ru: "<b>Статья</b>" } } }]);
+  assert.match(events, /Продуктивность · с DOI/);
+  assert.match(events, /0 → 1/);
+  assert.match(events, /Появление DOI · &lt;b&gt;Статья&lt;\/b&gt;/);
+  assert.match(ui.ratingEventsTable([]), /Изменений пока нет/);
+  const coins = ui.coinTable([{ amount: -10, reason: "ranking_fee", balance_after: 90, created_at: "2027-01-15T10:00:00Z" }, { amount: 50, reason: "profile_bonus", balance_after: 100, created_at: "2027-01-14T10:00:00Z" }]);
+  assert.match(coins, /Участие в рейтинге учёных<\/td><td>−10<\/td><td>90/);
+  assert.match(coins, /\+50/);
+  const cards = ui.metricCards({ with_doi: 2, without_doi: 3, likes: 4 });
+  assert.match(cards, /Нет данных/);
+  assert.match(cards, /Коммуникативный<\/dt><dd><span class="muted">—/);
+});
+
+test("like button: pressed state, owner sees the count only, labels in three languages", async () => {
+  const ui = await moduleAt("assets/js/ui/like-button.js", { window: { CORE_CONFIG: { supabase: { url: "https://example.test", publishableKey: "sb_publishable_test" } } } });
+  const liked = ui.likeButtonHtml({ liked: true, count: 1200, owner: false }, "ru");
+  assert.match(liked, /aria-pressed="true"/);
+  assert.match(liked, /♥/);
+  assert.match(liked, /Вам нравится/);
+  assert.doesNotMatch(liked, /disabled/);
+  const own = ui.likeButtonHtml({ liked: false, count: 3, owner: true }, "en");
+  assert.match(own, / disabled/);
+  assert.match(own, /Likes of your product/);
+  assert.match(ui.likeButtonHtml({ liked: false, count: 0, owner: false }, "uz"), /Yoqdi/);
+});
+
+test("likes call the server toggle and count, and read only the user's own like", async () => {
+  const calls = [];
+  const client = {
+    rpc: async (name, args) => { calls.push([name, args.p_dataset]); return { data: name === "toggle_product_like" ? true : 7, error: null }; },
+    from: table => { const query = { select: () => query, eq: (column, value) => { calls.push([table, column, value]); return query; }, maybeSingle: async () => ({ data: { dataset_id: "DS-1" }, error: null }) }; return query; },
+  };
+  const api = await moduleAt("assets/js/api/ratings.js", { window: { CORE_CONFIG: { supabase: { url: "https://example.test", publishableKey: "sb_publishable_test" } } }, supabase: { createClient: () => client } });
+  assert.equal(await api.toggleLike("DS-1"), true);
+  assert.equal(await api.likeCount("DS-1"), 7);
+  assert.equal(await api.hasMyLike("DS-1"), true);
+  assert.deepEqual(calls, [["toggle_product_like", "DS-1"], ["product_like_count", "DS-1"], ["product_likes", "dataset_id", "DS-1"]]);
+});
+
+test("scientist ranking rows: localized organization, numbers, escaped names, empty state", async () => {
+  const ui = await moduleAt("assets/js/ui/scientist-ranking.js");
+  const row = { place: 1, name: "<i>Иванова</i>", organization_id: "UNI-UZ-0001", organization_name: "Base", name_ru: "Университет", name_en: "University", name_uz: "Universiteti", with_doi: 1200, without_doi: 2, likes: 3 };
+  const ru = ui.scientistRows([row], "ru");
+  assert.match(ru, /&lt;i&gt;Иванова&lt;\/i&gt;/);
+  assert.match(ru, /ru\/organization\.html\?id=UNI-UZ-0001">Университет</);
+  assert.match(ru, /<td>1\s200<\/td>/);
+  assert.match(ru, /Нет данных/);
+  assert.match(ui.scientistRows([row], "en"), /organization\.html\?id=UNI-UZ-0001">University<.*1,200/);
+  assert.match(ui.scientistRows([{ ...row, name_uz: null }], "uz"), />Base</);
+  assert.match(ui.scientistRows([], "uz"), /ishtirokchilar yoʻq/);
+});
+
+test("access requests need a contact, keep the name optional and reuse the retry id", async () => {
+  const saved = new Map();
+  const client = { from: table => {
+    assert.equal(table, "access_requests");
+    return { insert: async row => saved.has(row.id) ? { error: { code: "23505" } } : (saved.set(row.id, row), { error: null }) };
+  } };
+  const api = await moduleAt("assets/js/api/access.js", { window: { CORE_CONFIG: { supabase: { url: "https://example.test", publishableKey: "sb_publishable_test" } } }, supabase: { createClient: () => client } });
+  assert.throws(() => api.accessRequestRecord({ contact: "  " }, "DS-1", "id"), /contact/);
+  await api.sendAccessRequest({ contact: " @person ", message: " Для исследования " }, "DS-1", "retry-id");
+  await api.sendAccessRequest({ contact: " @person ", message: " Для исследования " }, "DS-1", "retry-id");
+  assert.equal(saved.size, 1);
+  assert.deepEqual({ ...saved.get("retry-id") }, { id: "retry-id", dataset_id: "DS-1", name: "", contact: "@person", message: "Для исследования" });
+  assert.equal(api.grantExpiry(""), null);
+  assert.equal(new Date(api.grantExpiry("2027-03-01")).getDate(), 1);
+  assert.equal(api.grantActive({ expires_at: null }), true);
+  assert.equal(api.grantActive({ expires_at: "2020-01-01T00:00:00Z" }), false);
+});
+
+test("owner sees a grant form only for signed-in requesters; grant card shows metadata without content", async () => {
+  const pages = await moduleAt("assets/js/pages/access-requests.js", { window: { CORE_CONFIG: { supabase: { url: "https://example.test", publishableKey: "sb_publishable_test" } } } });
+  const store = { cabinetUrl: hash => "https://example.test/app/index.html" + hash };
+  const base = { id: "R1", dataset_id: "DS-1", contact: "<b>@x</b>", message: "", created_at: "2027-01-15T10:00:00Z", product: { title: { ru: "Статья" } } };
+  const anonymous = pages.requestCard({ ...base, name: "", requester_id: null }, [], store);
+  assert.match(anonymous, /Анонимный запрос/);
+  assert.match(anonymous, /&lt;b&gt;@x/);
+  assert.doesNotMatch(anonymous, /data-grant-form/);
+  const signedIn = pages.requestCard({ ...base, name: "Аня", requester_id: "U2" }, [{ id: "G1", request_id: "R1", level: "partial", expires_at: null }], store);
+  assert.match(signedIn, /data-grant-form="R1"/);
+  assert.match(signedIn, /Частичный · без срока/);
+  assert.match(signedIn, /#grant\/G1/);
+  const card = pages.grantedCard({ id: "DS-1", product_type: "software", level: "full", expires_at: null, title: { ru: "Программа" }, description: { ru: "Описание" }, author: "Аня", organization: { id: "UNI-1", name: "Вуз" }, likes: 2, created_at: "2027-01-01", updated_at: "2027-01-02" });
+  assert.match(card, /Программа · доступ по выдаче/);
+  assert.match(card, /содержимое здесь не открывается/);
+  assert.doesNotMatch(card, /<a [^>]*href="https:\/\/example\.org/);
+  assert.match(pages.grantedCard({ ...{ level: "metadata", title: {}, organization: {} } }), /только метаинформация/);
+});

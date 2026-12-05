@@ -6,6 +6,7 @@ import { esc } from "../ui/format.js";
 
 const STATUS = { new: "Новая", in_progress: "В работе", done: "Закрыта" };
 const PUBLICATION = { draft: "Черновик", published: "Опубликован", unpublished: "Снят" };
+const PRODUCT_TYPE = { dataset: "Датасет", article: "Статья", software: "Программа" };
 const yes = value => value ? "Да" : "—";
 const day = value => value ? new Date(value).toLocaleDateString("ru-RU") : "";
 const text = value => value && typeof value === "object" ? (value.ru || value.en || value.uz || "") : value ?? "";
@@ -28,9 +29,9 @@ const SECTIONS = {
     fields: [["is_verified", "Подтверждена", "bool"], ["name", "Название", "text"], ["name_ru", "Название RU", "text"], ["name_en", "Название EN", "text"], ["name_uz", "Название UZ", "text"], ["type", "Тип", "select", { university: "Вуз", company: "Компания" }], ["country", "Страна (код)", "text"], ["website", "Сайт", "text"]],
   },
   datasets: {
-    title: "Датасеты", key: "id",
-    columns: [["updated_at", "Обновлён", day], ["title", "Название", text], ["organization_name", "Организация"], ["owner_email", "Автор"], ["publication_status", "Статус", v => PUBLICATION[v] || v]],
-    fields: [["publication_status", "Статус публикации", "select", PUBLICATION], ["title", "Название", "i18n"], ["description", "Описание", "i18n-long"], ["category", "Категория", "text"], ["access_type", "Доступ", "select", { request: "По запросу", buy: "Покупка", demo: "Демо", open: "Открытый" }], ["license_id", "Лицензия", "select", { "": "—", "metadata-only": "Только метаданные", "by-agreement": "По соглашению", "open-cc-by-4-0": "CC BY 4.0" }], ["organization_id", "ID организации", "text"]],
+    title: "Продукты", key: "id",
+    columns: [["updated_at", "Обновлён", day], ["product_type", "Тип", v => PRODUCT_TYPE[v] || PRODUCT_TYPE.dataset], ["title", "Название", text], ["organization_name", "Организация"], ["owner_email", "Автор"], ["publication_status", "Статус", v => PUBLICATION[v] || v]],
+    fields: [["publication_status", "Статус публикации", "select", PUBLICATION], ["product_type", "Тип продукта", "select", PRODUCT_TYPE], ["title", "Название", "i18n"], ["description", "Описание", "i18n-long"], ["category", "Категория", "text"], ["access_type", "Доступ", "select", { request: "По запросу", buy: "Покупка", demo: "Демо", open: "Открытый" }], ["license_id", "Лицензия", "select", { "": "—", "metadata-only": "Только метаданные", "by-agreement": "По соглашению", "open-cc-by-4-0": "CC BY 4.0" }], ["organization_id", "ID организации", "text"]],
   },
   subscribers: {
     title: "Подписчики", key: "email",

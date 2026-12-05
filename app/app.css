@@ -232,3 +232,23 @@ textarea.sql:focus{outline:none;border-color:var(--teal)}
   .mvp-top.open .mvp-who{order:4;flex:0 0 100%;margin:0;padding:8px 12px 4px;gap:16px}
   .mvp-top.open .mvp-who .lbl{display:block;max-width:60vw}
 }
+.account-ratings{max-width:none;margin-bottom:24px}
+.account-ratings h2{font-size:24px;margin:24px 0 8px}
+.coin-balance{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.coin-balance strong{font-size:28px;font-weight:600}
+.account-ratings .rating-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0}
+.rating-metric{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.rating-metric dt{color:var(--muted);font-size:14px}
+.rating-metric dd{margin:6px 0 0;font-size:24px;font-weight:600}
+.rating-metric p{margin:6px 0 0}
+.rating-participation{margin:8px 0 16px}
+.rating-participation .profile-status{margin-bottom:8px}
+.rating-journal{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+.rating-journal th,.rating-journal td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.rating-journal th{color:var(--muted);font-weight:500}
+@media(max-width:760px){.account-ratings .rating-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.rating-journal{display:block;overflow-x:auto}}
+.access-request h3{margin:4px 0 8px}
+.access-grants{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.access-grant .mvp-link{margin-left:8px}
+.access-grant-form{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;margin-top:12px}
+.access-grant-form .f{margin:0}

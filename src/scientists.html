@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scientist rankings — CORE</title>
+<meta name="description" content="Researchers of Central Asian universities by published products with and without DOI and by likes.">
+<meta property="og:title" content="Scientist rankings — CORE">
+<meta property="og:description" content="Researchers of Central Asian universities by published products with and without DOI and by likes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://coredata.uz/scientists.html">
+<meta property="og:image" content="https://coredata.uz/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#faf7f2">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/rankings.css">
+</head>
+<body data-page="scientists">
+<!--CORE_SITE_NAV-->
+<main>
+<section class="university-rankings scientist-rankings" aria-labelledby="scientists-title">
+  <div class="wrap">
+    <a class="rank-back" href="rankings.html" data-ru="← Рейтинги вузов">← University rankings</a>
+    <h1 id="scientists-title" data-ru="Рейтинг учёных">Scientist rankings</h1>
+    <p class="rank-scope" data-ru="Преподаватели и сотрудники университетов, которые сами включили участие в личном кабинете CORE. Место определяют опубликованные продукты с DOI, затем без DOI, затем лайки. Учитываются датасеты, статьи и программы.">Lecturers and staff of universities who joined in their CORE account. The place is set by published products with DOI, then without DOI, then by likes. Datasets, articles and software count.</p>
+    <table class="rank-table scientist-table" aria-labelledby="scientists-title">
+      <thead><tr>
+        <th scope="col" data-ru="Место">Place</th>
+        <th scope="col" data-ru="Учёный">Scientist</th>
+        <th scope="col" data-ru="Университет">University</th>
+        <th scope="col" data-ru="С DOI">With DOI</th>
+        <th scope="col" data-ru="Без DOI">Without DOI</th>
+        <th scope="col" data-ru="Лайки">Likes</th>
+        <th scope="col" data-ru="Активность">Activity</th>
+        <th scope="col" data-ru="Востребованность">Demand</th>
+      </tr></thead>
+      <tbody id="scientistRows"><tr><td colspan="8" role="status" data-ru="Загружаем данные…">Loading data…</td></tr></tbody>
+    </table>
+    <p class="rank-source small muted" data-ru="Активность и востребованность пока не считаются. Участие стоит 10 коинов в месяц и включается в личном кабинете.">Activity and demand are not counted yet. Taking part costs 10 coins a month and is switched on in the account.</p>
+    <p><a class="btn btn-primary btn-sm" href="app/index.html#account" data-ru="Включить участие в кабинете">Join from your account</a></p>
+  </div>
+</section>
+<!--CORE_JOIN_CTA-->
+</main>
+<!--CORE_SITE_FOOTER-->
+<script src="assets/config.js"></script>
+<script src="assets/i18n-uz.js"></script>
+<script src="assets/account-store.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/vendor/supabase-2.119.2.js"></script>
+<script type="module" src="assets/account-session.js"></script>
+<script type="module" src="assets/scientists-page.js"></script>
+</body>
+</html>

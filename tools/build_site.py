@@ -118,6 +118,12 @@ META["rankings.html"] = {
              "ru": "Вузы Центральной Азии по числу открытых наборов в каталоге CORE и научных работ в OpenAlex.",
              "uz": "Markaziy Osiyo universitetlarining CORE katalogidagi ochiq toʻplamlari va OpenAlex tizimidagi ilmiy ishlari soni boʻyicha reytinglar."},
 }
+META["scientists.html"] = {
+    "title": {"en": "Scientist rankings — CORE", "ru": "Рейтинг учёных — CORE", "uz": "Olimlar reytingi — CORE"},
+    "desc": {"en": "Researchers of Central Asian universities by published products with and without DOI and by likes.",
+             "ru": "Учёные университетов Центральной Азии по опубликованным продуктам с DOI и без DOI и по лайкам.",
+             "uz": "Markaziy Osiyo universitetlari olimlari DOI bilan va DOI siz eʼlon qilingan mahsulotlar hamda layklar boʻyicha."},
+}
 META["agents.html"] = {
     "title": {"en": "CORE agents and services", "ru": "Агенты и сервисы CORE", "uz": "CORE agentlari va xizmatlari"},
     "desc": {"en": "Examples of MCP tools, CORE agents and data services. Tasks, connections, outputs and current readiness.",
@@ -507,7 +513,7 @@ def version_modules(text, page_dir):
     """Keep native module imports fresh using the existing content-hash mechanism."""
     text = re.sub(r'<script type="importmap" data-core-modules>.*?</script>\n?', "", text, flags=re.S)
     pattern = r'<script type="module" src="([^"]+)"></script>'
-    maintained = ("assets/catalog-page.js", "assets/organization-page.js", "assets/account-session.js", "assets/dataset-page.js", "assets/contact-forms.js", "app/app.js")
+    maintained = ("assets/catalog-page.js", "assets/organization-page.js", "assets/account-session.js", "assets/dataset-page.js", "assets/contact-forms.js", "assets/scientists-page.js", "app/app.js")
     def target_of(entry):
         return posixpath.normpath(posixpath.join(page_dir, entry.group(1).split("?", 1)[0]))
     entries = [entry for entry in re.finditer(pattern, text) if target_of(entry) in maintained]
@@ -561,7 +567,7 @@ def finalize(text, lang, page_path, meta):
     text = re.sub(r'<meta property="og:url" content="[^"]*">', '<meta property="og:url" content="%s">' % page_url(lang, page_path), text)
     if meta:
         t, d = meta["title"][lang], meta["desc"][lang]
-        if page_path in ("index.html", "catalog.html", "digests.html", "organization.html", "rankings.html", "agents.html", "universities.html"):
+        if page_path in ("index.html", "catalog.html", "digests.html", "organization.html", "rankings.html", "scientists.html", "agents.html", "universities.html"):
             text = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="%s">' % esc(t), text, count=1)
         text = re.sub(r"<title>.*?</title>", "<title>%s</title>" % esc(t), text, count=1, flags=re.S)
         text = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="%s">' % esc(d), text, count=1)
@@ -763,6 +769,7 @@ def build():
         return h
     pages = {"index.html": src_index,
              "rankings.html": open(os.path.join(ROOT, "src", "rankings.html"), encoding="utf-8").read(),
+             "scientists.html": open(os.path.join(ROOT, "src", "scientists.html"), encoding="utf-8").read(),
              "agents.html": open(os.path.join(ROOT, "src", "agents.html"), encoding="utf-8").read(),
              "digests.html": open(os.path.join(ROOT, "src", "digests.html"), encoding="utf-8").read(),
              "universities.html": open(os.path.join(ROOT, "src", "universities.html"), encoding="utf-8").read(),

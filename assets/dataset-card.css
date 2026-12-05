@@ -68,3 +68,7 @@
 @media (prefers-reduced-motion: reduce) {
   .sheet-section > summary::before, .sheet-extra > summary::before { transition: none; }
 }
+.like-button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 20px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.like-button[aria-pressed="true"] { color: var(--teal-d); border-color: var(--teal); background: rgba(var(--teal-rgb), .06); }
+.like-button:disabled { cursor: default; opacity: .8; }
+.like-button span { font-size: 18px; line-height: 1; }

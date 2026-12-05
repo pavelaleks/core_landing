@@ -116,3 +116,9 @@ insert into public.admins (user_id) select id from auth.users where email = 'pav
 ```
 
 Затем войти в кабинет и открыть `https://coredata.uz/app/admin.html`. Разделы: заявки (статус, заметка), пользователи (подтверждение, имя, роль, организация), организации, датасеты (статус публикации, названия, описание, доступ, лицензия), подписчики. Удаления в админке нет: при необходимости — через панель Supabase.
+
+## Кабинет учёного, коины и доступ (задача 001)
+
+Миграция [20261205120000_scientist_cabinet.sql](migrations/20261205120000_scientist_cabinet.sql) добавляет тип продукта, коины, рейтинг учёных, лайки, запросы и выдачи доступа, таблицы групп и ежедневную задачу `pg_cron` для оплаты участия. Правила — в [docs/modules/ratings.md](../docs/modules/ratings.md) и [docs/modules/access.md](../docs/modules/access.md).
+
+Порядок выкладки: сначала миграция, затем сайт (редактор сохраняет `product_type`). После миграции один раз выполнить [scripts/coins_initial_bonus.sql](scripts/coins_initial_bonus.sql): +50 существующим анкетам и уже опубликованным продуктам; повторный запуск ничего не начисляет. Проверка прав: [tests/scientist-cabinet-rls.sql](../tests/scientist-cabinet-rls.sql), все записи откатываются.

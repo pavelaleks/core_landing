@@ -11,6 +11,8 @@ import { esc, nf, toast } from "../ui/format.js";
 import { datasetUrl, sourceLabel } from "../url.js";
 import { datasetBackLink } from "../ui/navigation.js";
 import { quickContactForm, bindContactForms } from "../ui/contact-form.js";
+import { mountLike } from "../ui/like-button.js";
+import { accessRequestForm, bindAccessRequestForms } from "../ui/access-request-form.js";
 
 export function createDatasetRecords({ view, store, go, getProfileState, language, publicView = false }) {
   let revision = 0;
@@ -23,6 +25,11 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
     published: tr("Published", "Опубликован", "Eʼlon qilingan"),
     unpublished: tr("Unpublished", "Снят с публикации", "Nashrdan olingan")
   })[value];
+  const productTypeName = value => ({
+    dataset: tr("Dataset", "Датасет", "Maʼlumotlar toʻplami"),
+    article: tr("Article", "Статья", "Maqola"),
+    software: tr("Software", "Программа", "Dastur")
+  })[value || "dataset"] || value;
   const detailHash = id => "#dataset/" + encodeURIComponent(id);
   const loading = () => { view.innerHTML = '<p class="lead" role="status">' + tr("Loading data…", "Загружаем данные…", "Maʼlumotlar yuklanmoqda…") + '</p>'; };
   function failed(error, retry) {
@@ -36,10 +43,10 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
     try {
       const records = await listOwnDatasets(store.load().user.id);
       if (ticket !== revision) return;
-      view.innerHTML = '<div class="cabinet-heading"><div><span class="kicker">' + tr("Account", "Личный кабинет", "Shaxsiy kabinet") + '</span><h1>' + tr("My datasets", "Мои датасеты", "Mening toʻplamlarim") + '</h1><p class="lead">' + tr("Your drafts and published datasets.", "Ваши черновики и опубликованные датасеты.", "Qoralamalaringiz va eʼlon qilingan toʻplamlaringiz.") + '</p></div><a class="btn btn-primary" href="#datasets/new">' + tr("Add dataset", "Добавить датасет", "Toʻplam qoʻshish") + '</a></div>' +
+      view.innerHTML = '<div class="cabinet-heading"><div><span class="kicker">' + tr("Account", "Личный кабинет", "Shaxsiy kabinet") + '</span><h1>' + tr("My products", "Мои продукты", "Mening mahsulotlarim") + '</h1><p class="lead">' + tr("Your drafts and published datasets, articles and software.", "Ваши черновики и опубликованные датасеты, статьи и программы.", "Qoralamalaringiz va eʼlon qilingan toʻplamlar, maqolalar va dasturlar.") + '</p></div><a class="btn btn-primary" href="#datasets/new">' + tr("Add product", "Добавить продукт", "Mahsulot qoʻshish") + '</a></div>' +
         (!getProfileState().data.is_verified ? '<p class="account-verification-note">' + tr("CORE is reviewing your account. You can prepare drafts.", "Аккаунт ожидает подтверждения CORE. Пока можно готовить черновики.", "CORE hisobingizni tasdiqlamoqda. Hozircha qoralamalar tayyorlashingiz mumkin.") + '</p>' : '') +
-        (records.length ? '<div class="university-list">' + records.map(record => '<article class="card university-dataset"><div><span class="dataset-status">' + statusName(record.publication_status) + '</span><h2>' + esc(local(record.title)) + '</h2><p>' + esc(local(record.description)) + '</p></div><div class="saved-actions"><a class="btn btn-ghost btn-sm" href="' + detailHash(record.id) + '">' + tr("Open", "Открыть", "Ochish") + '</a><a class="btn btn-ghost btn-sm" href="#datasets/edit/' + encodeURIComponent(record.id) + '">' + tr("Edit", "Редактировать", "Tahrirlash") + '</a></div></article>').join("") + '</div>' :
-          '<section class="card cabinet-empty"><h2>' + tr("Add your first dataset", "Добавьте первый датасет", "Birinchi toʻplamingizni qoʻshing") + '</h2><p>' + tr("A title and description are enough to save a draft.", "Для сохранения черновика достаточно названия и описания.", "Qoralamani saqlash uchun nom va tavsif yetarli.") + '</p><a class="btn btn-primary" href="#datasets/new">' + tr("Create draft", "Создать черновик", "Qoralama yaratish") + '</a></section>');
+        (records.length ? '<div class="university-list">' + records.map(record => '<article class="card university-dataset"><div><span class="dataset-status">' + esc(productTypeName(record.product_type)) + ' · ' + statusName(record.publication_status) + '</span><h2>' + esc(local(record.title)) + '</h2><p>' + esc(local(record.description)) + '</p></div><div class="saved-actions"><a class="btn btn-ghost btn-sm" href="' + detailHash(record.id) + '">' + tr("Open", "Открыть", "Ochish") + '</a><a class="btn btn-ghost btn-sm" href="#datasets/edit/' + encodeURIComponent(record.id) + '">' + tr("Edit", "Редактировать", "Tahrirlash") + '</a></div></article>').join("") + '</div>' :
+          '<section class="card cabinet-empty"><h2>' + tr("Add your first product", "Добавьте первый продукт", "Birinchi mahsulotingizni qoʻshing") + '</h2><p>' + tr("A title and description are enough to save a draft.", "Для сохранения черновика достаточно названия и описания.", "Qoralamani saqlash uchun nom va tavsif yetarli.") + '</p><a class="btn btn-primary" href="#datasets/new">' + tr("Create draft", "Создать черновик", "Qoralama yaratish") + '</a></section>');
     } catch (error) { if (ticket === revision) failed(error, vList); }
   }
 
@@ -64,16 +71,19 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
     try {
       const [record, licenses] = await Promise.all([id ? getDataset(id) : {}, listLicenses()]);
       if (ticket !== revision) return;
-      if (!record || (id && record.owner_id !== store.load().user.id)) { view.innerHTML = '<h1>' + tr("Dataset unavailable", "Карточка недоступна", "Toʻplam mavjud emas") + '</h1><a href="#datasets">' + tr("My datasets", "Мои датасеты", "Mening toʻplamlarim") + '</a>'; return; }
+      if (!record || (id && record.owner_id !== store.load().user.id)) { view.innerHTML = '<h1>' + tr("Dataset unavailable", "Карточка недоступна", "Toʻplam mavjud emas") + '</h1><a href="#datasets">' + tr("My products", "Мои продукты", "Mening mahsulotlarim") + '</a>'; return; }
       const translations = { title: { ...(record.title || {}) }, description: { ...(record.description || {}) } };
       let language = record.title?.[lang] ? lang : ["ru", "en", "uz"].find(value => record.title?.[value]) || lang;
       const published = record.publication_status === "published";
       const countries = [...new Set([...COUNTRY_CODES, ...(record.countries || [])])].sort((a, b) => countryName(a, lang).localeCompare(countryName(b, lang), lang));
       view.innerHTML = `
-        <a class="back" href="#datasets">${tr("My datasets", "Мои датасеты", "Mening toʻplamlarim")}</a>
-        <h1>${id ? tr("Edit dataset", "Редактировать датасет", "Toʻplamni tahrirlash") : tr("New dataset", "Новый датасет", "Yangi toʻplam")}</h1>
+        <a class="back" href="#datasets">${tr("My products", "Мои продукты", "Mening mahsulotlarim")}</a>
+        <h1>${id ? tr("Edit product", "Редактировать продукт", "Mahsulotni tahrirlash") : tr("New product", "Новый продукт", "Yangi mahsulot")}</h1>
         <p class="lead">${published ? tr("Update the description or add more information about the data.", "Обновите описание или добавьте сведения о данных.", "Tavsifni yangilang yoki maʼlumotlar haqida qoʻshimcha axborot kiriting.") : tr("A title and description are enough to save a draft.", "Для сохранения черновика достаточно названия и описания.", "Qoralamani saqlash uchun nom va tavsif yetarli.")}</p>
         <form id="datasetForm" data-editor-id="${esc(editorId)}" class="card dataset-editor">
+          <label class="f"><span>${tr("Product type", "Тип продукта", "Mahsulot turi")}</span>
+            <select name="product_type" required>${["dataset", "article", "software"].map(value => '<option value="' + value + '"' + (value === (record.product_type || "dataset") ? ' selected' : '') + '>' + esc(productTypeName(value)) + '</option>').join("")}</select>
+          </label>
           ${input("title", tr("Title", "Название", "Nomi"), translations.title[language] || "", 'required maxlength="500"')}
           <label class="f"><span>${tr("Description", "Описание", "Tavsif")}</span>
             <textarea name="description" required maxlength="20000" aria-describedby="descriptionHint">${esc(translations.description[language] || "")}</textarea>
@@ -266,11 +276,13 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         terms: tr("Terms", "Условия", "Shartlar"), example: tr("Example of use", "Пример применения", "Qoʻllash misoli"), data: tr("Data files", "Файлы данных", "Maʼlumot fayllari"),
       };
       const list = items => items.length ? '<ul class="dataset-links">' + items.map(link => '<li><a href="' + esc(safeLink(link.url)) + '" target="_blank" rel="noopener">' + esc(link.title && link.title !== "Source" ? link.title : linkTypes[link.type] || sourceLabel(link.url, lang)) + '</a></li>').join("") + '</ul>' : '';
-      const request = record.license_id === "by-agreement" || !dataLink && !prepared && !original && record.license_id !== "metadata-only";
+      // Products of CORE users: requests go to the author. Imported records keep the CORE contact form.
+      const ownerRequest = Boolean(record.owner_id) && !owner;
+      const request = ownerRequest || record.license_id === "by-agreement" || !dataLink && !prepared && !original && record.license_id !== "metadata-only";
       const primary = prepared ? '<a class="sheet-primary" href="' + esc(new URL("app/packages/" + prepared.zip, root).href) + '" download>' + tr("Download package (ZIP)", "Скачать пакет (ZIP)", "Paketni yuklab olish (ZIP)") + '</a>' :
         dataLink ? '<a class="sheet-primary" href="' + esc(safeLink(dataLink.url)) + '" target="_blank" rel="noopener">' + tr("Open data files", "Открыть файлы данных", "Maʼlumot fayllarini ochish") + '</a>' :
         original && record.license_id !== "metadata-only" && record.license_id !== "by-agreement" ? '<a class="sheet-primary" href="' + esc(original) + '" target="_blank" rel="noopener">' + esc(sourceLabel(original, lang)) + ' ↗</a>' :
-        '<button type="button" class="sheet-primary" data-sheet-open="access">' + (request ? tr("Request access", "Запросить доступ", "Kirish soʻrovi") : tr("Usage terms", "Условия использования", "Foydalanish shartlari")) + '</button>';
+        '<button type="button" class="sheet-primary" data-sheet-open="access">' + (request && !owner ? tr("Request access", "Запросить доступ", "Kirish soʻrovi") : tr("Usage terms", "Условия использования", "Foydalanish shartlari")) + '</button>';
       const sourceInPrimary = original && !dataLink && !prepared && !restricted;
       const sourceLink = original && !sourceInPrimary ? '<p class="sheet-by"><a href="' + esc(original) + '" target="_blank" rel="noopener">' + esc(sourceLabel(original, lang)) + ' ↗</a></p>' : '';
       const info = [
@@ -287,7 +299,8 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         (selectedLicense || local(record.usage_terms) ? '<p class="dataset-description">' + esc(licenseDescription(selectedLicense, lang) || local(record.usage_terms)) + '</p>' : '') +
         (documentUrl ? '<p><a href="' + esc(documentUrl) + '" target="_blank" rel="noopener">' + tr("Read the license", "Полный текст лицензии", "Litsenziyaning toʻliq matni") + '</a></p>' : '') +
         list(materials.filter(link => ["license", "terms"].includes(link.type)));
-      if (request) access += '<p>' + tr("Describe your request. The CORE team will contact you about the terms.", "Оставьте обращение. Команда CORE свяжется с вами, чтобы обсудить условия.", "Murojaat qoldiring. CORE jamoasi shartlarni muhokama qilish uchun siz bilan bogʻlanadi.") + '</p>' + quickContactForm(lang, id, "buyer");
+      if (ownerRequest) access += accessRequestForm(lang, id, Boolean(userId));
+      else if (request && !owner) access += '<p>' + tr("Describe your request. The CORE team will contact you about the terms.", "Оставьте обращение. Команда CORE свяжется с вами, чтобы обсудить условия.", "Murojaat qoldiring. CORE jamoasi shartlarni muhokama qilish uchun siz bilan bogʻlanadi.") + '</p>' + quickContactForm(lang, id, "buyer");
       if (prepared) {
         access += '<ul class="dataset-links">' + [
           ["data/" + prepared.file, tr("Data (CSV)", "Данные (CSV)", "Maʼlumotlar (CSV)")],
@@ -304,16 +317,16 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
       ]);
       const data = (prepared ? preparedData(prepared, lang) : '') + tokens + list(materials.filter(link => link.type === "example"));
       const api = prepared ? preparedApiExample(prepared, lang) + '<p><a href="' + esc(new URL("app/index.html#demo/" + id, root).href) + '">' + tr("Try API and SQL in the demo", "Попробовать API и SQL в демо", "Namoyishda API va SQLʼni sinash") + '</a></p>' : '';
-      const kicker = [prepared && tr("Preparation example", "Пример подготовки", "Tayyorlash misoli"), topic, countries, owner && statusName(record.publication_status)].filter(Boolean).map(esc).join(" · ");
+      const kicker = [record.product_type && record.product_type !== "dataset" && productTypeName(record.product_type), prepared && tr("Preparation example", "Пример подготовки", "Tayyorlash misoli"), topic, countries, owner && statusName(record.publication_status)].filter(Boolean).map(esc).join(" · ");
       const editUrl = store.cabinetUrl("#datasets/edit/" + encodeURIComponent(id));
-      const back = publicView ? datasetBackLink(lang, store.catalogUrl(lang)) : '<a class="back" href="#datasets">' + tr("My datasets", "Мои датасеты", "Mening toʻplamlarim") + '</a>';
+      const back = publicView ? datasetBackLink(lang, store.catalogUrl(lang)) : '<a class="back" href="#datasets">' + tr("My products", "Мои продукты", "Mening mahsulotlarim") + '</a>';
       view.innerHTML = '<div class="sheet-wrap">' + back + datasetSheet({
         eyebrow: kicker ? '<p class="sheet-kicker">' + kicker + '</p>' : '',
         title: esc(local(record.title)),
         description: local(record.description) ? '<p class="sheet-intro">' + esc(local(record.description)) + '</p>' : '',
         source: (orgLink ? '<p class="sheet-by">' + orgLink + (prepared ? ' · ' + tr("Prepared by CORE", "Подготовлено CORE", "CORE tayyorlagan") : '') + '</p>' : '') + sourceLink,
         facts: sheetFacts([record.record_count == null ? null : nf(record.record_count) + " " + recordUnit(record.record_count, lang), record.formats, license]),
-        actions: '<div class="sheet-actions">' + primary + '</div>',
+        actions: '<div class="sheet-actions">' + primary + (ownerRequest && !primary.includes('data-sheet-open="access"') ? '<button type="button" class="sheet-text-action" data-sheet-open="access">' + tr("Request access", "Запросить доступ", "Kirish soʻrovi") + '</button>' : '') + (published ? '<span data-like-slot></span>' : '') + '</div>',
         data: sheetSection("data", data, lang),
         passport: sheetSection("passport", passport, lang),
         access: sheetSection("access", access, lang),
@@ -336,6 +349,8 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
       }
       wireSheetActions(view);
       bindContactForms(view, lang);
+      bindAccessRequestForms(view, lang);
+      if (published) mountLike(view.querySelector("[data-like-slot]"), { id, store, owner, lang });
       if (owner) document.getElementById("publishDataset").onclick = async event => {
         const problem = !published && publicationLicenseMessage(record, lang);
         if (problem) {

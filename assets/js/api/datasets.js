@@ -8,6 +8,8 @@ export { safeLink } from "../url.js";
 const rootUrl = new URL("../../../", import.meta.url);
 const appUrl = value => new URL("app/" + value, rootUrl).href;
 
+export const PRODUCT_TYPES = { dataset: "Датасет", article: "Статья", software: "Программа" };
+
 export function getCatalog() { return window.CORE_CATALOG; }
 export function getUniversityAliases() { return window.CORE_UNI_ALT || {}; }
 export function apiBase() { return appUrl("api/v1/"); }
@@ -94,7 +96,10 @@ export function datasetFields(input, language = "ru", original = {}) {
   const changedVersion = !Object.hasOwn(input, "token_count") && text("data_version") !== String(original.data_version || "").trim();
   const tokenCount = changedVersion ? null : integer("token_count");
   if (tokenCount != null && (!text("tokenizer") || !text("token_method") || !text("token_material") || !text("data_version"))) throw new Error("Для токенов укажите токенизатор, метод, материал и версию данных.");
+  const productType = text("product_type") || "dataset";
+  if (!Object.hasOwn(PRODUCT_TYPES, productType)) throw new Error("Выберите тип продукта.");
   return {
+    product_type: productType,
     title: { ...(original.title || {}), [language]: text("title") },
     description: { ...(original.description || {}), [language]: text("description") },
     category: text("category"), countries: text("countries").toUpperCase().split(/[;,\s]+/).filter(Boolean),
