@@ -166,6 +166,72 @@ class DocumentBuildTests(unittest.TestCase):
             BUILD.document_inline("[link](javascript:alert)")
 
 
+class LandingBuildTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        BUILD.build()
+        cls.pages = {path: data.decode("utf-8") for path, data in BUILD.OUT.items() if path.endswith((".html", ".xml"))}
+        BUILD.OUT.clear()
+        BUILD._VER.clear()
+
+    def test_saved_landing_keeps_sections_and_processed_dynamic_fragments(self):
+        for lang in BUILD.LANGS:
+            path = "about/index.html" if lang == "en" else lang + "/about/index.html"
+            page = self.pages[path]
+            for section in ("how-it-works", "catalog-preview", "applications", "digests", "contact", "participate", "resources", "faq"):
+                self.assertIn('id="' + section + '"', page, path + ": " + section)
+            self.assertIn('id="rankings"', page, path)
+            self.assertIn('id="join-core-title"', page, path)
+            self.assertGreaterEqual(page.count("data-quick-contact"), 2, path)
+            for marker in ("CORE_START_REPEAT", "CORE_RANKINGS_PREVIEW", "CORE_DIGEST_PREVIEW", "CORE_CATALOG_METRICS"):
+                self.assertNotIn(marker, page, path + ": " + marker)
+
+    def test_home_and_saved_landing_have_independent_localized_metadata_and_urls(self):
+        sitemap = self.pages["sitemap.xml"]
+        for path in ("index.html", "about/index.html"):
+            for lang in BUILD.LANGS:
+                built_path = path if lang == "en" else lang + "/" + path
+                page = self.pages[built_path]
+                url = BUILD.page_url(lang, path)
+                meta = BUILD.META[path]
+                self.assertIn('<title>' + BUILD.esc(meta["title"][lang]) + '</title>', page, built_path)
+                self.assertIn('<meta property="og:title" content="' + BUILD.esc(meta["title"][lang]) + '">', page, built_path)
+                self.assertIn('<link rel="canonical" href="' + url + '">', page, built_path)
+                self.assertIn('<meta property="og:url" content="' + url + '">', page, built_path)
+                self.assertIn('<loc>' + url + '</loc>', sitemap, built_path)
+                for alternate in BUILD.LANGS:
+                    self.assertIn('hreflang="' + alternate + '" href="' + BUILD.page_url(alternate, path) + '"', page, built_path)
+        self.assertNotEqual(BUILD.META["index.html"]["title"], BUILD.META["about/index.html"]["title"])
+        saved_ru = self.pages["ru/about/index.html"]
+        self.assertIn('data-lang="en" href="../../about/"', saved_ru)
+        self.assertIn('data-lang="ru" href="./"', saved_ru)
+        self.assertIn('data-lang="uz" href="../../uz/about/"', saved_ru)
+
+    def test_about_resolves_assets_site_links_and_local_sections_at_directory_depth(self):
+        for prefix, resource_prefix in (("", "../"), ("ru/", "../../"), ("uz/", "../../")):
+            page = self.pages[prefix + "about/index.html"]
+            self.assertIn('href="' + resource_prefix + 'assets/styles.css?v=', page)
+            self.assertIn('src="' + resource_prefix + 'assets/account-session.js?v=', page)
+            self.assertIn('href="../catalog.html"', page)
+            self.assertIn('href="../index.html"', page)
+            self.assertIn('href="../rankings.html"', page)
+            self.assertIn('href="#how-it-works"', page)
+            self.assertIn('href="#digests"', page)
+            self.assertIn('href="#contact"', page)
+
+    def test_legacy_landing_aliases_redirect_without_duplicate_content_and_keep_query_and_hash(self):
+        sitemap = self.pages["sitemap.xml"]
+        for lang in BUILD.LANGS:
+            prefix = "" if lang == "en" else lang + "/"
+            path = prefix + "landing-2.html"
+            alias = self.pages[path]
+            self.assertIn('<meta name="robots" content="noindex">', alias)
+            self.assertIn('location.replace("about/" + location.search + location.hash)', alias)
+            self.assertIn('href="' + BUILD.page_url(lang, "about/index.html") + '"', alias)
+            self.assertNotIn("<main", alias)
+            self.assertNotIn("<loc>" + BUILD.BASE + path + "</loc>", sitemap)
+
+
 class BuildLineEndingTests(unittest.TestCase):
     def test_windows_and_linux_text_assets_generate_identical_files(self):
         real_open = open

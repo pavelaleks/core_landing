@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CORE — a marketplace for research data</title>
-<meta name="description" content="CORE helps universities in Central Asia earn from their research data, and helps AI developers get that data legally — cleaned, checked and with clear rights.">
-<meta property="og:title" content="CORE — a marketplace for research data">
-<meta property="og:description" content="We help universities earn from their research data, and help AI developers get it legally. Free for universities.">
+<title>CORE — a marketplace for research results</title>
+<meta name="description" content="Publish research datasets, share access and make your scientific contribution visible to colleagues.">
+<meta property="og:title" content="CORE — a marketplace for research results">
+<meta property="og:description" content="Publish research results and build your scientific reputation with CORE.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://coredata.uz/">
 <meta property="og:image" content="https://coredata.uz/assets/og.png">
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="stylesheet" href="assets/rankings.css">
 </head>
-<body class="campus-landing" data-form-default="university">
+<body class="campus-landing scientist-landing" data-form-default="researcher">
 
 <!-- ============ NAV ============ -->
 <header class="nav" id="top">
@@ -33,10 +33,10 @@
       <span>CORE</span>
     </a>
     <nav class="nav-links" aria-label="Main">
-      <a href="index.html#how-it-works" data-ru="Как это работает">How it works</a>
+      <a href="index.html#possibilities" data-ru="Возможности">Features</a>
       <a href="catalog.html" data-ru="Каталог">Catalog</a>
-      <a href="agents.html" data-ru="Агенты и сервисы">Agents &amp; services</a>
-      <a href="index.html#digests" data-ru="Дайджесты">Digests</a>
+      <a href="index.html#rankings" data-ru="Рейтинги вузов">University rankings</a>
+      <a href="about/" data-ru="О сервисе">About CORE</a>
       <a href="app/index.html#login" class="nav-account-mobile" data-account-link data-ru="Войти">Sign in</a>
     </nav>
     <div class="nav-cta">
@@ -49,184 +49,137 @@
   </div>
 </header>
 
-<main><section class="campus-hero"><svg class="campus-hero-mark" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><circle cx="120" cy="120" r="106" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="120" cy="120" r="66" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="120" cy="120" r="25" fill="currentColor"/></svg><div class="wrap campus-hero-layout"><div class="campus-hero-copy"><p class="campus-label" data-ru="CORE · Университетам и партнёрам">CORE · Universities &amp; partners</p><h1 data-ru="Маркетплейс &lt;span class=&#x27;campus-title-topic&#x27;&gt;научных данных&lt;/span&gt;">A marketplace <span class="campus-title-topic">for research data</span></h1><p class="campus-subtitle" data-ru="Датасеты и репозитории как источник новых знаний">Datasets and repositories as a source of new knowledge</p><p class="lead campus-intro-desktop" data-ru="Университет собирает результаты исследований в одном месте, чтобы использовать их в новых научных проектах, сервисах для бизнеса и грантовых заявках.">Bring your university’s research results together to use them in new research projects, services for business and grant applications.</p><p class="lead campus-intro-mobile" data-ru="Результаты исследований в одном месте — для новых научных проектов, бизнеса и грантов.">Research results in one place — for new research projects, business and grants.</p><div class="campus-actions"><a href="#participate" class="btn btn-primary" data-participation-link data-ru="Подключиться">Join CORE</a><a href="app/index.html#register" class="campus-registration" data-guest-only data-registration-link data-ru="Зарегистрироваться">Register</a></div></div><div class="campus-hero-art" aria-hidden="true"><img src="assets/illustrations/university-data.svg" width="520" height="480" alt="" fetchpriority="high" decoding="async"></div></div></section>
-<!--CORE_CATALOG_METRICS-->
+<main>
+<section class="campus-hero">
+  <svg class="campus-hero-mark" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><circle cx="120" cy="120" r="106" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="120" cy="120" r="66" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="120" cy="120" r="25" fill="currentColor"/></svg>
+  <div class="wrap campus-hero-layout">
+    <div class="campus-hero-copy">
+      <p class="campus-label" data-ru="Маркетплейс научных результатов">Marketplace for research results</p>
+      <h1 data-ru="Публикуйте результаты исследований. &lt;span class='scientist-title-accent'&gt;Развивайте научную репутацию.&lt;/span&gt;">Publish your research results. <span class="scientist-title-accent">Build your scientific reputation.</span></h1>
+      <p class="lead scientist-hero-lead" data-ru="Размещайте датасеты, получайте DOI и помогайте коллегам находить, использовать и цитировать вашу работу.">Publish datasets, get a DOI and help colleagues find, use and cite your work.</p>
+      <div class="campus-actions">
+        <a href="#scientist-registration" class="btn btn-primary" data-scientist-register-link data-ru="Подключиться">Join CORE</a>
+        <a href="catalog.html" class="campus-registration" data-ru="Найти данные для исследования">Find data for your research</a>
+      </div>
+    </div>
+    <div class="campus-hero-art" aria-hidden="true"><img src="assets/illustrations/scientist-results.svg" width="520" height="480" alt="" fetchpriority="high" decoding="async"></div>
+  </div>
+</section>
+
+<section class="sec campus-section scientist-how" id="how-it-works" aria-labelledby="how-title">
+  <div class="wrap">
+    <h2 id="how-title" data-ru="Как это работает">How it works</h2>
+    <ol class="campus-steps">
+      <li><svg class="campus-step-art" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#collect"></use></svg><h3 data-ru="Опубликуйте свой результат">Publish your result</h3><p data-ru="Разместите датасет, укажите авторов и условия использования. Получите DOI для цитирования.">Publish a dataset with its authors and terms of use. Get a DOI for citation.</p></li>
+      <li><svg class="campus-step-art" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#apply"></use></svg><h3 data-ru="Делитесь работой с коллегами">Share your work with colleagues</h3><p data-ru="Предоставляйте доступ к своим данным и находите результаты других исследователей для своей работы.">Share access to your data and find other researchers’ results for your own work.</p></li>
+      <li><svg class="campus-step-art" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#research"></use></svg><h3 data-ru="Покажите свой научный вклад">Show your scientific contribution</h3><p data-ru="Следите за использованием и цитированием своих результатов. Представляйте свои работы потенциальным соавторам.">Track how your results are used and cited. Introduce your work to potential co-authors.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec sec-alt campus-section scientist-onboarding" id="scientist-registration" aria-labelledby="registration-title">
+  <div class="wrap scientist-registration-layout" id="participate">
+    <aside class="scientist-data-control" aria-labelledby="data-control-title">
+      <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><rect x="9" y="17" width="22" height="18" rx="4" fill="#d7e5db" stroke="#60766b" stroke-width="1.7"/><path d="M14 17v-6a6 6 0 0 1 12 0v6" fill="none" stroke="#60766b" stroke-width="1.7"/><circle cx="20" cy="25" r="2" fill="#0e7c6b"/><path d="M20 27v3" stroke="#0e7c6b" stroke-width="2"/></svg>
+      <h3 id="data-control-title" data-ru="Данные под вашим контролем">Your data stays under your control</h3>
+      <p data-ru="Механизм безопасного знакомства помогает коллегам оценить данные до получения полного доступа. Вы решаете, кому, в каком объёме и на какой срок предоставить доступ.">A safe introduction helps colleagues assess your data before receiving full access. You decide who gets access, at what level and for how long.</p>
+      <a href="#data-access-faq" class="campus-text-link" data-ru="Как устроен доступ">How access works</a>
+    </aside>
+    <div class="scientist-registration-panel">
+      <h2 id="registration-title" data-scientist-registration-title data-ru="Регистрация для учёных">Registration for researchers</h2>
+      <div data-scientist-guest>
+        <p data-ru="Начните с выбора университета.">Start by choosing your university.</p>
+        <form data-scientist-registration>
+          <label for="scientist-university" data-ru="Университет">University</label>
+          <input id="scientist-university" name="university" list="scientist-universities" autocomplete="organization" required aria-describedby="scientist-university-status">
+          <datalist id="scientist-universities"></datalist>
+          <p id="scientist-university-status" class="small muted scientist-university-status" data-university-status role="status" aria-live="polite" data-ru="Загружаем список университетов…">Loading universities…</p>
+          <button type="submit" class="btn btn-primary" data-ru="Продолжить регистрацию">Continue registration</button>
+          <noscript><p data-ru="Включите JavaScript, чтобы выбрать университет и продолжить регистрацию.">Enable JavaScript to choose a university and continue registration.</p></noscript>
+        </form>
+      </div>
+      <div data-scientist-member hidden>
+        <p data-ru="Вы уже вошли. Создайте новый результат в личном кабинете.">You are signed in. Create a new result in your account.</p>
+        <a href="app/index.html#datasets/new" class="btn btn-primary" data-scientist-publish data-ru="Опубликовать результат">Publish a result</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec campus-section" id="possibilities" aria-labelledby="possibilities-title">
+  <div class="wrap">
+    <span id="services" aria-hidden="true"></span>
+    <h2 id="possibilities-title" data-ru="Возможности">Features</h2>
+    <div class="campus-resources scientist-features">
+      <a class="campus-resource" href="#scientist-registration">
+        <h3 data-ru="Публикуйте научные результаты">Publish research results</h3>
+        <p data-ru="Оформляйте датасеты с описанием, авторством и условиями использования.">Describe your datasets, name their authors and set their terms of use.</p>
+        <span class="campus-resource-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="campus-resource" href="app/index.html#access">
+        <h3 data-ru="Управляйте доступом к данным">Manage access to your data</h3>
+        <p data-ru="Рассматривайте запросы коллег и выбирайте получателя, уровень и срок доступа.">Review requests from colleagues and choose the recipient, access level and duration.</p>
+        <span class="campus-resource-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="campus-resource" href="catalog.html">
+        <h3 data-ru="Находите данные для исследований">Find data for your research</h3>
+        <p data-ru="Ищите результаты других исследователей, изучайте описание и условия использования.">Find other researchers’ results and explore their descriptions and terms of use.</p>
+        <span class="campus-resource-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="campus-resource" href="scientists.html">
+        <h3 data-ru="Показывайте свои работы">Show your work</h3>
+        <p data-ru="Собирайте результаты в профиле с университетом и отслеживайте публикации и лайки коллег.">Bring results together in a profile with your university and track publications and likes from colleagues.</p>
+        <span class="campus-resource-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+    <div class="scientist-upcoming">
+      <p class="scientist-feature-status scientist-feature-planned" data-ru="В развитии">In development</p>
+      <p data-ru="Получение DOI, регистрация в научных базах и автоматический учёт цитирований.">DOI registration, inclusion in research databases and automatic citation tracking.</p>
+    </div>
+  </div>
+</section>
+
 <!--CORE_RANKINGS_PREVIEW-->
-<section class="sec campus-section" id="how-it-works"><div class="wrap"><h2 data-ru="Как это работает">How it works</h2><ol class="campus-steps"><li><svg class="campus-step-art" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#collect"></use></svg><h3 data-ru="Собрать результаты">Bring results together</h3><p data-ru="Университет объединяет датасеты и репозитории в едином пространстве данных.">Your university brings datasets and repositories into one data space.</p></li><li><svg class="campus-step-art" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#apply"></use></svg><h3 data-ru="Найти новое применение">Find a new use</h3><p data-ru="На основе собранных данных исследователи получают новые знания и создают сервисы для задач бизнеса.">Researchers use the collected data to gain new knowledge and create services for business needs.</p></li><li><svg class="campus-step-art" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#research"></use></svg><h3 data-ru="Продолжить исследования">Continue researching</h3><p data-ru="Сотрудники используют новые знания, чтобы получать следующие результаты и подкреплять заявки на гранты.">Staff use the new knowledge to obtain further results and support grant applications.</p></li></ol></div></section>
-<section class="sec sec-alt campus-section" id="catalog-preview"><div class="wrap"><div class="campus-section-head"><h2 data-ru="Примеры из каталога">A look inside the catalog</h2><a href="catalog.html" class="campus-text-link" data-ru="Весь каталог">Browse the catalog</a></div><div class="campus-examples"><article class="card campus-example"><svg class="campus-cover" viewBox="0 0 320 176" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#geography"></use></svg><a class="small muted cat-org" href="organization.html?id=UNI-UZ-0180" data-ru="Ургенчский государственный университет">Urgench State University</a><h3 data-ru="Термины географии на узбекском">Uzbek geography terms</h3><p data-ru="Термины из учебников географии с описаниями и примерами употребления.">Geography textbook terms with descriptions and examples of use.</p><a href="dataset.html?id=uzbek-geography-terms" class="btn btn-ghost btn-sm" data-ru="Посмотреть пример">View example</a></article><article class="card campus-example"><svg class="campus-cover" viewBox="0 0 320 176" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#survey"></use></svg><a class="small muted cat-org" href="organization.html?id=UNI-UZ-0017" data-ru="Гулистанский государственный университет">Gulistan State University</a><h3 data-ru="Опрос о страховой грамотности">Insurance literacy survey</h3><p data-ru="Результаты опроса жителей Сырдарьинской области о страховании и финансовой грамотности.">A survey on insurance and financial literacy in the Syrdarya region.</p><a href="dataset.html?id=insurance-literacy-syrdarya" class="btn btn-ghost btn-sm" data-ru="Посмотреть пример">View example</a></article><article class="card campus-example"><svg class="campus-cover" viewBox="0 0 320 176" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#medicine"></use></svg><a class="small muted cat-org" href="organization.html?id=UNI-KZ-0094" data-ru="Казахский национальный медицинский университет">Kazakh National Medical University</a><h3 data-ru="Исследование COVID-19 в Алматы">COVID-19 study in Almaty</h3><p data-ru="Обезличенные данные исследования пациентов с COVID-19 в Алматы.">De-identified research data on COVID-19 patients in Almaty.</p><a href="dataset.html?id=covid-almaty-cohort" class="btn btn-ghost btn-sm" data-ru="Посмотреть пример">View example</a></article></div><p class="small muted campus-caption" data-ru="Примеры подготовки CORE на открытых данных исследователей. Это демонстрационные наборы, а не подтверждение партнёрства с университетами.">Examples prepared by CORE from researchers’ open data. These are demonstrations, not confirmation of a university partnership.</p></div></section>
-<section class="sec campus-section" id="applications" aria-labelledby="applications-title">
-  <div class="wrap">
-    <h2 id="applications-title" data-ru="Кому пригодятся данные">Who can use the data</h2>
-    <ul class="campus-audience">
-      <li>
-        <svg class="campus-audience-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#audience-education"></use></svg>
-        <h3 data-ru="Образовательным компаниям и отделам обучения">Education companies and training teams</h3>
-        <p data-ru="Результаты исследований для тестов и учебных заданий.">Research results for tests and learning exercises.</p>
-      </li>
-      <li>
-        <svg class="campus-audience-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#audience-language"></use></svg>
-        <h3 data-ru="Разработчикам языковых моделей">Language model developers</h3>
-        <p data-ru="Подготовленные корпуса научных текстов для обучения и оценки моделей.">Prepared research text corpora for training and evaluating models.</p>
-      </li>
-      <li>
-        <svg class="campus-audience-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#audience-vision"></use></svg>
-        <h3 data-ru="Разработчикам ИИ">AI developers</h3>
-        <p data-ru="Размеченные изображения для обучения и проверки моделей распознавания.">Annotated images for training and testing recognition models.</p>
-      </li>
-      <li>
-        <svg class="campus-audience-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#audience-business"></use></svg>
-        <h3 data-ru="Компаниям">Companies</h3>
-        <p data-ru="Актуальные данные социологических опросов для изучения аудитории.">Up-to-date survey data to understand their audience.</p>
-      </li>
-      <li>
-        <svg class="campus-audience-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#audience-research"></use></svg>
-        <h3 data-ru="Исследователям">Researchers</h3>
-        <p data-ru="Сопоставимые данные прошлых исследований для изучения изменений и проверки новых гипотез.">Comparable data from earlier research to study changes and test new hypotheses.</p>
-      </li>
-    </ul>
-  </div>
-</section>
-<section class="sec campus-section" id="digests"><div class="wrap campus-reading"><div class="campus-section-head"><h2 data-ru="Дайджесты">Digests</h2></div><!--CORE_DIGEST_PREVIEW--></div></section>
-<section class="sec sec-alt campus-section" id="contact" aria-labelledby="cooperation-title">
-  <div class="wrap" id="cooperation">
-    <h2 id="cooperation-title" data-ru="С чего начнём?">Where shall we start?</h2>
-    <div class="campus-start-options">
-      <article class="campus-start-card">
-        <svg class="campus-start-art" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#collect"></use></svg>
-        <h3 data-ru="У вашего университета есть данные">Your university has data</h3>
-        <p data-ru="Расскажите о данных университета. Обсудим, для каких исследований и проектов они могут пригодиться.">Tell us about your university’s data. We can discuss which research and projects it could support.</p>
-        <a href="#participate" class="btn btn-primary" data-request-type="university" data-ru="Подключиться">Join CORE</a>
-      </article>
-      <article class="campus-start-card">
-        <svg class="campus-start-art" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#research"></use></svg>
-        <h3 data-ru="Вы ищете данные для проекта">You need data for a project</h3>
-        <p data-ru="Опишите задачу. Проверим, какие наборы подходят и на каких условиях их можно использовать.">Describe your task. We will check which datasets fit and the terms for using them.</p>
-        <a href="#participate" class="btn btn-ghost" data-request-type="buyer" data-ru="Рассказать о задаче">Tell us about your task</a>
-      </article>
-    </div>
-    <div class="participation-form" id="participate" data-guest-only><h3 data-ru="Подключение к CORE">Join CORE</h3><div data-quick-contact></div></div>
-  </div>
-</section>
-<section class="sec campus-section" id="resources" aria-labelledby="resources-title">
-  <div class="wrap">
-    <h2 id="resources-title" data-ru="Материалы и инструкции">Resources and guides</h2>
-    <div class="campus-resources">
-      <a class="campus-resource" href="universities.html">
-        <h3 data-ru="Руководство для университета">University guide</h3>
-        <p data-ru="Как зарегистрироваться, подготовить описание данных и опубликовать его в каталоге.">How to register, describe your data and publish the description in the catalog.</p>
-        <span class="campus-resource-arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="campus-resource" href="documents.html">
-        <h3 data-ru="Лицензии и документы">Licenses and documents</h3>
-        <p data-ru="Тексты лицензий, шаблоны соглашений и документы о персональных данных.">License texts, agreement templates and personal data documents.</p>
-        <span class="campus-resource-arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="campus-resource" href="agents.html">
-        <h3 data-ru="Агенты и AI-сервисы">Agents and AI services</h3>
-        <p data-ru="Сценарии применения AI, варианты подключения и демонстрации на данных CORE.">AI use cases, proposed connections and demonstrations using CORE data.</p>
-        <span class="campus-resource-arrow" aria-hidden="true">→</span>
-      </a>
-    </div>
-  </div>
-</section>
+
+<section class="sec sec-alt campus-section" id="catalog-preview"><div class="wrap"><div class="campus-section-head"><h2 data-ru="Примеры научных результатов">Examples of research results</h2><a href="catalog.html" class="campus-text-link" data-ru="Весь каталог">Browse the catalog</a></div><div class="campus-examples"><article class="card campus-example"><svg class="campus-cover" viewBox="0 0 320 176" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#geography"></use></svg><p class="scientist-example-credit" data-ru="Подготовлено CORE · открытый пример">Prepared by CORE · open example</p><a class="small muted cat-org" href="organization.html?id=UNI-UZ-0180" data-ru="Ургенчский государственный университет">Urgench State University</a><h3 data-ru="Термины географии на узбекском">Uzbek geography terms</h3><p data-ru="Термины из учебников географии с описаниями и примерами употребления.">Geography textbook terms with descriptions and examples of use.</p><a href="dataset.html?id=uzbek-geography-terms" class="btn btn-ghost btn-sm" data-ru="Посмотреть пример">View example</a></article><article class="card campus-example"><svg class="campus-cover" viewBox="0 0 320 176" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#survey"></use></svg><p class="scientist-example-credit" data-ru="Подготовлено CORE · открытый пример">Prepared by CORE · open example</p><a class="small muted cat-org" href="organization.html?id=UNI-UZ-0017" data-ru="Гулистанский государственный университет">Gulistan State University</a><h3 data-ru="Опрос о страховой грамотности">Insurance literacy survey</h3><p data-ru="Результаты опроса жителей Сырдарьинской области о страховании и финансовой грамотности.">A survey on insurance and financial literacy in the Syrdarya region.</p><a href="dataset.html?id=insurance-literacy-syrdarya" class="btn btn-ghost btn-sm" data-ru="Посмотреть пример">View example</a></article><article class="card campus-example"><svg class="campus-cover" viewBox="0 0 320 176" aria-hidden="true" focusable="false"><use href="assets/illustrations/data-symbols.svg#medicine"></use></svg><p class="scientist-example-credit" data-ru="Подготовлено CORE · открытый пример">Prepared by CORE · open example</p><a class="small muted cat-org" href="organization.html?id=UNI-KZ-0094" data-ru="Казахский национальный медицинский университет">Kazakh National Medical University</a><h3 data-ru="Исследование COVID-19 в Алматы">COVID-19 study in Almaty</h3><p data-ru="Обезличенные данные исследования пациентов с COVID-19 в Алматы.">De-identified research data on COVID-19 patients in Almaty.</p><a href="dataset.html?id=covid-almaty-cohort" class="btn btn-ghost btn-sm" data-ru="Посмотреть пример">View example</a></article></div><p class="small muted campus-caption" data-ru="Примеры подготовки CORE на открытых данных исследователей. Это демонстрационные наборы, а не подтверждение партнёрства с университетами.">Examples prepared by CORE from researchers’ open data. These are demonstrations, not confirmation of a university partnership.</p></div></section>
+
 <section class="sec campus-section" id="faq" aria-labelledby="faq-title">
   <div class="wrap">
-    <h2 id="faq-title" data-ru="Часто задаваемые вопросы">Frequently asked questions</h2>
+    <h2 id="faq-title" data-ru="Вопросы и ответы">Questions and answers</h2>
     <div class="campus-faq">
-      <details class="faq">
-        <summary data-ru="Кто может добавлять данные?">Who can add data?</summary>
-        <div class="faq-answer">
-          <p data-ru="Данные могут размещать представители университетов и компаний. После регистрации укажите организацию в профиле и создайте черновик набора. Публикация станет доступна, когда команда CORE подтвердит ваш аккаунт.">Representatives of universities and companies can add data. After registering, select your organization in your profile and create a dataset draft. You can publish once the CORE team verifies your account.</p>
-          <a class="campus-text-link" href="universities.html#connect" data-ru="Регистрация и подключение">Registration and getting started</a>
-        </div>
-      </details>
-      <details class="faq">
-        <summary data-ru="Какие материалы подходят?">What materials can I add?</summary>
-        <div class="faq-answer">
-          <p data-ru="Таблицы, корпуса текстов, изображения, результаты наблюдений и опросов. Чтобы сохранить черновик набора, достаточно названия и описания.">Tables, text corpora, images, observations and survey results. A title and description are enough to save a dataset draft.</p>
-          <a class="campus-text-link" href="universities.html#prepare" data-ru="Подготовка данных">Preparing your data</a>
-        </div>
-      </details>
-      <details class="faq">
-        <summary data-ru="Что станет публичным после публикации?">What becomes public when I publish?</summary>
-        <div class="faq-answer">
-          <p data-ru="Описание набора, выбранная лицензия и ссылки, которые вы добавили в карточку. Если файлы хранятся отдельно, доступ к ним настраивается в этом хранилище.">The dataset description, selected license and links you added. If the files are hosted elsewhere, their access settings are managed in that storage.</p>
-          <a class="campus-text-link" href="universities.html#security" data-ru="Кто видит данные">Who can see the data</a>
-        </div>
-      </details>
-      <details class="faq">
-        <summary data-ru="Как выбрать лицензию?">How do I choose a license?</summary>
-        <div class="faq-answer">
-          <p data-ru="В редакторе карточки откройте «Условия публикации», выберите лицензию и прочитайте полный текст. Доступны режимы «Только метаданные», «Доступ по соглашению» и открытая лицензия CC BY 4.0.">Open Publication terms in the dataset editor, select a license and read its full text. The options are Metadata only, Access by agreement and the open CC BY 4.0 license.</p>
-          <a class="campus-text-link" href="documents.html#dataset-terms" data-ru="Сравнить условия лицензий">Compare license terms</a>
-        </div>
-      </details>
-      <details class="faq">
-        <summary data-ru="Как получить доступ к данным?">How do I access the data?</summary>
-        <div class="faq-answer">
-          <p data-ru="В карточке набора указаны лицензия и способ получения данных. Перейдите по ссылке на материалы или свяжитесь с владельцем, если доступ нужно согласовать.">The dataset description explains its license and how to obtain the data. Follow the material links or contact the owner if access needs to be agreed.</p>
-          <a class="campus-text-link" href="catalog.html" data-ru="Открыть каталог">Browse the catalog</a>
-        </div>
-      </details>
-      <details class="faq">
-        <summary data-ru="Можно ли обновить или снять набор с публикации?">Can I update or unpublish a dataset?</summary>
-        <div class="faq-answer">
-          <p data-ru="Да. В разделе «Мои датасеты» можно изменить описание и ссылки или снять карточку с публикации. Снятый с публикации набор доступен в вашем кабинете.">Yes. In My datasets, you can edit the description and links or unpublish the dataset. You can still access an unpublished dataset in your account.</p>
-          <a class="campus-text-link" href="universities.html#manage" data-ru="Публикация и обновление">Publishing and updates</a>
-        </div>
-      </details>
+      <details class="faq"><summary data-ru="Когда можно опубликовать результат?">When can I publish a result?</summary><div class="faq-answer"><p data-ru="После регистрации выберите университет и создайте черновик. Публикация доступна после подтверждения аккаунта командой CORE.">After registration, select your university and create a draft. Publishing becomes available once the CORE team verifies your account.</p></div></details>
+      <details class="faq" id="data-access-faq"><summary data-ru="Что видно до предоставления доступа?">What is visible before access is granted?</summary><div class="faq-answer"><p data-ru="Открытое описание результата и условия использования. Автор отдельно определяет получателя, уровень и срок доступа; передача файлов согласуется отдельно.">The public description of the result and its terms of use. The author separately sets the recipient, access level and duration; file delivery is arranged separately.</p></div></details>
+      <details class="faq"><summary data-ru="Как работают DOI и цитирования?">How do DOIs and citations work?</summary><div class="faq-answer"><p data-ru="Автоматическая выдача DOI и учёт цитирований готовятся. Для результата можно указать существующий DOI; в рейтинге учитываются публикации и лайки.">Automatic DOI registration and citation tracking are in development. You can add an existing DOI to a result; the ranking counts publications and likes.</p></div></details>
     </div>
   </div>
 </section>
-<!--CORE_START_REPEAT-->
+
+<section class="sec sec-alt campus-section scientist-contact" id="contact" aria-labelledby="cooperation-title">
+  <div class="wrap campus-section-head" id="cooperation">
+    <div><h2 id="cooperation-title" data-ru="Обратная связь">Feedback</h2><p data-ru="Расскажите о результате или предложите совместный проект.">Tell us about your result or propose a joint project.</p></div>
+    <a href="#contact" class="btn btn-primary" data-ru="Написать нам">Send a message</a>
+  </div>
+</section>
+
 <dialog class="dlg" id="contactDlg" aria-labelledby="dlgTitle">
-  <div class="dlg-head"><div><h3 id="dlgTitle" data-ru="Расскажите, что вам нужно">Tell us what you need</h3><p class="small muted" data-ru="Оставьте контакты и коротко опишите задачу.">Leave your contact details and briefly describe your task.</p></div>
+  <div class="dlg-head"><div><h3 id="dlgTitle" data-ru="Обратная связь">Feedback</h3><p class="small muted" data-ru="Оставьте контакт для ответа и сообщение.">Leave your contact details and a message.</p></div>
   <button type="button" class="dlg-x" id="dlgClose" aria-label="Close">×</button></div>
-  <form class="form" id="leadForm" novalidate>
-      <div class="seg form-type" id="formType">
-        <button type="button" class="on" data-t="buyer" data-ru="Партнёр">Partner</button>
-        <button type="button" data-t="university" data-ru="Вуз">University</button>
-      </div>
-      <input type="hidden" name="type" value="university">
-      <div class="frow">
-        <label><span data-ru="Имя">Name</span><input name="name" required autocomplete="name"></label>
-        <label><span data-ru="Рабочий email">Work email</span><input name="email" type="email" required autocomplete="email"></label>
-      </div>
-      <div class="frow">
-        <label><span class="org-label" data-ru="Компания">Company</span><input name="org" required autocomplete="organization"></label>
-        <label><span class="role-label" data-ru="Должность">Role</span><input name="role" autocomplete="organization-title"></label>
-      </div>
-      <label class="f-buyer"><span data-ru="Задача">Use case</span>
-        <select name="usecase">
-          <option data-ru="Обучение ИИ: знания о регионе и местные языки">Training AI: regional knowledge and local languages</option>
-          <option data-ru="Проверка знаний модели о регионе">Testing what a model knows about the region</option>
-          <option data-ru="Данные для ассистента или агента">Data for an assistant or agent</option>
-          <option data-ru="Медтуризм / рынок здравоохранения">Medical tourism / healthcare market</option>
-          <option data-ru="Аналитика науки и вузов">Research and university analytics</option>
-          <option data-ru="Данные для бизнеса или госпроекта: подборка, выгрузка, обновления">Data for a business or public project: shortlist, export, updates</option>
-          <option data-ru="Датасет под заказ">Custom dataset</option>
-        </select>
-      </label>
-      <label class="f-researcher" hidden><span data-ru="Ссылка на датасет или публикацию">Link to dataset or paper</span><input name="link" type="url" placeholder="https://doi.org/…"></label>
-      <label><span class="msg-label" data-ru="Что вам нужно?">What do you need?</span><textarea name="message" rows="4"></textarea></label>
-      <label class="consent"><input type="checkbox" name="consent" required> <span data-ru="Согласен(на) на обработку данных для ответа на заявку — <a href='privacy.html'>политика</a>">I agree to the processing of my data to respond to this request — <a href="privacy.html">privacy</a></span></label>
-      <button class="btn btn-primary btn-block" type="submit" data-ru="Отправить">Send request</button>
-      <p class="form-status small" id="formStatus" role="status"></p>
-    </form>
-</dialog></main>
+  <div data-quick-contact data-request-type="feedback"></div>
+</dialog>
+</main>
 
 <footer class="foot">
   <div class="wrap foot-in">
     <div><a href="index.html" class="logo" aria-label="CORE home">
       <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".35"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".7"/><circle cx="16" cy="16" r="3.4" fill="var(--teal)"/></svg>
       <span>CORE</span>
-    </a><p class="small muted" data-ru="Научные данные университетов — для новых исследований и сотрудничества.">University research data — for new research and collaboration.</p></div>
+    </a><p class="small muted" data-ru="Научные результаты, их авторы и новые возможности сотрудничества.">Research results, their authors and new opportunities to collaborate.</p></div>
     <div class="foot-links">
+      <a href="about/" data-ru="О сервисе">About CORE</a>
       <a href="catalog.html" data-ru="Каталог">Catalog</a>
-      <a href="agents.html" data-ru="Агенты и сервисы">Agents &amp; services</a>
-      <a href="index.html#how-it-works" data-ru="Как это работает">How it works</a>
-      <a href="index.html#digests" data-ru="Дайджесты">Digests</a>
-      <a href="index.html#contact" data-ru="Сотрудничество">Collaboration</a>
+      <a href="index.html#possibilities" data-ru="Возможности">Features</a>
+      <a href="index.html#rankings" data-ru="Рейтинги вузов">University rankings</a>
+      <a href="index.html#contact" data-ru="Обратная связь">Feedback</a>
       <a href="app/index.html#login" data-account-link data-ru="Личный кабинет">My account</a>
       <a href="documents.html" data-ru="Конфиденциальность">Privacy</a>
     </div>

@@ -55,6 +55,33 @@ test("contact requests retain arbitrary contacts and a lost-response retry creat
   await assert.rejects(api.sendContactRequest(values, "new-id"), error => error.code === "42501");
 });
 
+test("feedback uses the existing contact request type and keeps dataset context", async () => {
+  const { quickContactForm } = await moduleAt("assets/js/ui/contact-form.js");
+  const feedback = quickContactForm("ru", "result-123", "feedback");
+  assert.match(feedback, /name="type" value="participation"/);
+  assert.match(feedback, /data-dataset-id="result-123"/);
+  assert.match(feedback, /Сообщение/);
+  assert.match(feedback, /Отправить сообщение/);
+  assert.match(feedback, /textarea name="comment"[^>]* required/);
+  assert.doesNotMatch(quickContactForm("ru"), /textarea name="comment"[^>]* required/);
+});
+
+test("feedback rejects a whitespace-only message before sending a request", async () => {
+  const { bindContactForms } = await moduleAt("assets/js/ui/contact-form.js");
+  const input = (value, required = true) => ({ value, required, addEventListener() {}, setCustomValidity(message) { this.message = message; } });
+  const elements = { name: input("Researcher"), contact: input("person@example.test"), comment: input("   ") };
+  let submit;
+  const form = {
+    dataset: {}, elements, getAttribute: () => null,
+    addEventListener: (type, handler) => { if (type === "submit") submit = handler; },
+    reportValidity: () => Object.values(elements).every(element => !element.message),
+    querySelector: () => { throw new Error("An invalid form must not prepare a request"); },
+  };
+  bindContactForms({ querySelectorAll: () => [form] }, "ru");
+  await submit({ preventDefault() {} });
+  assert.equal(elements.comment.message, "Заполните это поле.");
+});
+
 test("record labels agree with the count and dataset topics use the page language", async () => {
   const labels = await moduleAt("assets/js/ui/data-labels.js");
   for (const [count, word] of [[1, "запись"], [2, "записи"], [5, "записей"], [11, "записей"], [21, "запись"], [112, "записей"], [2982, "записи"]]) {

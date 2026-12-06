@@ -41,9 +41,21 @@ RD = json.load(open(os.path.join(ROOT, "data-src", "research_datasets.json"), en
 META = {
     "index.html": {
         "title": {
-            "en": "CORE — a marketplace for research data",
-            "ru": "CORE — маркетплейс научных данных",
-            "uz": "CORE — ilmiy maʼlumotlar marketpleysi"
+            "en": "CORE — a marketplace for research results",
+            "ru": "CORE — маркетплейс научных результатов",
+            "uz": "CORE — ilmiy natijalar marketpleysi"
+        },
+        "desc": {
+            "en": "Publish datasets, get DOIs and help fellow researchers find, use and cite your work. Develop your scientific reputation with CORE.",
+            "ru": "Публикуйте датасеты, получайте DOI и помогайте коллегам находить, использовать и цитировать вашу работу. Развивайте научную репутацию с CORE.",
+            "uz": "Maʼlumotlar toʻplamlarini eʼlon qiling, DOI oling va hamkasblaringizga ishingizni topish, undan foydalanish hamda iqtibos keltirishga yordam bering. CORE bilan ilmiy obroʻyingizni rivojlantiring."
+        }
+    },
+    "about/index.html": {
+        "title": {
+            "en": "About CORE",
+            "ru": "О сервисе — CORE",
+            "uz": "CORE haqida"
         },
         "desc": {
             "en": "Bring university datasets and repositories together for new research, business services and grant applications. Explore the catalog and discuss collaboration.",
@@ -452,9 +464,10 @@ def localize(text, lang):
 
 LOCAL_PAGES = None  # filled in main
 
-def relink(text, page_dir, depth_extra):
-    """Rewrite relative URLs for a page moved `depth_extra` folders deeper (ru/, uz/)."""
-    if depth_extra == 0:
+def relink(text, page_dir, depth_extra, source_dir=None):
+    """Resolve source URLs from their directory and the published language depth."""
+    source_dir = page_dir if source_dir is None else source_dir
+    if depth_extra == 0 and source_dir == page_dir:
         return text
     pre = "../" * depth_extra
     def fix(m):
@@ -462,10 +475,15 @@ def relink(text, page_dir, depth_extra):
         if re.match(r"^(?:[a-z]+:|#|//|data:|mailto:)", url):
             return m.group(0)
         path = url.split("#")[0].split("?")[0]
-        target = posixpath.normpath(posixpath.join(page_dir, path)) if path else None
-        if target and target in LOCAL_PAGES:
+        if not path:
             return m.group(0)
-        return '%s=%s%s%s%s' % (attr, q, pre, url, q)
+        target = posixpath.normpath(posixpath.join(source_dir, path))
+        relative = posixpath.relpath(target, page_dir or ".")
+        if path.endswith("/"):
+            relative += "/"
+        if target not in LOCAL_PAGES:
+            relative = pre + relative
+        return '%s=%s%s%s%s' % (attr, q, relative, url[len(path):], q)
     text = re.sub(r'\b(href|src)=(["\'])([^"\']+)\2', fix, text)
     # import map URLs are absolute; module script src handled above
     return text
@@ -478,7 +496,12 @@ def lang_switch(page_path):
         links = []
         for l in LANGS:
             target = page_path if l == "en" else l + "/" + page_path
+            directory_page = page_path == "about/index.html"
+            if directory_page:
+                target = target.removesuffix("index.html")
             href = posixpath.relpath(target, cur_dir)
+            if directory_page:
+                href += "/"
             links.append('<a data-lang="%s" href="%s" hreflang="%s"%s>%s</a>' % (l, href, l, ' aria-current="true"' if l == cur_lang else "", l.upper()))
         return '<div class="lang" role="group" aria-label="Language">' + "".join(links) + "</div>"
     return make
@@ -567,7 +590,7 @@ def finalize(text, lang, page_path, meta):
     text = re.sub(r'<meta property="og:url" content="[^"]*">', '<meta property="og:url" content="%s">' % page_url(lang, page_path), text)
     if meta:
         t, d = meta["title"][lang], meta["desc"][lang]
-        if page_path in ("index.html", "catalog.html", "digests.html", "organization.html", "rankings.html", "scientists.html", "agents.html", "universities.html"):
+        if page_path in ("index.html", "about/index.html", "catalog.html", "digests.html", "organization.html", "rankings.html", "scientists.html", "agents.html", "universities.html"):
             text = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="%s">' % esc(t), text, count=1)
         text = re.sub(r"<title>.*?</title>", "<title>%s</title>" % esc(t), text, count=1, flags=re.S)
         text = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="%s">' % esc(d), text, count=1)
@@ -757,9 +780,10 @@ def build():
     registry_date = next(ds["updated"] for ds in CAT if ds["slug"] == "universities")
     ranking_data = rankings.collect(registry, public_data.SNAPSHOT["datasets"], registry_date)
     src_index = open(os.path.join(ROOT, "src", "index.html"), encoding="utf-8").read()
+    with open(os.path.join(ROOT, "src", "about.html"), encoding="utf-8") as source:
+        src_about = source.read()
     with open(os.path.join(ROOT, "src", "join-core.html"), encoding="utf-8") as source:
         join_cta = source.read()
-    src_index = src_index.replace("<!--CORE_START_REPEAT-->", join_cta)
     nav = re.search(r"<!-- ============ NAV ============ -->.*?</header>", src_index, re.S).group(0)
     footer = re.search(r'<footer class="foot">.*?</footer>', src_index, re.S).group(0)
     def up(h):
@@ -768,6 +792,7 @@ def build():
         h = re.sub(r'href="(?![a-z]+:|#|\.\./|/)([^"]+)"', r'href="../\1"', h)
         return h
     pages = {"index.html": src_index,
+             "about/index.html": src_about,
              "rankings.html": open(os.path.join(ROOT, "src", "rankings.html"), encoding="utf-8").read(),
              "scientists.html": open(os.path.join(ROOT, "src", "scientists.html"), encoding="utf-8").read(),
              "agents.html": open(os.path.join(ROOT, "src", "agents.html"), encoding="utf-8").read(),
@@ -788,12 +813,14 @@ def build():
             page_path = "datasets/" + row["id"] + ".html"
             pages[page_path] = public_data.new_dataset_page(row, up(nav), up(footer), BASE)
             META[page_path] = {"title": {lang: public_data.tr(lang, "Dataset — CORE", "Набор данных — CORE", "Maʼlumotlar toʻplami — CORE") for lang in LANGS}, "desc": {lang: public_data.tr(lang, "Research data and access terms.", "Научные данные и условия доступа.", "Ilmiy maʼlumotlar va kirish shartlari.") for lang in LANGS}}
-    LOCAL_PAGES = set(pages.keys()) | {"."}
+    LOCAL_PAGES = set(pages.keys()) | {".", "landing-2.html"}
+    LOCAL_PAGES.update(posixpath.dirname(path) for path in pages if path.endswith("/index.html"))
     for path, text in pages.items():
         page_dir = posixpath.dirname(path)
-        nav_target = {"digests.html": "index.html#digests"}.get(path, path)
+        nav_target = {"digests.html": "index.html#digests", "about/index.html": "about/"}.get(path, path)
         page_nav = nav.replace('href="%s"' % nav_target, 'href="%s" aria-current="page"' % nav_target, 1)
         text = text.replace("<!--CORE_SITE_NAV-->", page_nav).replace("<!--CORE_SITE_FOOTER-->", footer)
+        text = text.replace("<!--CORE_START_REPEAT-->", join_cta)
         text = text.replace("<!--CORE_JOIN_CTA-->", join_cta)
         text = text.replace("<!--CORE_DATASET_TEMPLATE-->", '<template id="dataset-card-template">' + dataset_card.TEMPLATE + '</template>')
         for lang in LANGS:
@@ -804,15 +831,22 @@ def build():
             if path == "regions.html":
                 t = re.sub(r"<!--CORE_REGION_CARD-->(.*?)<!--/CORE_REGION_CARD-->", lambda m: region_card(m, lang), t, flags=re.S)
             t = public_data.inject(t, lang)
-            if path in ("index.html", "rankings.html"):
+            if path in ("index.html", "about/index.html", "rankings.html"):
                 full = path == "rankings.html"
                 marker = "<!--CORE_RANKINGS-->" if full else "<!--CORE_RANKINGS_PREVIEW-->"
-                t = t.replace(marker, rankings.render(ranking_data, lang, UZ, full=full))
+                t = t.replace(marker, rankings.render(ranking_data, lang, UZ, full=full, explain_basis=path == "index.html"))
             t = t.replace("<!--CORE_DIGEST_PREVIEW-->", digests.render(lang, preview=True)).replace("<!--CORE_DIGESTS-->", digests.render(lang))
-            t = relink(t, page_dir, 0 if lang == "en" else 1)
+            t = relink(t, page_dir, 0 if lang == "en" else 1, source_dir="" if path == "about/index.html" else None)
             t = finalize(t, lang, path, META.get(path))
             emit(path if lang == "en" else lang + "/" + path, t)
     build_legal_documents()
+    for lang in LANGS:
+        prefix = "" if lang == "en" else lang + "/"
+        title = META["about/index.html"]["title"][lang]
+        emit(prefix + "landing-2.html", '<!doctype html><html lang="' + lang + '"><meta charset="utf-8">'
+             '<meta name="robots" content="noindex"><link rel="canonical" href="' + page_url(lang, "about/index.html") + '">'
+             '<title>' + esc(title) + '</title><script>location.replace("about/" + location.search + location.hash)</script>'
+             '<a href="about/">' + esc(title) + '</a></html>')
     for l in LANGS[1:]:
         emit(l + "/app/index.html", '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">'
              '<title>CORE</title><script>location.replace("../../app/index.html" + location.hash)</script>'
@@ -830,7 +864,7 @@ def build():
 
 def main():
     build()
-    generated_dirs = ["api", "ru", "uz", "datasets", "hf", "documents"]
+    generated_dirs = ["api", "ru", "uz", "datasets", "hf", "documents", "about"]
     if CHECK:
         stale = []
         for path, data in OUT.items():

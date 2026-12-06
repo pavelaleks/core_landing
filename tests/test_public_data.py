@@ -30,18 +30,28 @@ class PublicRecordTests(unittest.TestCase):
 
     def test_rankings_link_to_universities_and_preview_the_first_three_in_all_languages(self):
         BUILD.build()
-        def payload(path, limit):
+        def payload(path, limit, up=""):
             page = BUILD.OUT[path].decode("utf-8")
             data = json.loads(re.search(r'<script type="application/json" data-ranking-lists>(.*?)</script>', page, re.S)[1])
             table = re.search(r'<table class="rank-table".*?</table>', page, re.S)[0]
-            expected_urls = ["organization.html?id=" + quote(row["id"], safe="") for row in data["open"][""][:limit]]
+            expected_urls = [up + "organization.html?id=" + quote(row["id"], safe="") for row in data["open"][""][:limit]]
             self.assertEqual(re.findall(r'href="([^"]+)"', table), expected_urls)
             return data
         for prefix in ("", "ru/", "uz/"):
             full = payload(prefix + "rankings.html", 5)
-            preview = payload(prefix + "index.html", 3)
-            self.assertEqual(preview["works"], full["works"][:3])
-            self.assertEqual(preview["open"], {key: rows[:3] for key, rows in full["open"].items()})
+            for path, up in (("index.html", ""), ("about/index.html", "../")):
+                preview = payload(prefix + path, 3, up)
+                self.assertEqual(preview["works"], full["works"][:3])
+                self.assertEqual(preview["open"], {key: rows[:3] for key, rows in full["open"].items()})
+            home = BUILD.OUT[prefix + "index.html"].decode("utf-8")
+            about = BUILD.OUT[prefix + "about/index.html"].decode("utf-8")
+            basis = BUILD.public_data.tr("en" if not prefix else prefix[:2],
+                "Two rankings: by the number of open datasets and by the number of research works.",
+                "Два рейтинга: по числу открытых датасетов и по числу научных работ.",
+                "Ikki reyting: ochiq maʼlumotlar toʻplamlari soni va ilmiy ishlar soni boʻyicha.")
+            self.assertIn(basis, home)
+            self.assertNotIn(basis, about)
+            self.assertIn('href="index.html#rankings"', BUILD.OUT[prefix + "rankings.html"].decode("utf-8"))
 
     def test_catalog_metrics_count_public_datasets_unique_organizations_and_known_sizes(self):
         rows = [
