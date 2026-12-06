@@ -45,3 +45,8 @@
   .rank-pager button { min-width: 44px; }
   .rank-filters :is(input[type=search], select) { font-size: 16px; }
 }
+.scientist-rankings-link { padding: 0 0 clamp(36px, 5vw, 68px); }
+.scientist-table :is(th, td):nth-child(n+4) { width: 104px; text-align: right; }
+@media (max-width: 760px) { .scientist-table { display: block; overflow-x: auto; table-layout: auto; } .scientist-table :is(th, td):nth-child(n+4) { width: auto; } }
+.scientist-table td:last-child { font-size: 14px; font-weight: 400; color: var(--muted); width: 120px; }
+.scientist-table td:nth-child(6) { font-weight: 600; color: var(--teal-d); }

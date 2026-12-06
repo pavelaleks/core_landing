@@ -1428,5 +1428,18 @@ window.CORE_UZ = {
   "Инструменты search_datasets и get_dataset: описание, лицензия, поля и образец записей для наборов каталога CORE.": "search_datasets va get_dataset vositalari: CORE katalogidagi toʻplamlar uchun tavsif, litsenziya, maydonlar va yozuvlar namunasi.",
   "Публичный сервер CORE: вузы, учёные, публикации и датасеты. Транспорт Streamable HTTP, ключ не нужен.": "CORE ochiq serveri: universitetlar, olimlar, nashrlar va maʼlumotlar toʻplamlari. Streamable HTTP transporti, kalit kerak emas.",
   "Claude Code:": "Claude Code:",
-  "Claude Desktop и claude.ai: Settings → Connectors → Add custom connector, тот же URL. Другие клиенты подключают этот URL как MCP-сервер.": "Claude Desktop va claude.ai: Settings → Connectors → Add custom connector, oʻsha URL. Boshqa mijozlar bu URL’ni MCP server sifatida ulaydi."
+  "Claude Desktop и claude.ai: Settings → Connectors → Add custom connector, тот же URL. Другие клиенты подключают этот URL как MCP-сервер.": "Claude Desktop va claude.ai: Settings → Connectors → Add custom connector, oʻsha URL. Boshqa mijozlar bu URL’ni MCP server sifatida ulaydi.",
+  "← Рейтинги вузов": "← Universitetlar reytinglari",
+  "Рейтинг учёных": "Olimlar reytingi",
+  "Преподаватели и сотрудники университетов, которые сами включили участие в личном кабинете CORE. Место определяют опубликованные продукты с DOI, затем без DOI, затем лайки. Учитываются датасеты, статьи и программы.": "CORE shaxsiy kabinetida ishtirokni oʻzi yoqqan universitet oʻqituvchilari va xodimlari. Oʻrin DOI bilan eʼlon qilingan mahsulotlar, soʻng DOI sizlari, soʻng layklar boʻyicha belgilanadi. Maʼlumotlar toʻplamlari, maqolalar va dasturlar hisobga olinadi.",
+  "Учёный": "Olim",
+  "С DOI": "DOI bilan",
+  "Без DOI": "DOI siz",
+  "Лайки": "Layklar",
+  "Активность": "Faollik",
+  "Востребованность": "Talab",
+  "Активность и востребованность пока не считаются. Участие стоит 10 коинов в месяц и включается в личном кабинете.": "Faollik va talab hozircha hisoblanmaydi. Ishtirok oyiga 10 koin turadi va shaxsiy kabinetda yoqiladi.",
+  "Включить участие в кабинете": "Kabinetda ishtirokni yoqish",
+  "Рейтинг учёных →": "Olimlar reytingi →",
+  "Учёные университетов по опубликованным продуктам и лайкам.": "Universitet olimlari eʼlon qilingan mahsulotlar va layklar boʻyicha."
 };
