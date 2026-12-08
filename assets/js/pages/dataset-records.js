@@ -13,6 +13,7 @@ import { datasetBackLink } from "../ui/navigation.js";
 import { quickContactForm, bindContactForms } from "../ui/contact-form.js";
 import { mountLike } from "../ui/like-button.js";
 import { accessRequestForm, bindAccessRequestForms } from "../ui/access-request-form.js";
+import { renderDatasetStats, bindDatasetMetricEvents, recordDatasetView } from "../ui/dataset-metrics.js";
 
 export function createDatasetRecords({ view, store, go, getProfileState, language, publicView = false }) {
   let revision = 0;
@@ -247,9 +248,13 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
       const documentUrl = licenseUrl(selectedLicense) || safeLink(record.license_url);
       const root = new URL("../../../", import.meta.url);
       const restricted = ["metadata-only", "by-agreement"].includes(record.license_id);
+      const metricAction = type => published && !restricted ? ' data-dataset-event="' + type + '" data-dataset-id="' + esc(id) + '"' : '';
       const uniqueLinks = [...new Map((record.links || []).filter(link => safeLink(link.url)).map(link => [safeLink(link.url), link])).values()];
       const materials = uniqueLinks.filter(link => !restricted || link.type !== "data");
       const dataLink = materials.find(link => link.type === "data");
+      const dataUrl = dataLink && new URL(dataLink.url);
+      const ownFile = dataUrl && dataUrl.origin === root.origin && /\.(?:csv|tsv|jsonl?|xlsx?|parquet|zip|gz)$/i.test(dataUrl.pathname);
+      const dataEvent = ownFile ? "download" : "source_open";
       let packages = [];
       if (["prep", "open"].includes(record.kind)) {
         try {
@@ -275,16 +280,22 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         documentation: tr("Documentation", "Документация", "Hujjatlar"), license: tr("License", "Лицензия", "Litsenziya"),
         terms: tr("Terms", "Условия", "Shartlar"), example: tr("Example of use", "Пример применения", "Qoʻllash misoli"), data: tr("Data files", "Файлы данных", "Maʼlumot fayllari"),
       };
-      const list = items => items.length ? '<ul class="dataset-links">' + items.map(link => '<li><a href="' + esc(safeLink(link.url)) + '" target="_blank" rel="noopener">' + esc(link.title && link.title !== "Source" ? link.title : linkTypes[link.type] || sourceLabel(link.url, lang)) + '</a></li>').join("") + '</ul>' : '';
+      const list = items => items.length ? '<ul class="dataset-links">' + items.map(link => {
+        const url = new URL(link.url);
+        const ownData = link.type === "data" && url.origin === root.origin && /\.(?:csv|tsv|jsonl?|xlsx?|parquet|zip|gz)$/i.test(url.pathname);
+        const tracking = link.type === "data" ? metricAction(ownData ? "download" : "source_open") : link.type === "source" ? metricAction("source_open") : '';
+        return '<li><a href="' + esc(safeLink(link.url)) + '" target="_blank" rel="noopener"' + tracking + '>' + esc(link.title && link.title !== "Source" ? link.title : linkTypes[link.type] || sourceLabel(link.url, lang)) + '</a></li>';
+      }).join("") + '</ul>' : '';
       // Products of CORE users: requests go to the author. Imported records keep the CORE contact form.
       const ownerRequest = Boolean(record.owner_id) && !owner;
       const request = ownerRequest || record.license_id === "by-agreement" || !dataLink && !prepared && !original && record.license_id !== "metadata-only";
-      const primary = prepared ? '<a class="sheet-primary" href="' + esc(new URL("app/packages/" + prepared.zip, root).href) + '" download>' + tr("Download package (ZIP)", "Скачать пакет (ZIP)", "Paketni yuklab olish (ZIP)") + '</a>' :
-        dataLink ? '<a class="sheet-primary" href="' + esc(safeLink(dataLink.url)) + '" target="_blank" rel="noopener">' + tr("Open data files", "Открыть файлы данных", "Maʼlumot fayllarini ochish") + '</a>' :
-        original && record.license_id !== "metadata-only" && record.license_id !== "by-agreement" ? '<a class="sheet-primary" href="' + esc(original) + '" target="_blank" rel="noopener">' + esc(sourceLabel(original, lang)) + ' ↗</a>' :
+      const primary = prepared ? '<a class="sheet-primary" href="' + esc(new URL("app/packages/" + prepared.zip, root).href) + '" download' + metricAction("download") + '>' + tr("Download package (ZIP)", "Скачать пакет (ZIP)", "Paketni yuklab olish (ZIP)") + '</a>' :
+        dataLink ? '<a class="sheet-primary" href="' + esc(safeLink(dataLink.url)) + '" target="_blank" rel="noopener"' + metricAction(dataEvent) + '>' + tr("Open data files", "Открыть файлы данных", "Maʼlumot fayllarini ochish") + '</a>' :
+        original && record.license_id !== "metadata-only" && record.license_id !== "by-agreement" ? '<a class="sheet-primary" href="' + esc(original) + '" target="_blank" rel="noopener"' + metricAction("source_open") + '>' + esc(sourceLabel(original, lang)) + ' ↗</a>' :
         '<button type="button" class="sheet-primary" data-sheet-open="access">' + (request && !owner ? tr("Request access", "Запросить доступ", "Kirish soʻrovi") : tr("Usage terms", "Условия использования", "Foydalanish shartlari")) + '</button>';
       const sourceInPrimary = original && !dataLink && !prepared && !restricted;
-      const sourceLink = original && !sourceInPrimary ? '<p class="sheet-by"><a href="' + esc(original) + '" target="_blank" rel="noopener">' + esc(sourceLabel(original, lang)) + ' ↗</a></p>' : '';
+      const sourceLink = original && !sourceInPrimary ? '<p class="sheet-by"><a href="' + esc(original) + '" target="_blank" rel="noopener"' + metricAction("source_open") + '>' + esc(sourceLabel(original, lang)) + ' ↗</a></p>' : '';
+      const metricsMode = restricted ? "none" : prepared || ownFile ? "download" : dataLink || original ? "source" : "none";
       const info = [
         [tr("Topic", "Тематика", "Mavzu"), topic], [tr("Countries", "Страны данных", "Mamlakatlar"), countries],
         [tr("Data languages", "Языки данных", "Maʼlumotlar tillari"), languages],
@@ -307,7 +318,7 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
           ["codebook.csv", tr("Field descriptions (CSV)", "Описание полей (CSV)", "Maydonlar tavsifi (CSV)")],
           ["DATASHEET.md", tr("Datasheet and preparation notes", "Описание набора и подготовки", "Toʻplam va tayyorlash tavsifi")],
           ["LICENSE.txt", tr("License and citation", "Лицензия и цитирование", "Litsenziya va iqtibos")],
-        ].map(([path, label]) => '<li><a href="' + esc(new URL("app/packages/" + prepared.slug + "/" + path, root).href) + '" download>' + label + '</a></li>').join("") + '</ul>';
+        ].map(([path, label]) => '<li><a href="' + esc(new URL("app/packages/" + prepared.slug + "/" + path, root).href) + '" download' + (path === "data/" + prepared.file ? metricAction("download") : '') + '>' + label + '</a></li>').join("") + '</ul>';
       }
       const tokens = record.token_count == null ? '' : sheetMeta([
         [tr("Token count", "Количество токенов", "Tokenlar soni"), nf(record.token_count)],
@@ -325,7 +336,7 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         title: esc(local(record.title)),
         description: local(record.description) ? '<p class="sheet-intro">' + esc(local(record.description)) + '</p>' : '',
         source: (orgLink ? '<p class="sheet-by">' + orgLink + (prepared ? ' · ' + tr("Prepared by CORE", "Подготовлено CORE", "CORE tayyorlagan") : '') + '</p>' : '') + sourceLink,
-        facts: sheetFacts([record.record_count == null ? null : nf(record.record_count) + " " + recordUnit(record.record_count, lang), record.formats, license]),
+        facts: sheetFacts([record.record_count == null ? null : nf(record.record_count) + " " + recordUnit(record.record_count, lang), record.formats, license]) + (published ? renderDatasetStats({ id, lang, mode: metricsMode }) : ''),
         actions: '<div class="sheet-actions">' + primary + (ownerRequest && !primary.includes('data-sheet-open="access"') ? '<button type="button" class="sheet-text-action" data-sheet-open="access">' + tr("Request access", "Запросить доступ", "Kirish soʻrovi") + '</button>' : '') + (published ? '<span data-like-slot></span>' : '') + '</div>',
         data: sheetSection("data", data, lang),
         passport: sheetSection("passport", passport, lang),
@@ -350,6 +361,10 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
       wireSheetActions(view);
       bindContactForms(view, lang);
       bindAccessRequestForms(view, lang);
+      if (published) {
+        bindDatasetMetricEvents(view, lang);
+        if (publicView) void recordDatasetView(view, id, lang);
+      }
       if (published) mountLike(view.querySelector("[data-like-slot]"), { id, store, owner, lang });
       if (owner) document.getElementById("publishDataset").onclick = async event => {
         const problem = !published && publicationLicenseMessage(record, lang);

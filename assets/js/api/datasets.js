@@ -24,6 +24,7 @@ export function toCatalogItem(record) {
     organizationId: record.organization_id, c: (record.countries || []).join(";"), f: record.category,
     lic: record.license, license: record.license_info || null, st: record.access_type, n: record.record_count, y: record.publication_year,
     href: record.source_url || "app/index.html#dataset/" + encodeURIComponent(record.id),
+    links: record.links || [],
     fm: record.formats, ca: record.mentions_central_asia ? 1 : 0,
     tokens: record.token_count, tokenizer: record.tokenizer, tokenMethod: record.token_method,
   };

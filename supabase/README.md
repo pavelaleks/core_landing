@@ -41,6 +41,10 @@ python -I tools/build_site.py
 
 ## Проверки
 
+Публичные счётчики датасетов: [контракт и файлы](../docs/modules/dataset-metrics.md).
+Миграция `dataset_metrics` добавляет итоги и короткий журнал повторов; SQL-проверка —
+`tests/dataset-metrics-rls.sql` (все тестовые изменения откатываются).
+
 ```text
 node --experimental-vm-modules tools/check_js.mjs
 node --experimental-vm-modules --test tests/modules.test.mjs tests/auth.test.mjs tests/stage-one.test.mjs

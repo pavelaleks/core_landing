@@ -974,6 +974,8 @@ html.has-subnav{scroll-padding-top:136px}
 .cat-desc{font-size:15.5px;color:var(--body)}
 .cat-foot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px}
 .cat-facts{font-size:14px;color:var(--muted)}
+.dataset-stats{display:flex;flex-wrap:wrap;gap:4px 8px;margin:6px 0;font-size:13px;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+.dataset-stats [data-metric]{font-weight:600;color:var(--text)}
 .cat-act{display:flex;gap:8px;flex-wrap:wrap}
 .cat-more{text-align:center;margin-top:20px}
 .cat-empty{grid-column:1/-1;display:grid;gap:10px;justify-items:start}

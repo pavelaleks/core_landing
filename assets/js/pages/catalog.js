@@ -3,6 +3,7 @@ import { getCatalog, getUniversityAliases, fetchCatalog, fetchDatasetUsage } fro
 import { createCatalogCard } from "../ui/catalog-card.js";
 import { datasetTopicName } from "../ui/data-labels.js";
 import { isCoreDataset } from "../url.js";
+import { hydrateDatasetStats, bindDatasetMetricEvents } from "../ui/dataset-metrics.js";
 
 export async function initCatalog({ symbolsUrl }) {
   var previousItems = getCatalog() || [], ALL, root = document.getElementById("cat");
@@ -65,6 +66,7 @@ export async function initCatalog({ symbolsUrl }) {
     '<p class="favorite-status" id="favoriteStatus" role="status"></p><p class="small muted" id="usageStatus" role="status"></p><div class="cat-list" id="catList"></div><div class="cat-more"><button class="btn btn-ghost" id="catMore">' + tr("Show more", "Показать ещё", "Yana koʻrsatish") + "</button></div>";
 
   var list = document.getElementById("catList");
+  bindDatasetMetricEvents(root, lang);
   var usageResource = { ready: false, rows: {} };
   var card = createCatalogCard({ lang, L, tr, esc, nf, fieldName, UNI, state, account, symbolsUrl, usageResource });
   function match(it) {
@@ -112,6 +114,7 @@ export async function initCatalog({ symbolsUrl }) {
       Array.prototype.forEach.call(document.querySelectorAll("#" + id + " button"), function (b) { b.classList.toggle("on", b.getAttribute("data-" + key) === state[key]); });
     });
     window.dispatchEvent(new Event("core:catalog-ready"));
+    void hydrateDatasetStats(list, lang);
   }
   var tmr;
   document.getElementById("catQ").addEventListener("input", function () { var v = this.value; clearTimeout(tmr); tmr = setTimeout(function () { state.q = v.trim(); state.shown = 24; render(); }, 120); });
