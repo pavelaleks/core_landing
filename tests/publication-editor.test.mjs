@@ -51,6 +51,7 @@ async function environment({ record, userId = "owner", lang = "ru", files = [], 
     accessRequestForm: () => "Авторский запрос доступа", bindAccessRequestForms: noop, listMyAccessRequests: async () => [], requestProductAccess: noop, accessRequestStatus: request => request?.effective_status || request?.status || "pending",
     renderDatasetStats: () => "", bindDatasetMetricEvents: noop, recordDatasetView: async () => {}, hydrateDatasetStats: async () => {}, recordDatasetEvent: async (id, type) => { calls.push(["metric", id, type]); },
     renderDatasetRelease: () => "", renderDatasetVersions: () => "", bindDatasetVersions: noop,
+    datasetMetricMode: () => "none",
     listDatasetFiles: async id => { calls.push(["files", id]); return files; },
     uploadDatasetFile: async (id, file, level) => {
       calls.push(["upload", id, file.name, level]);

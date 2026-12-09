@@ -55,13 +55,13 @@ test("source year stays distinct from a known CORE publication and update", asyn
   const ui = await moduleAt("assets/js/ui/dataset-release.js");
   const source = ui.renderDatasetRelease({ publicationYear: 2024, updatedAt: "2026-12-09" }, "ru");
   assert.match(source, /Публикация источника <time datetime="2024">2024<\/time>/);
-  assert.match(source, /Обновлено в CORE <time datetime="2026-12-09">09.12.2026<\/time>/);
-  assert.doesNotMatch(source, /Опубликовано в CORE/);
+  assert.match(source, /Карточка обновлена <time datetime="2026-12-09">09.12.2026<\/time>/);
+  assert.doesNotMatch(source, /Впервые в CORE/);
   const native = ui.renderDatasetRelease({ publishedAt: "2026-12-09", publicationYear: 2024 }, "ru");
-  assert.match(native, /Опубликовано в CORE/);
+  assert.match(native, /Впервые в CORE/);
   assert.doesNotMatch(native, /2024|Публикация источника/);
   assert.match(ui.renderDatasetRelease({ publicationYear: 2024 }, "en"), /Source publication/);
-  assert.match(ui.renderDatasetRelease({ publishedAt: "2026-12-09", updatedAt: "2026-12-09" }, "uz"), /COREʼda eʼlon qilingan/);
+  assert.match(ui.renderDatasetRelease({ publishedAt: "2026-12-09", updatedAt: "2026-12-09" }, "uz"), /Karta eʼlon qilingan va yangilangan/);
 });
 
 test("the current version is escaped and retained in full, including a long Cyrillic name", async () => {
@@ -72,6 +72,31 @@ test("the current version is escaped and retained in full, including a long Cyri
   assert.match(html, /&lt;img src=x onerror=&quot;bad\(\)&quot;&gt;/);
   assert.ok(html.includes("Ж".repeat(255)));
   assert.doesNotMatch(html, /<img|undefined/);
+});
+
+test("equal UTC publication and update days share one date while different days keep both meanings", async () => {
+  const ui = await moduleAt("assets/js/ui/dataset-release.js");
+  for (const lang of ["en", "ru", "uz"]) {
+    const same = ui.renderDatasetRelease({ publishedAt: "2026-12-09T01:00:00Z", updatedAt: "2026-12-09T23:59:00Z" }, lang);
+    assert.equal((same.match(/<time /g) || []).length, 1);
+    const different = ui.renderDatasetRelease({ publishedAt: "2026-12-09T01:00:00Z", updatedAt: "2026-12-09T23:59:00-03:00" }, lang);
+    assert.equal((different.match(/<time /g) || []).length, 2);
+    assert.match(different, /datetime="2026-12-10"/);
+  }
+});
+
+test("the metric follows offered material rather than native product type, with internal files taking precedence", async () => {
+  const { datasetMetricMode: mode } = await moduleAt("assets/js/ui/dataset-metric-mode.js");
+  const base = { kind: "dataset", licenseId: "open-cc-by-4-0", links: [{ type: "data", url: "https://elsewhere.test/data.csv" }] };
+  assert.equal(mode({ ...base, hasFiles: false }), "source");
+  assert.equal(mode({ ...base, hasFiles: null }), "source");
+  assert.equal(mode({ ...base, hasFiles: true }), "files");
+  assert.equal(mode({ ...base, licenseId: "by-agreement" }), "files");
+  assert.equal(mode({ ...base, licenseId: "metadata-only", hasFiles: true }), "none");
+  assert.equal(mode({ kind: "dataset", hasFiles: false }), "none");
+  assert.equal(mode({ kind: "dataset", links: null }), "none");
+  assert.equal(mode({ ...base, links: [{ type: "data", url: "https://example.test/data.csv" }] }), "download");
+  assert.equal(mode({ id: "CORE-DS-0002" }), "sample");
 });
 
 test("catalog shows the source year once in release metadata rather than the old organization line", async () => {
@@ -85,7 +110,7 @@ test("catalog shows the source year once in release metadata rather than the old
 
 test("native files and agreement files use combined downloads while external and CORE previews keep their meaning", async () => {
   const render = await catalog();
-  const native = render({ ...baseItem, licenseId: "open-cc-by-4-0" }, null, []);
+  const native = render({ ...baseItem, licenseId: "open-cc-by-4-0", hasFiles: true }, null, []);
   assert.match(native, /data-stats-mode="files"/);
   assert.match(native, /Скачивания: <span data-metric="file_downloads">—/);
   assert.match(render({ ...baseItem, licenseId: "by-agreement", href: "https://example.test/private.csv" }, null, []), /data-stats-mode="files"/);

@@ -15,9 +15,11 @@ function labels(lang) {
 
 export function renderDatasetStats({ id, lang = "ru", mode = "none" }) {
   const text = labels(lang), secondary = metricForMode[mode];
+  const about = { en: "How we count", ru: "Как считаем", uz: "Qanday hisoblaymiz" }[language(lang)];
   const fields = ["views", ...(secondary ? [secondary] : [])];
-  return '<span class="dataset-stats" data-dataset-stats data-dataset-id="' + esc(id) + '" data-stats-mode="' + (secondary ? mode : "none") + '" role="group" aria-label="' + esc(text.group) + '" title="' + esc(text.hint) + '">' +
-    fields.map(field => '<span class="dataset-stat">' + esc(text[field === "file_downloads" ? "downloads" : field]) + ': <span data-metric="' + field + '">—</span></span>').join(' <span aria-hidden="true">·</span> ') + '</span>';
+  return '<div class="dataset-stats" data-dataset-stats data-dataset-id="' + esc(id) + '" data-stats-mode="' + (secondary ? mode : "none") + '" role="group" aria-label="' + esc(text.group) + '">' +
+    fields.map(field => '<span class="dataset-stat">' + esc(text[field === "file_downloads" ? "downloads" : field]) + ': <span data-metric="' + field + '">—</span></span>').join(' <span aria-hidden="true">·</span> ') +
+    '<details class="dataset-stats-help"><summary>' + esc(about) + '</summary><p>' + esc(text.hint) + '</p></details></div>';
 }
 
 function slots(root) {
@@ -41,11 +43,11 @@ function update(root, id, stats, lang) {
   for (const slot of slots(root)) if (slot.dataset.datasetId === id) fill(slot, stats, lang);
 }
 
-export async function hydrateDatasetStats(root, lang = "ru") {
+export async function hydrateDatasetStats(root, lang = "ru", { force = false } = {}) {
   const current = slots(root);
   if (!current.length) return;
   try {
-    const rows = await fetchDatasetStats(current.map(slot => slot.dataset.datasetId));
+    const rows = await fetchDatasetStats(current.map(slot => slot.dataset.datasetId), { force });
     for (const slot of current) fill(slot, rows[slot.dataset.datasetId], lang);
   } catch { /* Unknown statistics stay as dashes and never block the catalog. */ }
 }

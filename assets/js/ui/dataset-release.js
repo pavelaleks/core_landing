@@ -26,15 +26,16 @@ export function formatReleaseDate(value, lang = "ru") {
 
 export function renderDatasetRelease({ publishedAt, updatedAt, dataVersion, publicationYear } = {}, lang = "ru") {
   const text = {
-    en: { published: "Published in CORE", source: "Source publication", updated: "Updated in CORE", version: "Version" },
-    ru: { published: "Опубликовано в CORE", source: "Публикация источника", updated: "Обновлено в CORE", version: "Версия" },
-    uz: { published: "COREʼda eʼlon qilingan", source: "Manba nashri", updated: "COREʼda yangilangan", version: "Versiya" },
-  }[lang] || { published: "Опубликовано в CORE", source: "Публикация источника", updated: "Обновлено в CORE", version: "Версия" };
+    en: { published: "First published in CORE", source: "Source publication", updated: "Card updated", combined: "Card published and updated", version: "Version" },
+    ru: { published: "Впервые в CORE", source: "Публикация источника", updated: "Карточка обновлена", combined: "Публикация и обновление карточки", version: "Версия" },
+    uz: { published: "COREʼda ilk nashr", source: "Manba nashri", updated: "Karta yangilangan", combined: "Karta eʼlon qilingan va yangilangan", version: "Versiya" },
+  }[lang] || { published: "Впервые в CORE", source: "Публикация источника", updated: "Карточка обновлена", combined: "Публикация и обновление карточки", version: "Версия" };
   const items = [];
   const dated = (label, value) => '<span class="dataset-release-item">' + label + ' <time datetime="' + releaseDateISO(value) + '">' + formatReleaseDate(value, lang) + '</time></span>';
-  if (releaseDateISO(publishedAt)) items.push(dated(text.published, publishedAt));
+  const published = releaseDateISO(publishedAt), updated = releaseDateISO(updatedAt);
+  if (published) items.push(dated(published === updated ? text.combined : text.published, publishedAt));
   else if ((typeof publicationYear === "number" || typeof publicationYear === "string" && /^\d{4}$/.test(publicationYear)) && Number.isInteger(Number(publicationYear)) && Number(publicationYear) >= 1 && Number(publicationYear) <= 9999) items.push('<span class="dataset-release-item">' + text.source + ' <time datetime="' + String(Number(publicationYear)).padStart(4, "0") + '">' + Number(publicationYear) + '</time></span>');
-  if (releaseDateISO(updatedAt)) items.push(dated(text.updated, updatedAt));
+  if (updated && published !== updated) items.push(dated(text.updated, updatedAt));
   const version = typeof dataVersion === "string" ? dataVersion.trim() : "";
   if (version) items.push('<span class="dataset-release-item">' + text.version + ' <span class="dataset-release-version">' + esc(version) + '</span></span>');
   return items.length ? '<p class="dataset-release">' + items.join(" ") + '</p>' : "";

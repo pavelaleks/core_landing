@@ -312,7 +312,7 @@ def base_details(ds, lang):
     api_body = '<p>' + l("Public API v0 · no key required", "Открытый API v0 · без ключа", "Ochiq API v0 · kalitsiz") + '</p><pre class="sheet-code">curl ' + esc(endpoint) + '</pre><p class="sheet-caption">' + l("Response excerpt", "Фрагмент ответа", "Javobdan parcha") + '</p><pre class="sheet-code">' + esc(json.dumps(response, ensure_ascii=False, indent=2)) + '</pre><p><a href="' + api + '/sample.json">' + l("Open JSON response", "Открыть ответ JSON", "JSON javobini ochish") + '</a></p><p><a href="' + api + '.json">' + l("Dataset metadata (JSON)", "Карточка API (JSON)", "Toʻplam metamaʼlumoti (JSON)") + '</a></p>'
     status = l("Ready", "Готов", "Tayyor") if ds["status"] == "ready" else l("In review", "На проверке", "Tekshiruvda")
     pii = l("None", "Нет", "Yoʻq") if ds["pii"] == "none" else l("Author names outside the public sample", "Имена авторов исключены из образца", "Muallif ismlari namunaga kiritilmagan")
-    passport = dataset_card.metadata([(l("Dataset ID", "ID набора", "Toʻplam ID"), ds["id"]), (l("Version", "Версия", "Versiya"), ds["version"]), (l("Updated", "Обновлено", "Yangilangan"), ds["updated"]),
+    passport = dataset_card.metadata([(l("Dataset ID", "ID набора", "Toʻplam ID"), ds["id"]), (l("Data updated", "Данные обновлены", "Maʼlumotlar yangilangan"), public_data.format_dataset_date(ds.get("updated"), lang)),
         (l("Preparation status", "Статус подготовки", "Tayyorlash holati"), status), (l("Personal data", "Персональные данные", "Shaxsiy maʼlumotlar"), pii), (l("ID prefix", "Префикс ID", "ID prefiksi"), ds["id_prefix"]),
         (l("Data languages", "Языки данных", "Maʼlumot tillari"), ", ".join(ds["languages"]))])
     full_description = T(lang, ds["description_en"], ds["description_ru"])
@@ -328,7 +328,7 @@ def base_details(ds, lang):
     access = f'<p id="license">{esc(license_text)}</p><p>{scope_note}</p><p><a href="{api}/sample.csv" download{metric_action}>{csv}</a> · <a href="{api}/croissant.json">Croissant (JSON)</a></p><p><a href="{request_url}">{request}</a></p>'
     return dataset_card.sheet(eyebrow='<p class="sheet-kicker">' + esc(kind + " · " + " · ".join(countries)) + '</p>',
         title=esc(title), description='<p class="sheet-intro">' + esc(description) + '</p>', source=public_data.provenance_html(record, lang) + public_data.release_metadata_html(record, lang),
-        facts=dataset_card.facts(fmt(volume) + " " + units, license_text, "v" + ds["version"]),
+        facts=dataset_card.facts(fmt(volume) + " " + units, license_text),
         actions='<div class="sheet-actions">' + primary + '<a class="sheet-text-action" href="#sheet-api">' + l("Try the API", "Попробовать API", "APIʼni sinash") + '</a></div>',
         data=dataset_card.section("data", lang, data), api=dataset_card.section("api", lang, api_body),
         passport=dataset_card.section("passport", lang, passport), access=dataset_card.section("access", lang, access), usage=public_data.usage_html(ds["id"], lang))

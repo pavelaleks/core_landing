@@ -6,6 +6,7 @@ const EVENTS_KEY = "core-dataset-events-v1";
 const TYPES = new Set(["view", "download", "sample_download", "source_open"]);
 const FIELDS = ["views", "downloads", "sample_downloads", "source_opens"];
 const cache = new Map(), pendingReads = new Map(), pendingWrites = new Map(), versions = new Map();
+const invalidated = new Set(), readVersions = new WeakMap();
 let visitor, successfulDay, successfulEvents = new Set();
 
 function storage() {
@@ -65,6 +66,7 @@ function saveCounts(id, stats) {
   const previous = cache.get(id)?.stats;
   if (stats && previous) stats = Object.fromEntries([["dataset_id", id], ...FIELDS.map(field => [field, Math.max(stats[field], previous[field])])]);
   cache.set(id, { stats, expires: Date.now() + TTL });
+  invalidated.delete(id);
   versions.set(id, (versions.get(id) || 0) + 1);
   return stats;
 }
@@ -83,17 +85,38 @@ function startRead(ids) {
       if ((versions.get(id) || 0) === before.get(id)) saveCounts(id, stats);
     }
   })();
+  readVersions.set(request, before);
   for (const id of ids) pendingReads.set(id, request);
   request.finally(() => {
     for (const id of ids) if (pendingReads.get(id) === request) pendingReads.delete(id);
   }).catch(() => {});
 }
 
-export async function fetchDatasetStats(datasetIds) {
+export function invalidateDatasetStats(datasetIds) {
+  for (const id of datasetIds) {
+    if (typeof id !== "string" || !id || id.length > 200) continue;
+    const reading = pendingReads.get(id);
+    const startedAfterLastInvalidation = reading && readVersions.get(reading)?.get(id) === versions.get(id);
+    if (!invalidated.has(id) || startedAfterLastInvalidation) versions.set(id, (versions.get(id) || 0) + 1);
+    invalidated.add(id);
+    if (cache.has(id)) cache.get(id).expires = 0;
+  }
+}
+
+export async function fetchDatasetStats(datasetIds, { force = false } = {}) {
   const ids = [...new Set(datasetIds.filter(id => typeof id === "string" && id.length > 0 && id.length <= 200))];
-  const missing = ids.filter(id => !pendingReads.has(id) && (!cache.has(id) || cache.get(id).expires <= Date.now()));
-  for (let offset = 0; offset < missing.length; offset += 200) startRead(missing.slice(offset, offset + 200));
-  await Promise.all([...new Set(ids.map(id => pendingReads.get(id)).filter(Boolean))]);
+  if (force) invalidateDatasetStats(ids);
+  do {
+    const missing = ids.filter(id => !pendingReads.has(id) && (!cache.has(id) || cache.get(id).expires <= Date.now()));
+    for (let offset = 0; offset < missing.length; offset += 200) startRead(missing.slice(offset, offset + 200));
+    const waiting = [...new Set(ids.map(id => pendingReads.get(id)).filter(Boolean))];
+    await Promise.all(waiting.map(request => {
+      // An invalidation during an older request requires one fresh follow-up,
+      // including when that obsolete request failed. Fresh request errors propagate.
+      const obsolete = ids.some(id => pendingReads.get(id) === request && invalidated.has(id) && readVersions.get(request)?.get(id) !== versions.get(id));
+      return obsolete ? request.catch(() => {}) : request;
+    }));
+  } while (ids.some(id => invalidated.has(id)));
   return Object.fromEntries(ids.map(id => [id, cache.get(id)?.stats || null]));
 }
 

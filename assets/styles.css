@@ -956,8 +956,10 @@ html.has-subnav{scroll-padding-top:136px}
 .door .ico{position:absolute;left:18px;top:50%;transform:translateY(-50%)}
 .entry .ico{margin-bottom:4px}
 /* catalog */
-.cat-hero{padding-bottom:10px}
-.cat-sec{padding-top:24px}
+.cat-hero{padding-top:32px;padding-bottom:0}
+.cat-hero .rg-h1{font-size:clamp(30px,3.8vw,46px);line-height:1.15;overflow-wrap:anywhere}
+.cat-hero .lead{font-size:16px;line-height:1.55;margin:8px 0 0}
+.cat-sec{padding-top:16px}
 .cat-search{display:flex;align-items:center;gap:16px;margin-bottom:14px}
 .cat-search input{flex:1;min-width:0;font-size:17px;padding:16px 18px;border-radius:14px;border:1px solid var(--line2);background:var(--surface);box-shadow:var(--card-shadow)}
 .cat-count{flex:none;color:var(--muted);font-size:15px}
@@ -976,6 +978,11 @@ html.has-subnav{scroll-padding-top:136px}
 .cat-facts{font-size:14px;color:var(--muted)}
 .dataset-stats{display:flex;flex-wrap:wrap;gap:4px 8px;margin:6px 0;font-size:13px;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
 .dataset-stats [data-metric]{font-weight:600;color:var(--text)}
+.dataset-stats-help{min-width:0;max-width:100%;margin-left:4px}
+.dataset-stats-help>summary{cursor:pointer;min-height:28px;padding:4px 0;color:var(--teal-d);font:inherit;text-decoration:underline;text-underline-offset:3px}
+.dataset-stats-help[open]{flex-basis:100%;margin-left:0}
+.dataset-stats-help>p{margin:4px 0 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow-wrap:anywhere}
+.card .dataset-stats-help>p:not(.small):not(.note):not(.muted){font-size:13px;line-height:1.6;color:var(--muted)}
 .cat-act{display:flex;gap:8px;flex-wrap:wrap}
 .cat-more{text-align:center;margin-top:20px}
 .cat-empty{grid-column:1/-1;display:grid;gap:10px;justify-items:start}
@@ -1024,6 +1031,20 @@ html.has-subnav{scroll-padding-top:136px}
 .cat-org{font:inherit;color:inherit;padding:0;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;cursor:pointer}
 .cat-org:hover{color:var(--teal);text-decoration-color:currentColor}
 @media (max-width:600px){.cat-uni{flex-direction:column;align-items:stretch;gap:6px}.cat-uni-n{order:-1}}
+body[data-page="catalog"] #cat .favorite-status:empty,body[data-page="catalog"] #usageStatus:empty{min-height:0;margin:0}
+@media(max-width:600px){
+  .cat-hero{padding-top:24px}
+  #cat .cat-search{gap:6px;margin-bottom:10px}
+  #cat .cat-search input{font-size:16px;min-height:46px;padding:10px 14px}
+  #cat .cat-uni{gap:4px;margin-bottom:10px}
+  #cat .cat-uni input{min-height:46px;padding:10px 14px}
+  #cat .cat-filters{gap:8px;margin-bottom:12px}
+  #cat .cat-filters select{min-height:44px;padding:7px 10px}
+  body[data-page="catalog"] #contact .cb-in>div{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  body[data-page="catalog"] #contact .cb-actions{min-width:0;max-width:100%}
+  body[data-page="catalog"] #contact .cb-actions .btn{min-width:0;max-width:100%;height:auto;min-height:46px;padding-top:10px;padding-bottom:10px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+  body[data-page="catalog"] .foot-links a{min-width:0;max-width:100%;overflow-wrap:anywhere}
+}
 
 /* Focused university landing. Existing page styles are retained above. */
 .campus-hero{padding:64px 0;border-bottom:1px solid var(--line)}

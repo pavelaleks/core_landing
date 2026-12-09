@@ -1,6 +1,7 @@
 import { renderDatasetUsage } from "./dataset-usage.js";
 import { renderDatasetStats } from "./dataset-metrics.js";
 import { renderDatasetRelease } from "./dataset-release.js";
+import { datasetMetricMode } from "./dataset-metric-mode.js";
 import { licenseName } from "../api/licenses.js";
 import { organizationUrl } from "../api/organizations.js";
 import { recordUnit } from "./data-labels.js";
@@ -37,11 +38,7 @@ export function createCatalogCard({ lang, L, tr, esc, nf, fieldName, account, sy
     const downloads = { "CORE-DS-0001": "api/v0/datasets/universities/sample.csv", "CORE-DS-0002": "api/v0/datasets/uz_medical_facilities/sample.csv", "CORE-DS-0003": "api/v0/datasets/ca_publications/sample.csv", regions: "api/v0/regions.csv" };
     const fullDownload = ["CORE-DS-0001", "regions"].includes(it.id);
     if (downloads[it.id] && !restricted) actions += '<a class="sheet-text-action" href="' + esc(new URL(downloads[it.id], root).href) + '" download' + metricAction(fullDownload ? "download" : "sample_download") + '>' + (fullDownload ? tr("Download CSV", "Скачать CSV", "CSVʼni yuklab olish") : tr("Download sample", "Скачать образец", "Namunani yuklab olish")) + '</a>';
-    const dataLink = (it.links || []).find(link => link.type === "data" && safeLink(link.url));
-    const dataUrl = dataLink && new URL(dataLink.url);
-    const ownFile = dataUrl && dataUrl.origin === root.origin && /\.(?:csv|tsv|jsonl?|xlsx?|parquet|zip|gz)$/i.test(dataUrl.pathname);
-    const source = safeLink(it.href) || (it.links || []).some(link => link.type === "source" && safeLink(link.url));
-    const metricsMode = licenseId === "metadata-only" ? "none" : licenseId === "by-agreement" || it.t === "dataset" ? "files" : downloads[it.id] ? (fullDownload ? "download" : "sample") : it.t === "prep" || ownFile ? "download" : dataLink || source ? "source" : "none";
+    const metricsMode = datasetMetricMode({ id: it.id, kind: it.t, licenseId, links: it.links, sourceUrl: it.href, hasFiles: it.hasFiles });
     if (account && (!currentUser || currentUser.role === "buyer")) {
       var saved = favoriteIds.indexOf(it.id) >= 0;
       actions += '<button type="button" class="favorite-button" data-favorite="' + esc(it.id) + '" aria-pressed="' + saved + '">' +

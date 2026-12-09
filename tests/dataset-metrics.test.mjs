@@ -84,6 +84,70 @@ test("a record refresh cannot be overwritten by an older pending batch response"
   assert.equal((await env.api.fetchDatasetStats(["a"])).a.views, 5);
 });
 
+test("forced reads refresh an unexpired cache", async () => {
+  let total = 4;
+  const env = await setup({ rpc: () => Promise.resolve({ data: [counts("a", total)], error: null }) });
+  assert.equal((await env.api.fetchDatasetStats(["a"])).a.views, 4);
+  total = 9;
+  assert.equal((await env.api.fetchDatasetStats(["a"], { force: true })).a.views, 9);
+  assert.equal(env.reads.length, 2);
+});
+
+test("return invalidation waits for an older read then shares one genuinely fresh follow-up", async () => {
+  const replies = [];
+  const env = await setup({ rpc: () => new Promise(resolve => replies.push(resolve)) });
+  const original = env.api.fetchDatasetStats(["a"]);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const firstReturn = env.api.fetchDatasetStats(["a"], { force: true });
+  const sameReturn = env.api.fetchDatasetStats(["a"], { force: true });
+  replies[0]({ data: [counts("a", 3)], error: null });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(env.reads.length, 2);
+  replies[1]({ data: [counts("a", 8)], error: null });
+  for (const result of await Promise.all([original, firstReturn, sameReturn])) assert.equal(result.a.views, 8);
+  assert.equal(env.reads.length, 2);
+});
+
+test("a failed obsolete read does not consume the return refresh or discard known totals", async () => {
+  const replies = [];
+  const env = await setup({ rpc: () => new Promise(resolve => replies.push(resolve)) });
+  const older = env.api.fetchDatasetStats(["a"]);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const returned = env.api.fetchDatasetStats(["a"], { force: true });
+  replies[0]({ error: new Error("old request failed") });
+  await assert.rejects(older, /old request failed/);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(env.reads.length, 2);
+  replies[1]({ data: [counts("a", 6)], error: null });
+  assert.equal((await returned).a.views, 6);
+});
+
+test("another return after a refresh read began requires a newer snapshot", async () => {
+  const replies = [];
+  const env = await setup({ rpc: () => new Promise(resolve => replies.push(resolve)) });
+  const firstReturn = env.api.fetchDatasetStats(["a"], { force: true });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const laterReturn = env.api.fetchDatasetStats(["a"], { force: true });
+  replies[0]({ data: [counts("a", 3)], error: null });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(env.reads.length, 2);
+  replies[1]({ data: [counts("a", 9)], error: null });
+  assert.equal((await firstReturn).a.views, 9); assert.equal((await laterReturn).a.views, 9);
+});
+
+test("a newer event during a forced read remains authoritative and preserves daily deduplication", async () => {
+  let finish;
+  const env = await setup({ rpc: () => new Promise(resolve => { finish = resolve; }) });
+  const forced = env.api.fetchDatasetStats(["a"], { force: true });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  await env.api.recordDatasetEvent("a", "download");
+  finish({ data: [counts("a", 2)], error: null });
+  assert.equal((await forced).a.views, 5);
+  await env.api.recordDatasetEvent("a", "download");
+  assert.equal(env.writes.length, 1);
+  assert.equal(env.reads.length, 1);
+});
+
 test("event failures remain retryable and successful duplicates use one keepalive request", async () => {
   let fails = true;
   const env = await setup({ session: { access_token: "user-token" }, fetch: async (url, options) => {

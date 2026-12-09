@@ -20,7 +20,7 @@ jobs:
       - name: JavaScript parses
         run: node --experimental-vm-modules tools/check_js.mjs
       - name: JavaScript module behavior
-        run: node --experimental-vm-modules --test tests/modules.test.mjs tests/auth.test.mjs tests/stage-one.test.mjs tests/dataset-metrics.test.mjs tests/dataset-metrics-integration.test.mjs tests/publication-files.test.mjs tests/publication-editor.test.mjs tests/paid-file-download.test.mjs tests/paid-access-ui.test.mjs tests/access-form-usability.test.mjs tests/access-navigation.test.mjs tests/catalog-release-ui.test.mjs tests/catalog-versions.test.mjs
+        run: node --experimental-vm-modules --test tests/modules.test.mjs tests/auth.test.mjs tests/stage-one.test.mjs tests/dataset-metrics.test.mjs tests/dataset-metrics-integration.test.mjs tests/publication-files.test.mjs tests/publication-editor.test.mjs tests/paid-file-download.test.mjs tests/paid-access-ui.test.mjs tests/access-form-usability.test.mjs tests/access-navigation.test.mjs tests/catalog-release-ui.test.mjs tests/catalog-versions.test.mjs tests/catalog-refresh.test.mjs tests/dataset-stats-help.test.mjs
       - name: Native module versioning
         run: python3 -I tests/test_build_modules.py
       - name: Public database records render in all languages

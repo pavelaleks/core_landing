@@ -199,6 +199,44 @@ class PublicRecordTests(unittest.TestCase):
                         self.assertIn(PUBLIC.release_metadata_html(base, language), page)
                         self.assertEqual(page.count('class="dataset-release"'), 1)
 
+    def test_release_combines_publication_and_card_update_on_the_same_utc_day(self):
+        row = {"published_at": "2026-12-09T01:00:00+03:00", "updated_at": "2026-12-08T23:30:00Z", "data_version": "2.0"}
+        for language in ["en", "ru", "uz"]:
+            result = PUBLIC.release_metadata_html(row, language)
+            label = PUBLIC.tr(language, "Card published and updated", "Публикация и обновление карточки", "Karta eʼlon qilingan va yangilangan")
+            self.assertIn(label, result)
+            self.assertEqual(result.count("<time "), 1)
+            self.assertIn('datetime="2026-12-08"', result)
+            self.assertIn('class="dataset-release-version">2.0', result)
+
+    def test_release_keeps_first_publication_and_card_update_on_different_utc_days(self):
+        row = {"published_at": "2026-12-09T00:30:00+03:00", "updated_at": "2026-12-09T00:30:00-03:00"}
+        for language in ["en", "ru", "uz"]:
+            result = PUBLIC.release_metadata_html(row, language)
+            self.assertIn(PUBLIC.tr(language, "First published in CORE", "Впервые в CORE", "COREʼda ilk nashr"), result)
+            self.assertIn(PUBLIC.tr(language, "Card updated", "Карточка обновлена", "Karta yangilangan"), result)
+            self.assertEqual(result.count("<time "), 2)
+            self.assertIn('datetime="2026-12-08"', result)
+            self.assertIn('datetime="2026-12-09"', result)
+
+    def test_core_passport_distinguishes_data_update_from_card_update_without_duplicate_version(self):
+        for dataset in BUILD.CAT:
+            record = dict(PUBLIC.RECORDS[dataset["id"]], published_at="2026-12-01T10:00:00Z", updated_at="2026-12-09T10:00:00Z", data_version=dataset["version"])
+            data = dict(dataset, updated="2026-11-07T01:30:00+03:00")
+            with patch.dict(PUBLIC.RECORDS, {dataset["id"]: record}):
+                for language in ["en", "ru", "uz"]:
+                    with self.subTest(dataset=dataset["slug"], language=language):
+                        page = BUILD.base_details(data, language)
+                        passport = re.search(r'<div class="sheet-body" id="sheet-passport">(.*?)</div></details>', page, re.S)[1]
+                        label = PUBLIC.tr(language, "Data updated", "Данные обновлены", "Maʼlumotlar yangilangan")
+                        value = "2026-11-06" if language == "en" else "06.11.2026"
+                        self.assertIn('<dt>' + label + '</dt><dd>' + value + '</dd>', passport)
+                        self.assertNotIn('<dt>' + PUBLIC.tr(language, "Version", "Версия", "Versiya") + '</dt>', passport)
+                        self.assertNotIn('"sheet-facts"><span>v' + dataset["version"], page)
+                        self.assertNotIn('<span>v' + dataset["version"] + '</span>', page)
+                        self.assertEqual(page.count('class="dataset-release-version"'), 1)
+                        self.assertIn(PUBLIC.tr(language, "Card updated", "Карточка обновлена", "Karta yangilangan"), page)
+
     def test_base_cards_distinguish_full_registry_and_public_samples(self):
         for ds in BUILD.CAT:
             with self.subTest(dataset=ds["slug"]):

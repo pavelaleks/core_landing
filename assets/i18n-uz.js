@@ -1115,6 +1115,8 @@ window.CORE_UZ = {
 "Сотрудничество": "Hamkorlik",
 "Научные данные университетов — для новых исследований и сотрудничества.": "Universitetlarning ilmiy maʼlumotlari — yangi tadqiqotlar va hamkorlik uchun.",
 "Каталог научных данных": "Ilmiy maʼlumotlar katalogi",
+"Каталог данных": "Maʼlumotlar katalogi",
+"Найдите данные и условия доступа.": "Toʻplam va kirish shartlarini toping.",
 "Найдите данные для своей задачи. Посмотрите описание и источник, а подходящие наборы сохраните в избранное в кабинете партнёра.": "Vazifangizga mos maʼlumotlarni toping. Tavsif va manbani koʻrib chiqing, mos toʻplamlarni hamkor kabinetidagi saralanganlarga saqlang.",
 "Партнёр": "Hamkor",
 "CORE · Университетам и партнёрам": "CORE · Universitetlar va hamkorlar uchun",

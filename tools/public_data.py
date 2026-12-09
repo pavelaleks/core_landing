@@ -69,14 +69,17 @@ def release_metadata_html(row, lang):
     def dated(label, day):
         value = day.strftime("%Y-%m-%d" if lang == "en" else "%d.%m.%Y")
         items.append('<span class="dataset-release-item">%s <time datetime="%s">%s</time></span>' % (label, day.isoformat(), value))
-    if published:
-        dated(tr(lang, "Published in CORE", "Опубликовано в CORE", "COREʼda eʼlon qilingan"), published)
+    combined = published and updated and published == updated
+    if combined:
+        dated(tr(lang, "Card published and updated", "Публикация и обновление карточки", "Karta eʼlon qilingan va yangilangan"), published)
+    elif published:
+        dated(tr(lang, "First published in CORE", "Впервые в CORE", "COREʼda ilk nashr"), published)
     else:
         year = str(row.get("publication_year") or "")
         if re.fullmatch(r"[1-9]\d{3}", year):
             items.append('<span class="dataset-release-item">%s %s</span>' % (tr(lang, "Source publication", "Публикация источника", "Manba nashri"), year))
-    if updated:
-        dated(tr(lang, "Updated in CORE", "Обновлено в CORE", "COREʼda yangilangan"), updated)
+    if updated and not combined:
+        dated(tr(lang, "Card updated", "Карточка обновлена", "Karta yangilangan"), updated)
     version = str(row.get("data_version") if row.get("data_version") is not None else "").strip()
     if version:
         items.append('<span class="dataset-release-item">%s <span class="dataset-release-version">%s</span></span>' % (tr(lang, "Version", "Версия", "Versiya"), esc(version)))

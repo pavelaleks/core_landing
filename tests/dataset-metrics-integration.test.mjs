@@ -45,7 +45,7 @@ test("catalog counters and click events distinguish full files, samples and exte
   assert.match(external, /data-dataset-event="source_open"/);
   assert.doesNotMatch(external, /data-dataset-event="download"/);
   const data = render({ ...item, id: "DS-own", t: "dataset", links: [{ type: "data", url: "https://example.test/data.csv" }] }, null, []);
-  assert.match(data, /data-stats-mode="files"/);
+  assert.match(data, /data-stats-mode="download"/);
   const restricted = render({ ...item, license: { id: "metadata-only", name: { ru: "Метаданные" } } }, null, []);
   assert.match(restricted, /data-stats-mode="none"/);
   assert.doesNotMatch(restricted, /data-dataset-event=/);

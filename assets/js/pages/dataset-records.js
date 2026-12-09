@@ -20,6 +20,7 @@ import { listDatasetFiles, uploadDatasetFile, removeDatasetFile, MAX_DATASET_FIL
 import { renderDatasetFiles, bindDatasetFileDownloads } from "../ui/dataset-files.js";
 import { renderDatasetRelease } from "../ui/dataset-release.js";
 import { renderDatasetVersions, bindDatasetVersions } from "../ui/dataset-versions.js";
+import { datasetMetricMode } from "../ui/dataset-metric-mode.js";
 
 export function createDatasetRecords({ view, store, go, getProfileState, language, publicView = false }) {
   let revision = 0;
@@ -383,7 +384,7 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         '<button type="button" class="sheet-primary" data-sheet-open="access">' + (request && !owner ? tr("Request access", "Запросить доступ", "Kirish soʻrovi") : tr("Usage terms", "Условия использования", "Foydalanish shartlari")) + '</button>';
       const sourceInPrimary = original && !dataLink && !prepared && !datasetFiles.length && !restricted;
       const sourceLink = original && !sourceInPrimary ? '<p class="sheet-by"><a href="' + esc(original) + '" target="_blank" rel="noopener"' + metricAction("source_open") + '>' + esc(sourceLabel(original, lang)) + ' ↗</a></p>' : '';
-      const metricsMode = record.license_id === "metadata-only" ? "none" : record.license_id === "by-agreement" || datasetFiles.length ? "files" : prepared || ownFile ? "download" : dataLink || original ? "source" : "none";
+      const metricsMode = datasetMetricMode({ id, kind: record.kind, licenseId: record.license_id, links: record.links, sourceUrl: original, hasFiles: filesFailed ? null : datasetFiles.length > 0, prepared: Boolean(prepared) });
       const info = [
         [tr("Topic", "Тематика", "Mavzu"), topic], [tr("Countries", "Страны данных", "Mamlakatlar"), countries],
         [tr("Data languages", "Языки данных", "Maʼlumotlar tillari"), languages],

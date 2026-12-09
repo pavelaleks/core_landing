@@ -9,6 +9,7 @@ const rootUrl = new URL("../../../", import.meta.url);
 const appUrl = value => new URL("app/" + value, rootUrl).href;
 
 export const PRODUCT_TYPES = { dataset: "Датасет", article: "Статья", software: "Программа" };
+let catalogRevision = 0;
 
 export function getCatalog() { return window.CORE_CATALOG; }
 export function getUniversityAliases() { return window.CORE_UNI_ALT || {}; }
@@ -27,15 +28,26 @@ export function toCatalogItem(record) {
     links: record.links || [],
     licenseId: record.license_id || record.license_info?.id || null,
     publishedAt: record.published_at || null, updatedAt: record.updated_at || null, dataVersion: record.data_version || null,
+    hasFiles: typeof record.has_files === "boolean" ? record.has_files : null,
     fm: record.formats, ca: record.mentions_central_asia ? 1 : 0,
     tokens: record.token_count, tokenizer: record.tokenizer, tokenMethod: record.token_method,
   };
 }
 
 export async function fetchCatalog() {
+  const ticket = ++catalogRevision;
   const rows = await allRows("datasets", recordColumns, query => query.eq("publication_status", "published").order("id"));
   const items = rows.map(toCatalogItem);
-  window.CORE_CATALOG = items;
+  const candidates = items.filter(item => item.licenseId === "open-cc-by-4-0");
+  await Promise.all(Array.from({ length: Math.ceil(candidates.length / 200) }, async (_, index) => {
+    const batch = candidates.slice(index * 200, (index + 1) * 200);
+    try {
+      const files = await allRows("dataset_files", "dataset_id", query => query.eq("ready", true).in("dataset_id", batch.map(item => item.id)).order("dataset_id").order("id"));
+      const available = new Set(files.map(file => file.dataset_id));
+      for (const item of batch) item.hasFiles = available.has(item.id);
+    } catch { /* RLS/network failures do not invent absent files or prevent catalog use. */ }
+  }));
+  if (ticket === catalogRevision) window.CORE_CATALOG = items;
   return items;
 }
 

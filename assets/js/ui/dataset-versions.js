@@ -23,6 +23,12 @@ export function bindDatasetVersions(root, datasetId, currentVersion, lang = "ru"
     const load = async ({ focus = false } = {}) => {
       if (loaded || loading || !panel.open) return;
       loading = true;
+      const doc = panel.ownerDocument, initialFocus = doc.activeElement;
+      let restoreFocus = focus && (panel.contains(initialFocus) || initialFocus === doc.body || initialFocus === doc.documentElement);
+      const followFocus = event => {
+        if (event.target !== initialFocus && event.target !== doc.body && event.target !== doc.documentElement) restoreFocus = false;
+      };
+      if (focus) doc.addEventListener("focusin", followFocus, true);
       body.innerHTML = '<p class="small muted" role="status">' + labels.loading + '</p>';
       try {
         const rows = await listDatasetVersions(datasetId);
@@ -36,7 +42,11 @@ export function bindDatasetVersions(root, datasetId, currentVersion, lang = "ru"
         if (panel.isConnected === false) return;
         body.innerHTML = '<p class="small err" role="alert">' + labels.failed + ' <button type="button" class="mvp-link">' + labels.retry + '</button></p>';
         body.querySelector("button").onclick = () => load({ focus: true });
-      } finally { loading = false; if (focus && panel.isConnected !== false) body.focus(); }
+      } finally {
+        loading = false;
+        if (focus) doc.removeEventListener("focusin", followFocus, true);
+        if (restoreFocus && panel.isConnected !== false && root.contains(panel) && panel.open && body.getClientRects().length) body.focus();
+      }
     };
     panel.addEventListener("toggle", load);
     if (panel.open) void load();
