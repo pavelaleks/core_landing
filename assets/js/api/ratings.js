@@ -28,6 +28,7 @@ export const COIN_REASONS = {
   first_publication: "Первая публикация продукта",
   ranking_fee: "Участие в рейтинге учёных",
   file_issue: "Получение файла",
+  doi_bonus: "DOI для продукта на Zenodo",
   adjustment: "Корректировка CORE",
 };
 

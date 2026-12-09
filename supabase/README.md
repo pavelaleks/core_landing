@@ -142,3 +142,13 @@ insert into public.admins (user_id) select id from auth.users where email = 'pav
 ## Даты и версии каталога (задача 004, пункт 3)
 
 `20261209055536_catalog_releases.sql` добавляет серверную первую дату публикации и историю явных версий `dataset_versions`. Обновление карточки/готовых файлов меняет `updated_at`, сохранение без изменений — нет. Прежние импортированные даты не подменяют публикацию источника. Историю читает публика или владелец, записывают только приватные триггеры. Применяется перед сайтом и экспортом `node tools/export_public_data.mjs`; контракт — [catalog.md](../docs/modules/catalog.md), проверка с откатом — `tests/catalog-releases-rls.sql`.
+
+## DOI через Zenodo (задача 005)
+
+Миграция `20261209140000_zenodo_doi.sql` применена, функция `zenodo-doi` задеплоена (2026-12-09). По умолчанию функция работает с zenodo.org и сообществом `coredata`. Нужен один секрет — токен Zenodo с правами `deposit:write` и `deposit:actions`. Его добавляет владелец проекта: Dashboard → Edge Functions → Secrets, имя `ZENODO_TOKEN`. Или командой (нужна роль Owner/Admin в проекте):
+
+```bash
+supabase secrets set --remote=jjwzntypllcumagzbdcn ZENODO_TOKEN=<токен>
+```
+
+Проверка без выпуска DOI: админка → «DOI» → «Проверить связь с Zenodo». Функция создаёт черновик, резервирует DOI, загружает файл и удаляет черновик. Повторный деплой: `supabase functions deploy zenodo-doi --remote=jjwzntypllcumagzbdcn --use-api`. ORCID учёного подтверждает админка (раздел «Пользователи»), заявки на демо — раздел «DOI».

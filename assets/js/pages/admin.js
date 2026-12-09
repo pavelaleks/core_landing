@@ -3,12 +3,15 @@
    which refuse anyone who is not in public.admins. */
 import { getSupabaseClient } from "../api/supabase-client.js";
 import { esc } from "../ui/format.js";
+import { adminListDoi, adminReviewDoi, adminDownloadFile, adminCheckZenodo, runDoi, doiUrl } from "../api/doi.js";
 
 const STATUS = { new: "Новая", in_progress: "В работе", done: "Закрыта" };
 const PUBLICATION = { draft: "Черновик", published: "Опубликован", unpublished: "Снят" };
 const PRODUCT_TYPE = { dataset: "Датасет", article: "Статья", software: "Программа" };
 const yes = value => value ? "Да" : "—";
 const day = value => value ? new Date(value).toLocaleDateString("ru-RU") : "";
+const DOI_STATUS = { moderation: "● Ждёт проверки", queued: "В очереди", processing: "Публикуется", published: "Опубликован", rejected: "Возвращён", failed: "Ошибка" };
+const size = bytes => bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(bytes / 1024)) + " КБ";
 const text = value => value && typeof value === "object" ? (value.ru || value.en || value.uz || "") : value ?? "";
 
 const SECTIONS = {
@@ -19,8 +22,8 @@ const SECTIONS = {
   },
   users: {
     title: "Пользователи", key: "user_id",
-    columns: [["registered_at", "Дата", day], ["email", "Email"], ["name", "Имя"], ["organization_name", "Организация"], ["is_verified", "Подтверждён", yes], ["is_admin", "Админ", yes]],
-    fields: [["is_verified", "Подтверждён (может публиковать)", "bool"], ["name", "Имя", "text"], ["role", "Роль", "select", { contributor: "Сотрудник", coordinator: "Координатор данных", management: "Руководитель" }], ["organization_id", "ID организации", "text"]],
+    columns: [["registered_at", "Дата", day], ["email", "Email"], ["name", "Имя"], ["organization_name", "Организация"], ["is_verified", "Подтверждён", yes], ["orcid", "ORCID", (v, row) => v ? v + (row.orcid_confirmed ? " ✓" : " · проверить") : ""], ["is_admin", "Админ", yes]],
+    fields: [["is_verified", "Подтверждён (может публиковать)", "bool"], ["name", "Имя", "text"], ["orcid", "ORCID", "text"], ["orcid_confirmed", "ORCID проверен: номер принадлежит этому человеку", "bool"], ["role", "Роль", "select", { contributor: "Сотрудник", coordinator: "Координатор данных", management: "Руководитель" }], ["organization_id", "ID организации", "text"]],
     editable: row => row.has_profile,
   },
   organizations: {
@@ -32,6 +35,11 @@ const SECTIONS = {
     title: "Продукты", key: "id",
     columns: [["updated_at", "Обновлён", day], ["product_type", "Тип", v => PRODUCT_TYPE[v] || PRODUCT_TYPE.dataset], ["title", "Название", text], ["organization_name", "Организация"], ["owner_email", "Автор"], ["publication_status", "Статус", v => PUBLICATION[v] || v]],
     fields: [["publication_status", "Статус публикации", "select", PUBLICATION], ["product_type", "Тип продукта", "select", PRODUCT_TYPE], ["title", "Название", "i18n"], ["description", "Описание", "i18n-long"], ["category", "Категория", "text"], ["access_type", "Доступ", "select", { request: "По запросу", buy: "Покупка", demo: "Демо", open: "Открытый" }], ["license_id", "Лицензия", "select", { "": "—", "metadata-only": "Только метаданные", "by-agreement": "По соглашению", "open-cc-by-4-0": "CC BY 4.0" }], ["organization_id", "ID организации", "text"]],
+  },
+  doi: {
+    title: "DOI", key: "id", load: adminListDoi,
+    columns: [["requested_at", "Запрос", day], ["status", "Статус", v => DOI_STATUS[v] || v], ["mode", "Что уходит", v => v === "demo" ? "Демо" : "Все файлы"], ["dataset_title", "Продукт"], ["owner_name", "Автор"], ["doi", "DOI"]],
+    open: row => openDoi(row),
   },
   subscribers: {
     title: "Подписчики", key: "email",
@@ -52,7 +60,7 @@ async function rpc(name, args) {
 
 function errorText(error) {
   if (error?.code === "42501") return "У этого аккаунта нет прав администратора.";
-  if (error?.code === "PGRST202") return "В базе нет функций админки. Примените миграцию 20261125150000_admin_newsletter_mail.sql.";
+  if (error?.code === "PGRST202") return "В базе нет нужных функций админки. Примените последние миграции.";
   return "Ошибка: " + (error?.message || error);
 }
 
@@ -85,8 +93,54 @@ function readPatch(form, fields, row) {
   return patch;
 }
 
+function openDoi(row) {
+  const dialog = document.createElement("dialog");
+  dialog.className = "adm-dialog";
+  const waiting = row.status === "moderation", retry = ["queued", "failed"].includes(row.status);
+  dialog.innerHTML = '<form method="dialog"><h2>DOI · ' + esc(row.dataset_title) + '</h2>' +
+    '<p><b>' + esc(DOI_STATUS[row.status] || row.status) + '</b> · ' + (row.mode === "demo" ? "на Zenodo уходят только демо-файлы" : "на Zenodo уходят все файлы") + '</p>' +
+    '<p>Автор: ' + esc(row.owner_name || "—") + ' · ' + esc(row.owner_email || "") + '<br>ORCID: ' + (row.orcid ? '<a href="https://orcid.org/' + esc(row.orcid) + '" target="_blank" rel="noopener">' + esc(row.orcid) + '</a>' + (row.orcid_confirmed ? " ✓" : " · не проверен") : "—") + '</p>' +
+    (row.dataset_id ? '<p><a href="../dataset.html?id=' + encodeURIComponent(row.dataset_id) + '" target="_blank" rel="noopener">Карточка в CORE ↗</a></p>' : '<p class="muted">Карточка удалена в CORE.</p>') +
+    '<p class="small muted">' + esc(text(row.description)).slice(0, 600) + '</p>' +
+    '<h3>' + (row.mode === "demo" ? "Демо-файлы" : "Файлы") + '</h3>' + (row.files?.length ? '<ul>' + row.files.map(file => '<li>' + esc(file.filename) + ' · ' + size(file.size) +
+      ' <button type="button" class="mvp-link" data-file="' + esc(file.id) + '" data-name="' + esc(file.filename) + '">Скачать</button></li>').join("") + '</ul>' : '<p class="muted">Файлов нет.</p>') +
+    (row.doi ? '<p>DOI: <a href="' + esc(doiUrl(row.doi)) + '" target="_blank" rel="noopener">' + esc(row.doi) + '</a>' + (row.record_url ? ' · <a href="' + esc(row.record_url) + '" target="_blank" rel="noopener">Zenodo ↗</a>' : '') + '</p>' : '') +
+    (row.error ? '<p class="err">' + esc(row.error) + '</p>' : '') +
+    (row.moderator_note ? '<p>Комментарий автору: ' + esc(row.moderator_note) + '</p>' : '') +
+    (waiting ? '<p class="small">Проверьте, что демо урезано и не раскрывает полные данные. После одобрения DOI выдаётся сразу; файлы, добавленные позже, не уйдут.</p>' +
+      '<label>Комментарий автору (обязателен при возврате)<textarea name="note" rows="3"></textarea></label>' : '') +
+    '<p class="small err" role="alert"></p><div class="adm-actions"><button class="btn btn-ghost btn-sm" value="cancel">Закрыть</button>' +
+    (waiting ? '<button class="btn btn-ghost btn-sm" type="button" data-review="reject">Вернуть автору</button><button class="btn btn-primary btn-sm" type="button" data-review="approve">Одобрить и выдать DOI</button>' : '') +
+    (retry ? '<button class="btn btn-primary btn-sm" type="button" data-run>Запустить публикацию</button>' : '') + '</div></form>';
+  document.body.appendChild(dialog);
+  dialog.addEventListener("close", () => dialog.remove());
+  const alert = dialog.querySelector("[role=alert]");
+  const done = () => { delete cache.doi; dialog.close(); show("doi"); };
+  const publish = async () => {
+    alert.textContent = "Публикуем на Zenodo…";
+    const result = await runDoi(row.id);
+    if (result.status === "failed") throw new Error(result.error);
+  };
+  dialog.querySelectorAll("[data-file]").forEach(button => button.onclick = () => adminDownloadFile(button.dataset.file, button.dataset.name).catch(error => { alert.textContent = error.message; }));
+  dialog.querySelectorAll("[data-review], [data-run]").forEach(button => button.onclick = async () => {
+    dialog.querySelectorAll("button").forEach(b => { b.disabled = true; });
+    try {
+      if (button.dataset.review) {
+        await adminReviewDoi(row.id, button.dataset.review === "approve", dialog.querySelector("[name=note]").value);
+        if (button.dataset.review === "approve") await publish();
+      } else await publish();
+      done();
+    } catch (error) {
+      alert.textContent = errorText(error);
+      dialog.querySelectorAll("button").forEach(b => { b.disabled = false; });
+    }
+  });
+  dialog.showModal();
+}
+
 function openEditor(name, row) {
   const section = SECTIONS[name];
+  if (section.open) { section.open(row); return; }
   const canEdit = section.fields.length && (!section.editable || section.editable(row));
   const dialog = document.createElement("dialog");
   dialog.className = "adm-dialog";
@@ -135,9 +189,22 @@ async function show(name) {
     '<a href="#' + key + '"' + (key === name ? ' class="on"' : "") + '>' + esc(s.title) + (cache[key] ? '<b>' + cache[key].length + '</b>' : "") + '</a>').join("") +
     '</nav><input class="adm-search" type="search" placeholder="Поиск" id="admSearch"><div id="admTable"><p class="muted" role="status">Загрузка…</p></div>';
   try {
-    cache[name] = cache[name] || await rpc("admin_list", { section: name });
+    cache[name] = cache[name] || await (SECTIONS[name].load ? SECTIONS[name].load() : rpc("admin_list", { section: name }));
     const tab = view.querySelector('.adm-tabs a[href="#' + name + '"]');
     if (tab && !tab.querySelector("b")) tab.insertAdjacentHTML("beforeend", "<b>" + cache[name].length + "</b>");
+    if (name === "doi") {
+      document.getElementById("admTable").insertAdjacentHTML("beforebegin", '<p class="small"><button type="button" class="btn btn-ghost btn-sm" id="admZenodoCheck">Проверить связь с Zenodo</button> <span class="muted" id="admZenodoResult">Создаёт и сразу удаляет черновик: DOI не выпускается.</span></p>');
+      document.getElementById("admZenodoCheck").onclick = async event => {
+        const output = document.getElementById("admZenodoResult");
+        event.currentTarget.disabled = true; output.textContent = "Проверяем…";
+        try {
+          const result = await adminCheckZenodo();
+          output.textContent = result.error === "zenodo_not_configured" ? "Токен Zenodo не задан в секретах функции." :
+            (result.ok ? "Связь работает · " : "Не работает · ") + [result.zenodo, result.community, ...(result.steps || []), result.error].filter(Boolean).join(" · ");
+        } catch (error) { output.textContent = errorText(error); }
+        finally { event.currentTarget.disabled = false; }
+      };
+    }
     const search = document.getElementById("admSearch");
     search.oninput = () => renderTable(name, cache[name], search.value);
     renderTable(name, cache[name], "");

@@ -1416,3 +1416,29 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
   .access-inbox-fields,.access-inbox-settings .access-grant-form{grid-template-columns:1fr}
   .access-inbox-product{gap:7px}
 }
+
+/* Task 005: DOI through Zenodo */
+.dataset-doi,.cat-list .cat-item.card p.dataset-doi{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:6px 0 0;font-size:13.5px;line-height:1.5;min-width:0}
+.dataset-doi a{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere;min-width:0}
+.dataset-doi-label{display:inline-block;padding:1px 7px;border-radius:999px;background:rgba(var(--teal-rgb),.1);color:var(--teal-d);font-size:11.5px;font-weight:600;letter-spacing:.04em}
+.dataset-doi-panel{margin:18px 0}
+.dataset-doi-panel h2{margin:0 0 8px;font-size:20px}
+.doi-checklist{margin:6px 0 0;padding-left:20px;font-size:14px}
+.doi-checklist li{margin:4px 0}
+.doi-consent{margin-top:12px;padding:16px 18px;border:1px solid var(--line2);border-radius:var(--r-sm);background:var(--surface2)}
+.doi-consent:focus{outline:2px solid rgba(var(--teal-rgb),.5);outline-offset:2px}
+.doi-consent h3{margin:0 0 6px;font-size:16px}
+.doi-consent ul{margin:0 0 10px;padding-left:20px;font-size:14px}
+.doi-consent li{margin:4px 0}
+.doi-warning{margin:10px 0;padding:10px 12px;border-left:3px solid var(--amber);background:rgba(var(--amber-rgb),.08);font-size:14px}
+.doi-agree{display:flex;gap:8px;align-items:flex-start;margin:10px 0 4px;font-size:14px}
+.doi-agree input{margin-top:4px;flex:none}
+.doi-identity small a{color:inherit}
+.scientist-doi-head{max-width:760px}
+.scientist-doi-head .lead{margin-top:12px}
+.scientist-doi-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:28px 0}
+.scientist-doi-point{min-width:0;padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.scientist-doi-point h3{margin:12px 0 8px;font-size:20px;line-height:1.3}
+.scientist-doi-point p{margin:0;color:var(--body)}
+.scientist-doi-note{margin-top:14px}
+@media (max-width:860px){.scientist-doi-points{grid-template-columns:1fr;gap:16px}}

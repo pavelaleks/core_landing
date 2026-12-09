@@ -94,7 +94,8 @@ def catalog_item(row):
             "lic": row["license"], "license": row.get("license_info"), "st": row["access_type"], "n": row["record_count"], "y": row["publication_year"],
             "href": row["source_url"] or "app/index.html#dataset/" + row["id"], "fm": row["formats"],
             "ca": int(row["mentions_central_asia"]), "tokens": row["token_count"], "tokenizer": row["tokenizer"], "tokenMethod": row["token_method"],
-            "publishedAt": row.get("published_at"), "updatedAt": row.get("updated_at"), "dataVersion": row.get("data_version")}
+            "publishedAt": row.get("published_at"), "updatedAt": row.get("updated_at"), "dataVersion": row.get("data_version"),
+            **({"doi": row["doi"]} if row.get("doi") else {})}
 
 
 def catalog_index():

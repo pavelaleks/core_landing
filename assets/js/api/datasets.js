@@ -27,7 +27,7 @@ export function toCatalogItem(record) {
     href: record.source_url || "app/index.html#dataset/" + encodeURIComponent(record.id),
     links: record.links || [],
     licenseId: record.license_id || record.license_info?.id || null,
-    publishedAt: record.published_at || null, updatedAt: record.updated_at || null, dataVersion: record.data_version || null,
+    publishedAt: record.published_at || null, updatedAt: record.updated_at || null, dataVersion: record.data_version || null, doi: record.doi || null,
     hasFiles: typeof record.has_files === "boolean" ? record.has_files : null,
     fm: record.formats, ca: record.mentions_central_asia ? 1 : 0,
     tokens: record.token_count, tokenizer: record.tokenizer, tokenMethod: record.token_method,

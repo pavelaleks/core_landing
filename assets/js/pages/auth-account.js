@@ -7,6 +7,7 @@ import { organizationFields, bindOrganizationFields } from "../ui/organization-f
 import { renderAccountRatings } from "../ui/account-ratings.js";
 import { universityRegistration, universityRegistrationContinuation } from "../ui/scientist-registration.js";
 import { requestLoginContinuation } from "../url.js";
+import { saveDoiIdentity, orcidValid, normalizeOrcid, DOI_BONUS } from "../api/doi.js";
 
 export function createAuthAccountPages({ store, auth, view, go, onLogin, getProfileState, onProfileSaved }) {
   let email = "";
@@ -125,12 +126,39 @@ export function createAuthAccountPages({ store, auth, view, go, onLogin, getProf
       '<div class="account-summary"><section class="card auth-profile"><div class="profile-status ' + (profile.is_verified ? 'is-verified' : '') + '">' + (profile.is_verified ? "Аккаунт подтверждён" : "Ожидает подтверждения CORE") + '</div><dl><dt>Email</dt><dd>' + esc(user.email) + '</dd><dt>Имя</dt><dd>' + esc(profile.name || "Не указано") + '</dd><dt>Роль в организации</dt><dd>' + esc(ORGANIZATION_ROLES[profile.role]) + '</dd></dl>' +
       '<p class="small muted">' + (profile.is_verified ? "Можно создавать и публиковать собственные продукты: датасеты, статьи и программы." : "Можно создавать и сохранять собственные черновики. Публикация станет доступна после подтверждения CORE.") + '</p><button type="button" class="mvp-link" id="refreshProfile">Обновить статус</button></section>' +
       '<section class="card auth-profile"><span class="kicker">' + (organization.type === "university" ? "Университет" : "Компания") + '</span><h2>' + esc(organizationName(organization)) + '</h2><p class="profile-status ' + (organization.is_verified ? 'is-verified' : '') + '">' + (organization.is_verified ? "Организация подтверждена · демо" : "Организация не подтверждена") + '</p><p class="small muted">Подтверждение организации и вашего аккаунта показывается отдельно.</p><a class="mvp-link" href="' + esc(organizationUrl(organization.id, "ru")) + '">Страница организации →</a></section></div>' +
+      '<section class="card auth-profile doi-identity" id="doiIdentity"><span class="kicker">DOI · Zenodo</span><h2>Автор для DOI</h2>' +
+      '<p class="small">Опубликованный продукт можно одной кнопкой отправить на Zenodo и получить DOI. За первый DOI каждого продукта — +' + DOI_BONUS + ' коинов. Автором записи будут ваше имя и ORCID.</p>' +
+      '<form id="doiIdentityForm" novalidate><label class="f"><span>Имя и фамилия, как в публикациях</span><input name="name" maxlength="120" autocomplete="name" required value="' + esc(profile.name || "") + '"></label>' +
+      '<label class="f"><span>ORCID</span><input name="orcid" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="0000-0002-1825-0097" aria-describedby="orcidHint" value="' + esc(profile.orcid || "") + '">' +
+      '<small id="orcidHint">16 цифр с дефисами или ссылка orcid.org. По ORCID мы связываем ваши работы, даже если фамилия пишется по-разному. Бесплатно получить — <a href="https://orcid.org/register" target="_blank" rel="noopener">orcid.org</a>.</small></label>' +
+      '<p class="profile-status' + (profile.orcid_confirmed ? ' is-verified' : '') + '" data-orcid-status>' + (profile.orcid ? (profile.orcid_confirmed ? "ORCID подтверждён" : "ORCID ждёт проверки командой CORE") : "ORCID не указан") + '</p>' +
+      '<button class="btn btn-ghost btn-sm" type="submit">Сохранить</button><p class="auth-message" role="status" aria-live="polite" data-doi-identity-message></p></form></section>' +
       '<div id="accountRatings"></div>' +
       '<div class="saved-actions"><a class="btn btn-primary" href="#datasets/new">Добавить продукт</a><a class="btn btn-ghost" href="#datasets">Мои продукты</a><a class="btn btn-ghost btn-sm" href="#password">Изменить пароль</a><a class="btn btn-ghost btn-sm" href="' + esc(store.catalogUrl("ru")) + '">Открыть каталог</a></div>' +
       '<p id="accountMessage" class="auth-message" role="status">' + esc(store.auth.notice || "") + '</p>';
     document.getElementById("refreshProfile").onclick = onProfileSaved;
     store.auth.notice = null;
     renderAccountRatings(document.getElementById("accountRatings"), user.id);
+    const doiForm = document.getElementById("doiIdentityForm");
+    doiForm.onsubmit = async event => {
+      event.preventDefault();
+      const output = doiForm.querySelector("[data-doi-identity-message]"), button = doiForm.querySelector("button");
+      const orcid = normalizeOrcid(doiForm.elements.orcid.value);
+      if (!doiForm.elements.name.value.trim()) { output.textContent = "Укажите имя: оно станет автором записи на Zenodo."; doiForm.elements.name.focus(); return; }
+      if (orcid && !orcidValid(orcid)) { output.textContent = "Проверьте ORCID: номер не сходится с контрольной цифрой."; doiForm.elements.orcid.focus(); return; }
+      button.disabled = true; output.textContent = "";
+      try {
+        const saved = await saveDoiIdentity(user.id, { name: doiForm.elements.name.value, orcid });
+        Object.assign(profile, saved);
+        doiForm.elements.orcid.value = saved.orcid || "";
+        const status = doiForm.querySelector("[data-orcid-status]");
+        status.textContent = saved.orcid ? (saved.orcid_confirmed ? "ORCID подтверждён" : "ORCID ждёт проверки командой CORE") : "ORCID не указан";
+        status.classList.toggle("is-verified", Boolean(saved.orcid_confirmed));
+        output.textContent = "Сохранено.";
+      } catch (error) {
+        output.textContent = error.code === "23505" ? "Этот ORCID уже указан в другом аккаунте. Напишите в CORE, если это ваш номер." : databaseMessage(error);
+      } finally { button.disabled = false; }
+    };
   }
 
   function vLoading() { view.innerHTML = '<p class="lead" role="status">Проверяем вход…</p>'; }

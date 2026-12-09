@@ -21,6 +21,8 @@ import { renderDatasetFiles, bindDatasetFileDownloads } from "../ui/dataset-file
 import { renderDatasetRelease } from "../ui/dataset-release.js";
 import { renderDatasetVersions, bindDatasetVersions } from "../ui/dataset-versions.js";
 import { datasetMetricMode } from "../ui/dataset-metric-mode.js";
+import { renderDoiLine, bindDoiLine, mountDoiPanel } from "../ui/dataset-doi.js";
+import { doiUrl } from "../api/doi.js";
 
 export function createDatasetRecords({ view, store, go, getProfileState, language, publicView = false }) {
   let revision = 0;
@@ -428,7 +430,7 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         eyebrow: kicker ? '<p class="sheet-kicker">' + kicker + '</p>' : '',
         title: esc(local(record.title)),
         description: local(record.description) ? '<p class="sheet-intro">' + esc(local(record.description)) + '</p>' : '',
-        source: (orgLink ? '<p class="sheet-by">' + orgLink + (prepared ? ' · ' + tr("Prepared by CORE", "Подготовлено CORE", "CORE tayyorlagan") : '') + '</p>' : '') + sourceLink + renderDatasetRelease({ publishedAt: record.published_at, updatedAt: record.updated_at, dataVersion: record.data_version, publicationYear: record.publication_year }, lang),
+        source: (orgLink ? '<p class="sheet-by">' + orgLink + (prepared ? ' · ' + tr("Prepared by CORE", "Подготовлено CORE", "CORE tayyorlagan") : '') + '</p>' : '') + sourceLink + renderDatasetRelease({ publishedAt: record.published_at, updatedAt: record.updated_at, dataVersion: record.data_version, publicationYear: record.publication_year }, lang) + renderDoiLine(record, lang),
         facts: sheetFacts([record.record_count == null ? null : nf(record.record_count) + " " + recordUnit(record.record_count, lang), record.formats, license]) + (published ? renderDatasetStats({ id, lang, mode: metricsMode }) : ''),
         actions: '<div class="sheet-actions">' + primary + (ownerRequest && !primary.includes('data-sheet-open="access"') ? '<button type="button" class="sheet-text-action" data-sheet-open="access">' + tr("Request access", "Запросить доступ", "Kirish soʻrovi") + '</button>' : '') + (published ? '<span data-like-slot></span>' : '') + '</div>',
         data: sheetSection("data", data, lang),
@@ -437,7 +439,8 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         api: sheetSection("api", api, lang),
         usage: '<div id="recordUsage" aria-live="polite"></div>',
       }) +
-        (owner ? '<div class="public-dataset-tools"><a class="btn btn-ghost" href="' + esc(editUrl) + '">' + tr("Edit", "Редактировать", "Tahrirlash") + '</a><button type="button" class="btn btn-primary" id="publishDataset"' + (!published && !profile?.is_verified ? ' disabled' : '') + '>' + (published ? tr("Unpublish", "Снять с публикации", "Nashrdan olish") : tr("Publish", "Опубликовать", "Eʼlon qilish")) + '</button></div><p id="publicationMessage" class="auth-message" role="status"></p>' : '') +
+        (owner ? '<div class="public-dataset-tools"><a class="btn btn-ghost" href="' + esc(editUrl) + '">' + tr("Edit", "Редактировать", "Tahrirlash") + '</a><button type="button" class="btn btn-primary" id="publishDataset"' + (!published && !profile?.is_verified ? ' disabled' : '') + '>' + (published ? tr("Unpublish", "Снять с публикации", "Nashrdan olish") : tr("Publish", "Опубликовать", "Eʼlon qilish")) + '</button></div><p id="publicationMessage" class="auth-message" role="status"></p>' +
+          '<section class="card dataset-doi-panel" data-doi-panel aria-live="polite"></section>' : '') +
         '<section class="dataset-contact" data-guest-only' + (userId ? ' hidden' : '') + '><details class="quick-contact"><summary class="btn btn-ghost">' + tr("Join CORE", "Подключиться", "Qoʻshilish") + '</summary>' + quickContactForm(lang, id) + '</details></section></div>';
       if (publicView) {
         document.title = local(record.title) + " — CORE";
@@ -447,11 +450,17 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
           const schema = document.createElement("script");
           schema.id = "dataset-schema";
           schema.type = "application/ld+json";
-          schema.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "Dataset", identifier: id, name: local(record.title), description: local(record.description), url: datasetUrl(record, lang), ...(documentUrl ? { license: documentUrl } : {}) });
+          schema.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "Dataset", identifier: id, name: local(record.title), description: local(record.description), url: datasetUrl(record, lang), ...(documentUrl ? { license: documentUrl } : {}), ...(record.doi ? { sameAs: doiUrl(record.doi) } : {}) });
           document.head.append(schema);
         }
       }
       wireSheetActions(view);
+      bindDoiLine(view, lang);
+      if (owner) mountDoiPanel(view.querySelector("[data-doi-panel]"), {
+        datasetId: id, licenseId: record.license_id, lang,
+        links: { profile: store.cabinetUrl("#account"), edit: editUrl, publication: editUrl + "/publication" },
+        onPublished: () => { if (ticket === revision) vDetails(id); },
+      });
       bindDatasetVersions(view, id, record.data_version, lang);
       bindDatasetFileDownloads(view, datasetFiles, lang, { onDownloaded: file => {
         if (published) void recordDatasetEvent(id, file.access_level === "partial" ? "sample_download" : "download").then(() => hydrateDatasetStats(view, lang)).catch(() => {});

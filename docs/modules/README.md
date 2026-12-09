@@ -15,6 +15,7 @@
 | mcp | `mcp/` | [mcp/README.md](../../mcp/README.md) |
 | ratings | `assets/js/api/ratings.js`, `assets/js/ui/account-ratings.js` | [ratings.md](ratings.md) |
 | access | `assets/js/api/access.js`, `assets/js/api/dataset-files.js`, `assets/js/pages/access-requests.js` | [access.md](access.md) |
+| doi | `assets/js/api/doi.js`, `assets/js/ui/dataset-doi.js`, `supabase/functions/zenodo-doi/` | [doi.md](doi.md) |
 | contact | `assets/js/ui/contact-form.js`, `assets/contact-forms.js` | [contact.md](contact.md) |
 
 Спецификация — до 60 строк: назначение, границы, файлы, что модуль не делает.

@@ -50,6 +50,7 @@ export function createCatalogCard({ lang, L, tr, esc, nf, fieldName, account, sy
     return '<article class="cat-item card' + (isCoreDataset(it) ? " cat-core" : "") + '">' + badge +
       '<div class="cat-card-title">' + cardArt(it) + '<h3><a class="mvp-link-inline" href="' + esc(detailHref) + '">' + esc(L(it.title)) + '</a></h3></div><p class="cat-meta">' + meta.filter(Boolean).join(" · ") + "</p>" +
       renderDatasetRelease({ publishedAt: it.publishedAt, updatedAt: it.updatedAt, dataVersion: it.dataVersion, publicationYear: it.y }, lang) +
+      (it.doi ? '<p class="dataset-doi cat-doi"><span class="dataset-doi-label">DOI</span> <a href="https://doi.org/' + esc(it.doi) + '" target="_blank" rel="noopener">' + esc(it.doi) + '</a></p>' : "") +
       (description ? '<p class="cat-desc">' + esc(description) + "</p>" : "") +
       renderDatasetStats({ id: it.id, lang, mode: metricsMode }) +
       (usageResource?.ready && usageRows.length ? renderDatasetUsage(usageRows, lang, true) : "") +
