@@ -1442,3 +1442,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .scientist-doi-point p{margin:0;color:var(--body)}
 .scientist-doi-note{margin-top:14px}
 @media (max-width:860px){.scientist-doi-points{grid-template-columns:1fr;gap:16px}}
+.scientist-doi-more{display:inline-block;margin-top:10px}
+.scientist-coins{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:24px;padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.scientist-coins h3{margin:0 0 8px;font-size:20px}
+.scientist-coins h4{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.scientist-coins p{margin:0;color:var(--body)}
+.scientist-coins ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;color:var(--body)}
+.scientist-coins li b{display:inline-block;min-width:38px;color:var(--ink)}
+@media (max-width:860px){.scientist-coins{grid-template-columns:1fr;gap:18px}}

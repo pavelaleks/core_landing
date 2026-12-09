@@ -160,7 +160,7 @@ test("insufficient-balance UI explains the shortfall and links to earning coins"
   ui.bindDatasetFileDownloads(env.root, [env.file], "ru");
   await env.click(env.event);
   assert.match(env.status.innerHTML, /Нужно 30 коинов.*20/);
-  assert.match(env.status.innerHTML, /app\/index.html#account.*Как заработать коины/);
+  assert.match(env.status.innerHTML, /app\/index.html#account.*Как получить коины/);
   assert.match(env.button.textContent, /Скачать за 30 коинов/);
   assert.equal(env.button.disabled, false); assert.equal(env.transfers, 0);
 });

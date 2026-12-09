@@ -41,9 +41,9 @@ RD = json.load(open(os.path.join(ROOT, "data-src", "research_datasets.json"), en
 META = {
     "index.html": {
         "title": {
-            "en": "CORE — a marketplace for research results",
-            "ru": "CORE — маркетплейс научных результатов",
-            "uz": "CORE — ilmiy natijalar marketpleysi"
+            "en": "CORE — research results from Central Asian universities",
+            "ru": "CORE — научные результаты университетов Центральной Азии",
+            "uz": "CORE — Markaziy Osiyo universitetlarining ilmiy natijalari"
         },
         "desc": {
             "en": "Publish datasets, get DOIs and help fellow researchers find, use and cite your work. Develop your scientific reputation with CORE.",
