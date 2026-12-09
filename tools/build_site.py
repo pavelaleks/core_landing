@@ -46,9 +46,9 @@ META = {
             "uz": "CORE — Markaziy Osiyo universitetlarining ilmiy natijalari"
         },
         "desc": {
-            "en": "Publish datasets, get DOIs and help fellow researchers find, use and cite your work. Develop your scientific reputation with CORE.",
-            "ru": "Публикуйте датасеты, получайте DOI и помогайте коллегам находить, использовать и цитировать вашу работу. Развивайте научную репутацию с CORE.",
-            "uz": "Maʼlumotlar toʻplamlarini eʼlon qiling, DOI oling va hamkasblaringizga ishingizni topish, undan foydalanish hamda iqtibos keltirishga yordam bering. CORE bilan ilmiy obroʻyingizni rivojlantiring."
+            "en": "Publish datasets, articles and software, get DOIs and help fellow researchers find, use and cite your work. Develop your scientific reputation with CORE.",
+            "ru": "Публикуйте датасеты, статьи и программы, получайте DOI и помогайте коллегам находить, использовать и цитировать вашу работу. Развивайте научную репутацию с CORE.",
+            "uz": "Maʼlumotlar toʻplamlari, maqolalar va dasturlarni eʼlon qiling, DOI oling va hamkasblaringizga ishingizni topish, undan foydalanish hamda iqtibos keltirishga yordam bering. CORE bilan ilmiy obroʻyingizni rivojlantiring."
         }
     },
     "about/index.html": {
