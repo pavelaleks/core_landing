@@ -3,6 +3,7 @@ import html
 import json
 import os
 import re
+from datetime import datetime, timezone
 from urllib.parse import quote, urlparse
 from pathlib import Path
 
@@ -46,6 +47,42 @@ def token_method(value, lang):
             "declared": tr(lang, "Reported by the author", "Указано автором", "Muallif koʻrsatgan")}.get(value, "")
 
 
+def _utc_dataset_date(value):
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}(?:[Tt ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:[Zz]|[+-]\d{2}:\d{2})?)?", value.strip()):
+        return None
+    try:
+        instant = datetime.fromisoformat(value.strip().replace("t", "T").replace("Z", "+00:00").replace("z", "+00:00"))
+        return instant.replace(tzinfo=timezone.utc).date() if instant.tzinfo is None else instant.astimezone(timezone.utc).date()
+    except (ValueError, OverflowError):
+        return None
+
+
+def format_dataset_date(value, lang):
+    day = _utc_dataset_date(value)
+    return day.strftime("%Y-%m-%d" if lang == "en" else "%d.%m.%Y") if day else ""
+
+
+def release_metadata_html(row, lang):
+    items = []
+    published = _utc_dataset_date(row.get("published_at"))
+    updated = _utc_dataset_date(row.get("updated_at"))
+    def dated(label, day):
+        value = day.strftime("%Y-%m-%d" if lang == "en" else "%d.%m.%Y")
+        items.append('<span class="dataset-release-item">%s <time datetime="%s">%s</time></span>' % (label, day.isoformat(), value))
+    if published:
+        dated(tr(lang, "Published in CORE", "Опубликовано в CORE", "COREʼda eʼlon qilingan"), published)
+    else:
+        year = str(row.get("publication_year") or "")
+        if re.fullmatch(r"[1-9]\d{3}", year):
+            items.append('<span class="dataset-release-item">%s %s</span>' % (tr(lang, "Source publication", "Публикация источника", "Manba nashri"), year))
+    if updated:
+        dated(tr(lang, "Updated in CORE", "Обновлено в CORE", "COREʼda yangilangan"), updated)
+    version = str(row.get("data_version") if row.get("data_version") is not None else "").strip()
+    if version:
+        items.append('<span class="dataset-release-item">%s <span class="dataset-release-version">%s</span></span>' % (tr(lang, "Version", "Версия", "Versiya"), esc(version)))
+    return '<p class="dataset-release">' + "".join(items) + '</p>' if items else ""
+
+
 def catalog_item(row):
     organization = row.get("organization") or {}
     return {"id": row["id"], "t": row["kind"], "title": row["title"], "desc": row["description"],
@@ -53,7 +90,8 @@ def catalog_item(row):
             "organizationId": row["organization_id"], "c": ";".join(row["countries"]), "f": row["category"],
             "lic": row["license"], "license": row.get("license_info"), "st": row["access_type"], "n": row["record_count"], "y": row["publication_year"],
             "href": row["source_url"] or "app/index.html#dataset/" + row["id"], "fm": row["formats"],
-            "ca": int(row["mentions_central_asia"]), "tokens": row["token_count"], "tokenizer": row["tokenizer"], "tokenMethod": row["token_method"]}
+            "ca": int(row["mentions_central_asia"]), "tokens": row["token_count"], "tokenizer": row["tokenizer"], "tokenMethod": row["token_method"],
+            "publishedAt": row.get("published_at"), "updatedAt": row.get("updated_at"), "dataVersion": row.get("data_version")}
 
 
 def catalog_index():
@@ -173,12 +211,11 @@ def record_html(row, lang, before_relink=False):
     if token is not None:
         data += dataset_card.metadata([(token_label, token), (l("Tokenizer", "Токенизатор", "Tokenizator"), row.get("tokenizer")),
             (l("Counting method", "Метод подсчёта", "Hisoblash usuli"), token_method(row.get("token_method"), lang)),
-            (l("Material counted", "Посчитанный материал", "Hisoblangan material"), row.get("token_material")),
-            (l("Data version", "Версия данных", "Maʼlumotlar versiyasi"), row.get("data_version"))])
+            (l("Material counted", "Посчитанный материал", "Hisoblangan material"), row.get("token_material"))])
     countries = ", ".join(row.get("countries") or [])
     passport = dataset_card.metadata([(l("Topic", "Тематика", "Mavzu"), row.get("category")), (l("Countries", "Страны данных", "Mamlakatlar"), countries),
-        (l("Data languages", "Языки данных", "Maʼlumotlar tillari"), ", ".join(row.get("languages") or [])), (l("Version", "Версия", "Versiya"), row.get("data_version")),
-        (l("Formats", "Форматы", "Formatlar"), row.get("formats")), (l("Publication year", "Год публикации", "Nashr yili"), row.get("publication_year"))])
+        (l("Data languages", "Языки данных", "Maʼlumotlar tillari"), ", ".join(row.get("languages") or [])),
+        (l("Formats", "Форматы", "Formatlar"), row.get("formats"))])
     passport += link_list(link for link in links if link.get("type") not in ("example", "data", "license", "terms"))
     if source and not any(link["url"] == source for link in links):
         passport += '<p><a href="%s">%s</a></p>' % (esc(source), l("Source page", "Страница источника", "Manba sahifasi"))
@@ -191,7 +228,7 @@ def record_html(row, lang, before_relink=False):
     description = local(row.get("description"), lang)
     return dataset_card.sheet(eyebrow=f'<p class="sheet-kicker">{esc(countries)}</p>' if countries else "",
         title=esc(local(row.get("title"), lang)), description=f'<p class="sheet-intro">{esc(description)}</p>' if description else "",
-        source=provenance_html(row, lang), facts=dataset_card.facts(volume, name), actions=f'<div class="sheet-actions"><a class="sheet-primary" href="{esc(target)}">{action}</a></div>',
+        source=provenance_html(row, lang) + release_metadata_html(row, lang), facts=dataset_card.facts(volume, name), actions=f'<div class="sheet-actions"><a class="sheet-primary" href="{esc(target)}">{action}</a></div>',
         data=dataset_card.section("data", lang, data), passport=dataset_card.section("passport", lang, passport),
         access=dataset_card.section("access", lang, access), usage=usage_html(row["id"], lang))
 

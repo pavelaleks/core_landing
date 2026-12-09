@@ -45,7 +45,7 @@ test("catalog counters and click events distinguish full files, samples and exte
   assert.match(external, /data-dataset-event="source_open"/);
   assert.doesNotMatch(external, /data-dataset-event="download"/);
   const data = render({ ...item, id: "DS-own", t: "dataset", links: [{ type: "data", url: "https://example.test/data.csv" }] }, null, []);
-  assert.match(data, /data-stats-mode="download"/);
+  assert.match(data, /data-stats-mode="files"/);
   const restricted = render({ ...item, license: { id: "metadata-only", name: { ru: "Метаданные" } } }, null, []);
   assert.match(restricted, /data-stats-mode="none"/);
   assert.doesNotMatch(restricted, /data-dataset-event=/);
@@ -60,6 +60,7 @@ async function details(input, pathname = "/ru/dataset.html") {
     renderDatasetStats: ({ id, mode }) => '<span data-dataset-stats data-dataset-id="' + id + '" data-stats-mode="' + mode + '"></span>',
     bindDatasetMetricEvents: node => bindings.push(node),
     recordDatasetView: async (_, id) => views.push(id),
+    hydrateDatasetStats: async () => {},
   };
   const safeLink = value => { try { const url = new URL(value); return ["http:", "https:"].includes(url.protocol) ? url.href : ""; } catch { return ""; } };
   const page = await moduleAt("assets/js/pages/dataset-records.js", {
@@ -70,8 +71,11 @@ async function details(input, pathname = "/ru/dataset.html") {
       querySelector: () => ({ href: "" }), createElement: () => ({}), head: { append() {} },
     },
   }, {
-    "assets/js/api/datasets.js": { listOwnDatasets: async () => [], getDataset: async () => record, saveDataset() {}, setPublicationStatus() {}, datasetFields() {}, fetchDatasetUsage: async () => [], apiBase: () => "https://example.test/app/api/v1/", safeLink },
+    "assets/js/api/datasets.js": { listOwnDatasets: async () => [], getDataset: async () => record, saveDataset() {}, setPublicationStatus() {}, datasetFields() {}, fetchDatasetUsage: async () => [], listDatasetVersions: async () => [], apiBase: () => "https://example.test/app/api/v1/", safeLink },
     "assets/js/ui/dataset-metrics.js": metrics,
+    "assets/js/api/dataset-metrics.js": { recordDatasetEvent: async () => ({}) },
+    "assets/js/api/dataset-files.js": { listDatasetFiles: async () => [], uploadDatasetFile() {}, removeDatasetFile() {}, MAX_DATASET_FILE_SIZE: 50 * 1024 * 1024 },
+    "assets/js/ui/dataset-files.js": { renderDatasetFiles: () => "", bindDatasetFileDownloads() {} },
     "assets/js/ui/like-button.js": { mountLike() {} },
   });
   await page.createDatasetRecords({ view, store: { load: () => ({ user: null }), cabinetUrl: () => "/app/index.html", catalogUrl: () => "/ru/catalog.html" }, getProfileState: () => ({ data: null }), publicView: true }).vDetails(record.id);

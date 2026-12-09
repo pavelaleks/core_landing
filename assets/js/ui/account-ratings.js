@@ -1,11 +1,15 @@
 import { getRatingSummary, setRankingParticipation, listRatingEvents, listCoinTransactions, participationState, ratingErrorMessage, METRIC_NAMES, RATING_REASONS, COIN_REASONS, RANKING_FEE } from "../api/ratings.js";
 import { databaseMessage } from "../api/query.js";
 import { esc, nf } from "./format.js";
+import { subscribeCoinBalance, readCoinBalance } from "../api/coin-balance.js";
 
 /* Cabinet block: coin balance for everyone; free rating summary, journals and participation for scientists. */
 const day = value => value ? new Date(value).toLocaleDateString("ru-RU") : "";
 const title = product => product?.title?.ru || product?.title?.en || product?.title?.uz || "";
 const coins = value => nf(value) + " " + coinWord(value);
+subscribeCoinBalance(({ balance }) => {
+  for (const node of document.querySelectorAll("[data-account-coin-balance]")) node.textContent = coins(balance);
+});
 function coinWord(value) {
   const n = Math.abs(Number(value)) % 100, last = n % 10;
   if (n > 10 && n < 20) return "коинов";
@@ -18,7 +22,7 @@ export function metricCards(summary) {
     card("Активность", "—", "Число входов в кабинет начнём считать позже.") +
     card("Продуктивность · с DOI", nf(summary.with_doi)) +
     card("Продуктивность · без DOI", nf(summary.without_doi)) +
-    card("Востребованность", '<span class="muted">Нет данных</span>', "Выдач файлов пока не было.") +
+    card("Востребованность", '<span class="muted">Нет данных</span>', "Показатель востребованности пока не рассчитывается.") +
     card("Лайки", nf(summary.likes)) +
     card("Коммуникативный", '<span class="muted">—</span>') +
     '</dl>';
@@ -52,7 +56,7 @@ export function ratingEventsTable(events) {
 export function coinTable(rows) {
   if (!rows.length) return '<p class="small muted">Операций пока нет.</p>';
   return '<table class="rating-journal"><thead><tr><th>Дата</th><th>Операция</th><th>Сумма</th><th>Баланс</th></tr></thead><tbody>' +
-    rows.map(row => '<tr><td>' + esc(day(row.created_at)) + '</td><td>' + esc(COIN_REASONS[row.reason] || row.reason) + (title(row.product) ? ' · ' + esc(title(row.product)) : '') + '</td><td>' +
+    rows.map(row => '<tr><td>' + esc(day(row.created_at)) + '</td><td>' + esc(COIN_REASONS[row.reason] || row.reason) + (row.file_name ? ' · ' + esc(row.file_name) : title(row.product) ? ' · ' + esc(title(row.product)) : '') + '</td><td>' +
       (row.amount > 0 ? '+' : '−') + nf(Math.abs(row.amount)) + '</td><td>' + nf(row.balance_after) + '</td></tr>').join("") + '</tbody></table>';
 }
 
@@ -79,11 +83,15 @@ export async function renderAccountRatings(container, userId) {
     return;
   }
   if (!container.isConnected || !summary) return;
+  const snapshot = readCoinBalance(userId);
+  if (!snapshot || summary.user_id !== userId) return;
+  summary.coin_balance = snapshot.balance;
   container.innerHTML = '<section class="card auth-profile account-ratings">' +
-    '<div class="coin-balance"><span class="kicker">Баланс</span><strong>' + coins(summary.coin_balance) + '</strong></div>' +
+    '<div class="coin-balance"><span class="kicker">Баланс</span><strong data-account-coin-balance>' + coins(summary.coin_balance) + '</strong></div>' +
+    '<p class="small muted" id="earnCoins">Коины начисляются за полезные действия: +50 за анкету со связью с организацией, +50 за первую публикацию каждого продукта. Получение файла по соглашению — 30 коинов; повторное скачивание бесплатно.</p>' +
     (summary.is_scientist ? '<h2>Рейтинги</h2><p class="small muted">Сводка бесплатна. Считаются опубликованные продукты: датасеты, статьи и программы.</p>' + metricCards(summary) + participationHtml(summary) +
       '<details class="dataset-editor-section" id="ratingJournal"><summary>Журнал рейтингов</summary><div class="rating-details-body"></div></details>' : '') +
-    '<details class="dataset-editor-section" id="coinJournal"><summary>История коинов</summary><div class="rating-details-body"></div></details>' +
+    '<details class="dataset-editor-section" id="coinJournal"><summary>Последние операции с коинами</summary><div class="rating-details-body"></div></details>' +
     '</section>';
   if (summary.is_scientist) {
     lazyDetails(container, "ratingJournal", () => listRatingEvents(userId), ratingEventsTable);

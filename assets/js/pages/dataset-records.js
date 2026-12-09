@@ -13,7 +13,13 @@ import { datasetBackLink } from "../ui/navigation.js";
 import { quickContactForm, bindContactForms } from "../ui/contact-form.js";
 import { mountLike } from "../ui/like-button.js";
 import { accessRequestForm, bindAccessRequestForms } from "../ui/access-request-form.js";
-import { renderDatasetStats, bindDatasetMetricEvents, recordDatasetView } from "../ui/dataset-metrics.js";
+import { listMyAccessRequests } from "../api/access.js";
+import { renderDatasetStats, bindDatasetMetricEvents, recordDatasetView, hydrateDatasetStats } from "../ui/dataset-metrics.js";
+import { recordDatasetEvent } from "../api/dataset-metrics.js";
+import { listDatasetFiles, uploadDatasetFile, removeDatasetFile, MAX_DATASET_FILE_SIZE } from "../api/dataset-files.js";
+import { renderDatasetFiles, bindDatasetFileDownloads } from "../ui/dataset-files.js";
+import { renderDatasetRelease } from "../ui/dataset-release.js";
+import { renderDatasetVersions, bindDatasetVersions } from "../ui/dataset-versions.js";
 
 export function createDatasetRecords({ view, store, go, getProfileState, language, publicView = false }) {
   let revision = 0;
@@ -70,7 +76,7 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
     const ticket = ++revision;
     loading();
     try {
-      const [record, licenses] = await Promise.all([id ? getDataset(id) : {}, listLicenses()]);
+      const [record, licenses, storedFiles] = await Promise.all([id ? getDataset(id) : {}, listLicenses(), id ? listDatasetFiles(id) : []]);
       if (ticket !== revision) return;
       if (!record || (id && record.owner_id !== store.load().user.id)) { view.innerHTML = '<h1>' + tr("Dataset unavailable", "Карточка недоступна", "Toʻplam mavjud emas") + '</h1><a href="#datasets">' + tr("My products", "Мои продукты", "Mening mahsulotlarim") + '</a>'; return; }
       const translations = { title: { ...(record.title || {}) }, description: { ...(record.description || {}) } };
@@ -107,8 +113,19 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
               </label>
               ${input("languages", tr("Data languages", "Языки данных", "Maʼlumotlar tillari"), (record.languages || []).join(", "), 'placeholder="uz, ru, en"')}
               ${input("record_count", tr("Record count, if known", "Количество записей, если известно", "Yozuvlar soni, agar maʼlum boʻlsa"), record.record_count, 'type="number" min="0" step="1"')}
-              ${input("data_version", tr("Data version", "Версия данных", "Maʼlumotlar versiyasi"), record.data_version)}
+              ${input("data_version", tr("Data version", "Версия данных", "Maʼlumotlar versiyasi"), record.data_version, 'maxlength="100" placeholder="1.0"')}
             </div>
+          </details>
+          <details class="dataset-editor-section" id="datasetFiles"${storedFiles.length ? " open" : ""}>
+            <summary>${tr("Files", "Файлы", "Fayllar")}</summary>
+            <p class="small muted" id="datasetFilesHint"></p>
+            <div id="datasetStoredFiles"></div>
+            <label class="f" id="fileAccessLevel"><span>${tr("File access", "Доступ к добавляемым файлам", "Qoʻshiladigan fayllarga kirish")}</span>
+              <select name="file_access_level"><option value="full">${tr("Full access", "При полном доступе", "Toʻliq kirishda")}</option><option value="partial">${tr("Partial and full access", "При частичном и полном доступе", "Qisman va toʻliq kirishda")}</option></select>
+            </label>
+            <label class="f"><span>${tr("Add files · up to 50 MB each", "Добавить файлы · до 50 МБ каждый", "Fayl qoʻshish · har biri 50 MB gacha")}</span><input name="dataset_files" type="file" multiple></label>
+            <div id="datasetPendingFiles" aria-live="polite"></div>
+            <p class="small muted">${tr("Files are uploaded when you save or publish.", "Файлы загрузятся при сохранении или публикации.", "Fayllar saqlash yoki eʼlon qilish vaqtida yuklanadi.")}</p>
           </details>
           <details class="dataset-editor-section" id="datasetMaterials">
             <summary>${tr("Links and materials · optional", "Ссылки и материалы · необязательно", "Havolalar va materiallar · ixtiyoriy")}</summary>
@@ -117,9 +134,9 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
             <button type="button" class="btn btn-ghost btn-sm" id="addDatasetLink">${tr("Add a link", "Добавить ссылку", "Havola qoʻshish")}</button>
           </details>
           <details class="dataset-editor-section" id="datasetPublication"${section === "publication" ? " open" : ""}>
-            <summary>${tr("Publication terms", "Условия публикации", "Eʼlon qilish shartlari")}</summary>
-            <p class="small muted">${tr("Choose a license before publishing.", "Лицензия понадобится перед публикацией.", "Eʼlon qilishdan oldin litsenziyani tanlang.")}</p>
-            <label class="f"><span>${tr("License", "Лицензия", "Litsenziya")}</span>
+            <summary>${tr("Publication and access", "Публикация и доступ", "Eʼlon qilish va kirish")}</summary>
+            <p class="small muted">${tr("Choose what visitors can receive.", "Выберите, что смогут получить посетители.", "Tashrif buyuruvchilar nimalarni olishini tanlang.")}</p>
+            <label class="f"><span>${tr("Publication mode", "Режим публикации", "Eʼlon qilish rejimi")}</span>
               <select name="license_id"${published ? " required" : ""} aria-describedby="licenseDescription">
                 <option value="">${tr("Choose a license", "Выберите лицензию", "Litsenziyani tanlang")}</option>
                 ${licenses.map(license => '<option value="' + esc(license.id) + '"' + (license.id === record.license_id ? ' selected' : '') + '>' + esc(licenseName(license, lang)) + '</option>').join("")}
@@ -138,6 +155,51 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
           <p id="datasetMessage" class="auth-message" role="status" aria-live="polite"></p>
         </form>`;
       const form = document.getElementById("datasetForm");
+      const pendingFiles = [];
+      const fileLevelName = level => level === "partial" ? tr("Partial and full access", "Частичный и полный доступ", "Qisman va toʻliq kirish") : tr("Full access", "Полный доступ", "Toʻliq kirish");
+      const fileMessage = error => error.code === "file_size" ? tr("Each file must be no larger than 50 MB.", "Каждый файл должен быть не больше 50 МБ.", "Har bir fayl 50 MB dan katta boʻlmasligi kerak.") : error.code ? databaseMessage(error) : error.message;
+      const renderStoredFiles = () => {
+        document.getElementById("datasetStoredFiles").innerHTML = storedFiles.length ? '<ul class="dataset-editor-files">' + storedFiles.map(file => '<li><span>' + esc(file.filename) + ' <small class="muted">· ' + esc(file.ready ? fileLevelName(file.access_level) : tr("Upload incomplete", "Загрузка не завершена", "Yuklash tugallanmagan")) + '</small></span><button type="button" class="mvp-link" data-remove-dataset-file="' + esc(file.id) + '">' + tr("Remove", "Удалить", "Olib tashlash") + '</button></li>').join("") + '</ul>' : '';
+      };
+      const renderPendingFiles = () => {
+        document.getElementById("datasetPendingFiles").innerHTML = pendingFiles.length ? '<ul class="dataset-editor-files">' + pendingFiles.map((item, index) => '<li><span>' + esc(item.file.name) + ' <small class="muted">· ' + esc(fileLevelName(item.level)) + '</small></span><button type="button" class="mvp-link" data-remove-pending-file="' + index + '">' + tr("Remove", "Убрать", "Olib tashlash") + '</button></li>').join("") + '</ul>' : '';
+      };
+      renderStoredFiles();
+      form.elements.dataset_files.onchange = () => {
+        if (form.getAttribute("aria-busy") === "true") return;
+        const selected = [...form.elements.dataset_files.files];
+        const message = document.getElementById("datasetMessage");
+        if (selected.some(file => file.size > MAX_DATASET_FILE_SIZE)) message.textContent = fileMessage({ code: "file_size" });
+        else {
+          message.textContent = "";
+          selected.forEach(file => {
+            if (!pendingFiles.some(item => item.file.name === file.name && item.file.size === file.size && item.file.lastModified === file.lastModified)) pendingFiles.push({ file, level: form.elements.file_access_level.value });
+          });
+          renderPendingFiles();
+        }
+        form.elements.dataset_files.value = "";
+      };
+      document.getElementById("datasetPendingFiles").onclick = event => {
+        const button = event.target.closest("[data-remove-pending-file]");
+        if (!button || form.getAttribute("aria-busy") === "true") return;
+        pendingFiles.splice(Number(button.dataset.removePendingFile), 1);
+        renderPendingFiles();
+      };
+      document.getElementById("datasetStoredFiles").onclick = async event => {
+        const button = event.target.closest("[data-remove-dataset-file]");
+        if (!button || form.getAttribute("aria-busy") === "true") return;
+        const file = storedFiles.find(item => item.id === button.dataset.removeDatasetFile);
+        if (!file || !confirm(tr("Remove this file? It will no longer be available to recipients.", "Удалить файл? Получатели больше не смогут его скачать.", "Fayl olib tashlansinmi? Oluvchilar uni boshqa yuklab ololmaydi."))) return;
+        form.setAttribute("aria-busy", "true"); button.disabled = true;
+        try {
+          await removeDatasetFile(file);
+          storedFiles.splice(storedFiles.indexOf(file), 1);
+          if (form.isConnected && ticket === revision) renderStoredFiles();
+        } catch (error) {
+          if (form.isConnected && ticket === revision) document.getElementById("datasetMessage").textContent = fileMessage(error);
+          button.disabled = false;
+        } finally { form.removeAttribute("aria-busy"); }
+      };
       const remember = () => { for (const field of ["title", "description"]) translations[field][language] = form.elements[field].value; };
       form.elements.language.onchange = () => { remember(); language = form.elements.language.value; for (const field of ["title", "description"]) form.elements[field].value = translations[field][language] || ""; };
       document.getElementById("showDatasetTranslations").onclick = event => {
@@ -148,7 +210,13 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
       };
       form.elements.license_id.onchange = () => {
         const selected = licenses.find(license => license.id === form.elements.license_id.value);
+        document.getElementById("fileAccessLevel").hidden = form.elements.license_id.value !== "by-agreement";
         document.getElementById("licenseDescription").textContent = licenseDescription(selected, lang);
+        document.getElementById("datasetFilesHint").textContent = ({
+          "metadata-only": tr("Only the description is published. Your files stay private.", "Публикуется только описание. Ваши файлы остаются закрытыми.", "Faqat tavsif eʼlon qilinadi. Fayllaringiz yopiq qoladi."),
+          "by-agreement": tr("Files are available through a personal link after you grant access. You choose the level and term.", "Файлы доступны по персональной ссылке после вашего разрешения. Вы выбираете уровень и срок доступа.", "Ruxsatingizdan soʻng fayllar shaxsiy havola orqali ochiladi. Daraja va muddatni siz tanlaysiz."),
+          "open-cc-by-4-0": tr("All uploaded files are published openly under CC BY 4.0.", "Все добавленные файлы публикуются открыто по CC BY 4.0.", "Barcha qoʻshilgan fayllar CC BY 4.0 boʻyicha ochiq eʼlon qilinadi.")
+        })[form.elements.license_id.value] || tr("Choose a publication mode to set file access.", "Выберите режим публикации, чтобы определить доступ к файлам.", "Fayllarga kirishni belgilash uchun eʼlon qilish rejimini tanlang.");
         const link = document.getElementById("selectedLicenseDocument"), url = licenseUrl(selected);
         link.hidden = !url;
         if (url) link.href = url; else link.removeAttribute("href");
@@ -181,6 +249,7 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         const buttons = [...form.querySelectorAll('[type="submit"]')].map(button => [button, button.disabled]);
         const message = document.getElementById("datasetMessage");
         buttons.forEach(([button]) => { button.disabled = true; });
+        form.elements.dataset_files.disabled = true;
         form.setAttribute("aria-busy", "true"); message.textContent = "";
         let savedDraft = false;
         try {
@@ -199,10 +268,20 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
           const saved = await saveDataset(id, fields, store.load().user.id, getProfileState().data.organization_id);
           if (!form.isConnected || location.hash !== editorHash) return;
           id = saved.id;
+          Object.assign(record, saved);
           form.dataset.editorId = id;
           savedDraft = !published;
           history.replaceState(null, "", location.pathname + location.search + "#datasets/edit/" + encodeURIComponent(id));
           editorHash = location.hash;
+          while (pendingFiles.length) {
+            const item = pendingFiles[0];
+            message.textContent = tr("Uploading", "Загружаем", "Yuklanmoqda") + " · " + item.file.name;
+            const uploaded = await uploadDatasetFile(id, item.file, item.level);
+            storedFiles.push(uploaded);
+            pendingFiles.shift();
+            if (!form.isConnected || location.hash !== editorHash || ticket !== revision) return;
+            renderStoredFiles(); renderPendingFiles();
+          }
           if (publish) await setPublicationStatus(id, "published", store.load().user.id);
           if (!form.isConnected || location.hash !== editorHash) return;
           toast(publish ? tr("Dataset published.", "Карточка опубликована.", "Toʻplam eʼlon qilindi.") : tr("Dataset saved.", "Карточка сохранена.", "Toʻplam saqlandi."));
@@ -213,6 +292,7 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
           if (publish) document.getElementById("datasetPublication").open = true;
         } finally {
           buttons.forEach(([button, disabled]) => { button.disabled = disabled; });
+          form.elements.dataset_files.disabled = false;
           form.removeAttribute("aria-busy");
         }
       };
@@ -231,7 +311,8 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         view.innerHTML = datasetBackLink(lang, store.catalogUrl(lang)) + '<h1>' + tr("Dataset not found or unavailable", "Карточка не найдена или недоступна", "Toʻplam topilmadi yoki mavjud emas") + '</h1>';
         return;
       }
-      const userId = store.load().user?.id;
+      const currentUser = store.load().user;
+      const userId = currentUser?.id;
       const owner = Boolean(userId && userId === record.owner_id);
       let profile = getProfileState().data;
       const published = record.publication_status === "published";
@@ -248,6 +329,12 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
       const documentUrl = licenseUrl(selectedLicense) || safeLink(record.license_url);
       const root = new URL("../../../", import.meta.url);
       const restricted = ["metadata-only", "by-agreement"].includes(record.license_id);
+      let datasetFiles = [], filesFailed = false;
+      if (owner || record.license_id === "open-cc-by-4-0") {
+        try { datasetFiles = (await listDatasetFiles(id)).filter(file => file.ready); }
+        catch { filesFailed = true; }
+        if (ticket !== revision) return;
+      }
       const metricAction = type => published && !restricted ? ' data-dataset-event="' + type + '" data-dataset-id="' + esc(id) + '"' : '';
       const uniqueLinks = [...new Map((record.links || []).filter(link => safeLink(link.url)).map(link => [safeLink(link.url), link])).values()];
       const materials = uniqueLinks.filter(link => !restricted || link.type !== "data");
@@ -287,30 +374,33 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         return '<li><a href="' + esc(safeLink(link.url)) + '" target="_blank" rel="noopener"' + tracking + '>' + esc(link.title && link.title !== "Source" ? link.title : linkTypes[link.type] || sourceLabel(link.url, lang)) + '</a></li>';
       }).join("") + '</ul>' : '';
       // Products of CORE users: requests go to the author. Imported records keep the CORE contact form.
-      const ownerRequest = Boolean(record.owner_id) && !owner;
-      const request = ownerRequest || record.license_id === "by-agreement" || !dataLink && !prepared && !original && record.license_id !== "metadata-only";
+      const ownerRequest = Boolean(record.owner_id) && !owner && record.license_id === "by-agreement";
+      const request = ownerRequest || record.license_id === "by-agreement" || !dataLink && !prepared && !original && !datasetFiles.length && record.license_id !== "metadata-only";
       const primary = prepared ? '<a class="sheet-primary" href="' + esc(new URL("app/packages/" + prepared.zip, root).href) + '" download' + metricAction("download") + '>' + tr("Download package (ZIP)", "Скачать пакет (ZIP)", "Paketni yuklab olish (ZIP)") + '</a>' :
+        datasetFiles.length ? '<button type="button" class="sheet-primary" data-sheet-open="data">' + tr("Download files", "Скачать файлы", "Fayllarni yuklab olish") + '</button>' :
         dataLink ? '<a class="sheet-primary" href="' + esc(safeLink(dataLink.url)) + '" target="_blank" rel="noopener"' + metricAction(dataEvent) + '>' + tr("Open data files", "Открыть файлы данных", "Maʼlumot fayllarini ochish") + '</a>' :
         original && record.license_id !== "metadata-only" && record.license_id !== "by-agreement" ? '<a class="sheet-primary" href="' + esc(original) + '" target="_blank" rel="noopener"' + metricAction("source_open") + '>' + esc(sourceLabel(original, lang)) + ' ↗</a>' :
         '<button type="button" class="sheet-primary" data-sheet-open="access">' + (request && !owner ? tr("Request access", "Запросить доступ", "Kirish soʻrovi") : tr("Usage terms", "Условия использования", "Foydalanish shartlari")) + '</button>';
-      const sourceInPrimary = original && !dataLink && !prepared && !restricted;
+      const sourceInPrimary = original && !dataLink && !prepared && !datasetFiles.length && !restricted;
       const sourceLink = original && !sourceInPrimary ? '<p class="sheet-by"><a href="' + esc(original) + '" target="_blank" rel="noopener"' + metricAction("source_open") + '>' + esc(sourceLabel(original, lang)) + ' ↗</a></p>' : '';
-      const metricsMode = restricted ? "none" : prepared || ownFile ? "download" : dataLink || original ? "source" : "none";
+      const metricsMode = record.license_id === "metadata-only" ? "none" : record.license_id === "by-agreement" || datasetFiles.length ? "files" : prepared || ownFile ? "download" : dataLink || original ? "source" : "none";
       const info = [
         [tr("Topic", "Тематика", "Mavzu"), topic], [tr("Countries", "Страны данных", "Mamlakatlar"), countries],
         [tr("Data languages", "Языки данных", "Maʼlumotlar tillari"), languages],
-        [tr("Version", "Версия данных", "Maʼlumotlar versiyasi"), record.data_version],
         [tr("Formats", "Форматы", "Formatlar"), record.formats],
         [tr("Publication year", "Год публикации", "Nashr yili"), record.publication_year],
       ];
-      const passport = sheetMeta(info) + list(materials.filter(link => !["data", "license", "terms", "example"].includes(link.type) && (link.type !== "source" || safeLink(link.url) !== original))) +
+      const passport = sheetMeta(info) + (record.data_version || record.published_at ? renderDatasetVersions(lang) : '') + list(materials.filter(link => !["data", "license", "terms", "example"].includes(link.type) && (link.type !== "source" || safeLink(link.url) !== original))) +
         (prepared ? preparedPassport(prepared, lang, false) : '') +
         related.map(item => '<p><a href="' + esc(datasetUrl({ id: item.slug }, lang)) + '">' + tr("Version prepared by CORE", "Версия, подготовленная CORE", "CORE tayyorlagan versiya") + '</a></p>').join("");
       let access = '<p><b>' + esc(license) + '</b></p>' +
         (selectedLicense || local(record.usage_terms) ? '<p class="dataset-description">' + esc(licenseDescription(selectedLicense, lang) || local(record.usage_terms)) + '</p>' : '') +
         (documentUrl ? '<p><a href="' + esc(documentUrl) + '" target="_blank" rel="noopener">' + tr("Read the license", "Полный текст лицензии", "Litsenziyaning toʻliq matni") + '</a></p>' : '') +
         list(materials.filter(link => ["license", "terms"].includes(link.type)));
-      if (ownerRequest) access += accessRequestForm(lang, id, Boolean(userId));
+      const requestIdentity = { name: profile?.name || currentUser?.name || "", contact: currentUser?.email || "", organization_name: profile?.organization ? organizationName(profile.organization, lang) : currentUser?.org || "" };
+      const requestLoginUrl = store.cabinetUrl("#login/request/" + encodeURIComponent(id) + "/" + lang);
+      if (ownerRequest) access += '<div data-record-access-request>' +
+        accessRequestForm(lang, id, Boolean(userId), { identity: requestIdentity, loginUrl: requestLoginUrl, loading: Boolean(userId) }) + '</div>';
       else if (request && !owner) access += '<p>' + tr("Describe your request. The CORE team will contact you about the terms.", "Оставьте обращение. Команда CORE свяжется с вами, чтобы обсудить условия.", "Murojaat qoldiring. CORE jamoasi shartlarni muhokama qilish uchun siz bilan bogʻlanadi.") + '</p>' + quickContactForm(lang, id, "buyer");
       if (prepared) {
         access += '<ul class="dataset-links">' + [
@@ -326,7 +416,9 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         [tr("Counting method", "Метод подсчёта", "Hisoblash usuli"), tokenMethodName(record.token_method, lang)],
         [tr("Material counted", "Посчитанный материал", "Hisoblangan material"), record.token_material],
       ]);
-      const data = (prepared ? preparedData(prepared, lang) : '') + tokens + list(materials.filter(link => link.type === "example"));
+      const fileContent = (owner && restricted && datasetFiles.length ? '<p class="small muted">' + tr("Your files are shown here only to you. Visitors see the description.", "Ваши файлы здесь видны только вам. Посетители видят описание.", "Bu yerda fayllaringiz faqat sizga koʻrinadi. Tashrif buyuruvchilar tavsifni koʻradi.") + '</p>' : '') + renderDatasetFiles(datasetFiles, lang) +
+        (filesFailed ? '<p class="small muted">' + tr("Files could not be loaded.", "Не удалось загрузить список файлов.", "Fayllar roʻyxatini yuklab boʻlmadi.") + ' <button type="button" class="mvp-link" id="retryDatasetFiles">' + tr("Retry", "Повторить", "Qayta urinish") + '</button></p>' : '');
+      const data = (prepared ? preparedData(prepared, lang) : '') + fileContent + tokens + list(materials.filter(link => link.type === "example"));
       const api = prepared ? preparedApiExample(prepared, lang) + '<p><a href="' + esc(new URL("app/index.html#demo/" + id, root).href) + '">' + tr("Try API and SQL in the demo", "Попробовать API и SQL в демо", "Namoyishda API va SQLʼni sinash") + '</a></p>' : '';
       const kicker = [record.product_type && record.product_type !== "dataset" && productTypeName(record.product_type), prepared && tr("Preparation example", "Пример подготовки", "Tayyorlash misoli"), topic, countries, owner && statusName(record.publication_status)].filter(Boolean).map(esc).join(" · ");
       const editUrl = store.cabinetUrl("#datasets/edit/" + encodeURIComponent(id));
@@ -335,7 +427,7 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         eyebrow: kicker ? '<p class="sheet-kicker">' + kicker + '</p>' : '',
         title: esc(local(record.title)),
         description: local(record.description) ? '<p class="sheet-intro">' + esc(local(record.description)) + '</p>' : '',
-        source: (orgLink ? '<p class="sheet-by">' + orgLink + (prepared ? ' · ' + tr("Prepared by CORE", "Подготовлено CORE", "CORE tayyorlagan") : '') + '</p>' : '') + sourceLink,
+        source: (orgLink ? '<p class="sheet-by">' + orgLink + (prepared ? ' · ' + tr("Prepared by CORE", "Подготовлено CORE", "CORE tayyorlagan") : '') + '</p>' : '') + sourceLink + renderDatasetRelease({ publishedAt: record.published_at, updatedAt: record.updated_at, dataVersion: record.data_version, publicationYear: record.publication_year }, lang),
         facts: sheetFacts([record.record_count == null ? null : nf(record.record_count) + " " + recordUnit(record.record_count, lang), record.formats, license]) + (published ? renderDatasetStats({ id, lang, mode: metricsMode }) : ''),
         actions: '<div class="sheet-actions">' + primary + (ownerRequest && !primary.includes('data-sheet-open="access"') ? '<button type="button" class="sheet-text-action" data-sheet-open="access">' + tr("Request access", "Запросить доступ", "Kirish soʻrovi") + '</button>' : '') + (published ? '<span data-like-slot></span>' : '') + '</div>',
         data: sheetSection("data", data, lang),
@@ -359,8 +451,39 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         }
       }
       wireSheetActions(view);
+      bindDatasetVersions(view, id, record.data_version, lang);
+      bindDatasetFileDownloads(view, datasetFiles, lang, { onDownloaded: file => {
+        if (published) void recordDatasetEvent(id, file.access_level === "partial" ? "sample_download" : "download").then(() => hydrateDatasetStats(view, lang)).catch(() => {});
+      } });
+      if (filesFailed) document.getElementById("retryDatasetFiles").onclick = () => vDetails(id);
       bindContactForms(view, lang);
       bindAccessRequestForms(view, lang);
+      if (ownerRequest && userId) {
+        const requestSlot = view.querySelector("[data-record-access-request]");
+        const isCurrent = () => ticket === revision && requestSlot?.isConnected;
+        const requestProfile = profile ? Promise.resolve(profile) : getProfile(userId).catch(() => null);
+        const loadRequest = async ({ focus = false, request = null } = {}) => {
+          if (!isCurrent()) return;
+          if (!focus) requestSlot.innerHTML = accessRequestForm(lang, id, true, { identity: requestIdentity, loading: true, loginUrl: requestLoginUrl });
+          try {
+            const [requests, requesterProfile] = await Promise.all([request ? Promise.resolve([request]) : listMyAccessRequests(id), requestProfile]);
+            if (!isCurrent()) return;
+            if (requesterProfile) {
+              requestIdentity.name = requesterProfile.name || requestIdentity.name;
+              if (requesterProfile.organization) requestIdentity.organization_name = organizationName(requesterProfile.organization, lang);
+            }
+            requestSlot.innerHTML = accessRequestForm(lang, id, true, { identity: requestIdentity, request: requests[0] || null, loginUrl: requestLoginUrl });
+            bindAccessRequestForms(requestSlot, lang, { onChanged: (saved, options) => loadRequest({ ...options, request: saved }) });
+            if (focus) requestSlot.querySelector("[data-access-panel]")?.focus({ preventScroll: true });
+          } catch {
+            if (!isCurrent()) return;
+            requestSlot.innerHTML = '<p class="small muted" role="status">' + tr("Could not check your request.", "Не удалось проверить вашу заявку.", "Soʻrovingizni tekshirib boʻlmadi.") + ' <button type="button" class="mvp-link">' + tr("Retry", "Повторить", "Qayta urinish") + '</button></p>';
+            requestSlot.querySelector("button").onclick = () => loadRequest({ focus: true });
+            if (focus) requestSlot.querySelector("button").focus({ preventScroll: true });
+          }
+        };
+        void loadRequest();
+      }
       if (published) {
         bindDatasetMetricEvents(view, lang);
         if (publicView) void recordDatasetView(view, id, lang);

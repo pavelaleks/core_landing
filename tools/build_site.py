@@ -327,7 +327,7 @@ def base_details(ds, lang):
     scope_note = l("The full registry is free to download and use, including commercially. Regular updates and integration are paid services.", "Весь справочник можно бесплатно скачать и использовать, в том числе в коммерческих продуктах. Регулярные обновления и интеграция оплачиваются отдельно.", "Toʻliq maʼlumotnomani bepul yuklab olish va tijorat maqsadida ham ishlatish mumkin. Muntazam yangilanish va integratsiya pullik xizmatlardir.") if full else l("The sample and metadata are free without registration. The full dataset, updates and full API are available under license.", "Образец и метаданные доступны бесплатно без регистрации. Полный набор, обновления и доступ к нему по API предоставляются по лицензии.", "Namuna va metamaʼlumotlar roʻyxatdan oʻtmasdan bepul. Toʻliq toʻplam, yangilanishlar va toʻliq API litsenziya asosida beriladi.")
     access = f'<p id="license">{esc(license_text)}</p><p>{scope_note}</p><p><a href="{api}/sample.csv" download{metric_action}>{csv}</a> · <a href="{api}/croissant.json">Croissant (JSON)</a></p><p><a href="{request_url}">{request}</a></p>'
     return dataset_card.sheet(eyebrow='<p class="sheet-kicker">' + esc(kind + " · " + " · ".join(countries)) + '</p>',
-        title=esc(title), description='<p class="sheet-intro">' + esc(description) + '</p>', source=public_data.provenance_html(record, lang),
+        title=esc(title), description='<p class="sheet-intro">' + esc(description) + '</p>', source=public_data.provenance_html(record, lang) + public_data.release_metadata_html(record, lang),
         facts=dataset_card.facts(fmt(volume) + " " + units, license_text, "v" + ds["version"]),
         actions='<div class="sheet-actions">' + primary + '<a class="sheet-text-action" href="#sheet-api">' + l("Try the API", "Попробовать API", "APIʼni sinash") + '</a></div>',
         data=dataset_card.section("data", lang, data), api=dataset_card.section("api", lang, api_body),
@@ -342,7 +342,7 @@ def region_card(match, lang):
     organization = row.get("organization") or {}
     org_name = organization.get("name_" + lang) or organization.get("name") or "CORE"
     source = '<p class="sheet-by"><a href="organization.html?id=' + esc(row.get("organization_id") or "ORG-CORE") + '">' + esc(org_name) + '</a></p>'
-    return dataset_card.sheet(title=parts["title"], description=parts["description"], source=source,
+    return dataset_card.sheet(title=parts["title"], description=parts["description"], source=source + public_data.release_metadata_html(row, lang),
         eyebrow='<p class="sheet-kicker">' + l("Regional data", "Региональные данные", "Hududiy maʼlumotlar") + ' · ISO 3166-2</p>',
         facts=dataset_card.facts(str(row.get("record_count") or 48) + " " + l("regions", "регионов", "hudud"), l("4 countries", "4 страны", "4 mamlakat"), row.get("license")),
         actions='<div class="sheet-actions"><a class="sheet-primary" href="api/v0/regions.csv" download data-dataset-event="download" data-dataset-id="regions">' + l("Download the table (CSV)", "Скачать таблицу (CSV)", "Jadvalni yuklab olish (CSV)") + '</a><a class="sheet-text-action" href="#sheet-api">' + l("Try the API", "Попробовать API", "APIʼni sinash") + '</a></div>',

@@ -1,5 +1,6 @@
 import { renderDatasetUsage } from "./dataset-usage.js";
 import { renderDatasetStats } from "./dataset-metrics.js";
+import { renderDatasetRelease } from "./dataset-release.js";
 import { licenseName } from "../api/licenses.js";
 import { organizationUrl } from "../api/organizations.js";
 import { recordUnit } from "./data-labels.js";
@@ -20,7 +21,6 @@ export function createCatalogCard({ lang, L, tr, esc, nf, fieldName, account, sy
     var orgName = esc(it.org[lang] || it.org.ru || it.org.en || it.org.uz || "");
     var organization = it.organizationId ? '<a class="cat-org" href="' + esc(organizationUrl(it.organizationId, lang)) + '">' + orgName + '</a>' : orgName;
     var meta = [organization, esc((it.c || "").replace(/;\s*/g, " · ")), esc(fieldName(it.f))];
-    if (it.y) meta.push(it.y);
     if (it.t === "prep") meta.push(tr("Prepared by CORE", "Подготовлено CORE", "CORE tayyorlagan"));
     var facts = [];
     if (it.n != null) facts.push(nf(it.n) + " " + recordUnit(it.n, lang));
@@ -29,7 +29,8 @@ export function createCatalogCard({ lang, L, tr, esc, nf, fieldName, account, sy
     if (license) facts.push(esc(license));
     if (it.fm) facts.push(esc(it.fm));
     const root = new URL("../../../", import.meta.url);
-    const restricted = ["metadata-only", "by-agreement"].includes(it.license?.id);
+    const licenseId = it.licenseId || it.license?.id;
+    const restricted = ["metadata-only", "by-agreement"].includes(licenseId);
     const metricAction = type => ' data-dataset-event="' + type + '" data-dataset-id="' + esc(it.id) + '"';
     var actions = '<a class="btn btn-primary btn-sm" href="' + esc(detailHref) + '">' + tr("Dataset details", "О наборе", "Toʻplam haqida") + '</a>';
     if (ext && !restricted && safeLink(it.href)) actions += '<a class="sheet-text-action" href="' + esc(safeLink(it.href)) + '" target="_blank" rel="noopener"' + metricAction("source_open") + '>' + esc(sourceLabel(it.href, lang)) + ' ↗</a>';
@@ -40,7 +41,7 @@ export function createCatalogCard({ lang, L, tr, esc, nf, fieldName, account, sy
     const dataUrl = dataLink && new URL(dataLink.url);
     const ownFile = dataUrl && dataUrl.origin === root.origin && /\.(?:csv|tsv|jsonl?|xlsx?|parquet|zip|gz)$/i.test(dataUrl.pathname);
     const source = safeLink(it.href) || (it.links || []).some(link => link.type === "source" && safeLink(link.url));
-    const metricsMode = restricted ? "none" : downloads[it.id] ? (fullDownload ? "download" : "sample") : it.t === "prep" || ownFile ? "download" : dataLink || source ? "source" : "none";
+    const metricsMode = licenseId === "metadata-only" ? "none" : licenseId === "by-agreement" || it.t === "dataset" ? "files" : downloads[it.id] ? (fullDownload ? "download" : "sample") : it.t === "prep" || ownFile ? "download" : dataLink || source ? "source" : "none";
     if (account && (!currentUser || currentUser.role === "buyer")) {
       var saved = favoriteIds.indexOf(it.id) >= 0;
       actions += '<button type="button" class="favorite-button" data-favorite="' + esc(it.id) + '" aria-pressed="' + saved + '">' +
@@ -51,6 +52,7 @@ export function createCatalogCard({ lang, L, tr, esc, nf, fieldName, account, sy
     var usageRows = usageResource?.rows?.[it.id] || [];
     return '<article class="cat-item card' + (isCoreDataset(it) ? " cat-core" : "") + '">' + badge +
       '<div class="cat-card-title">' + cardArt(it) + '<h3><a class="mvp-link-inline" href="' + esc(detailHref) + '">' + esc(L(it.title)) + '</a></h3></div><p class="cat-meta">' + meta.filter(Boolean).join(" · ") + "</p>" +
+      renderDatasetRelease({ publishedAt: it.publishedAt, updatedAt: it.updatedAt, dataVersion: it.dataVersion, publicationYear: it.y }, lang) +
       (description ? '<p class="cat-desc">' + esc(description) + "</p>" : "") +
       renderDatasetStats({ id: it.id, lang, mode: metricsMode }) +
       (usageResource?.ready && usageRows.length ? renderDatasetUsage(usageRows, lang, true) : "") +

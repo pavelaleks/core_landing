@@ -9,12 +9,12 @@
 | organizations | `assets/js/api/organizations.js`, `assets/js/pages/organization.js` | [организации](../architecture-supabase.md#этап-2-публичные-организации-и-масштаб-каталога) |
 | datasets | `assets/js/api/datasets.js`, `assets/js/pages/cabinet.js` | [карточки](../architecture-supabase.md#собственные-карточки-статусы-и-публикация); тип продукта `product_type` — [ratings.md](ratings.md) |
 | licenses | `assets/js/api/licenses.js` | [лицензии](../architecture-supabase.md#документы-и-условия-публикации) |
-| catalog | `assets/js/pages/catalog.js` | [точки подключения](../architecture-supabase.md#техническая-структура-и-точки-подключения) |
+| catalog | `assets/js/pages/catalog.js` | [catalog.md](catalog.md) |
 | dataset-metrics | `assets/js/api/dataset-metrics.js`, `assets/js/ui/dataset-metrics.js` | [dataset-metrics.md](dataset-metrics.md) |
 | build | `tools/build_site.py`, `tools/public_data.py` | [build.md](build.md) |
 | mcp | `mcp/` | [mcp/README.md](../../mcp/README.md) |
 | ratings | `assets/js/api/ratings.js`, `assets/js/ui/account-ratings.js` | [ratings.md](ratings.md) |
-| access | `assets/js/api/access.js`, `assets/js/pages/access-requests.js` | [access.md](access.md) |
+| access | `assets/js/api/access.js`, `assets/js/api/dataset-files.js`, `assets/js/pages/access-requests.js` | [access.md](access.md) |
 | contact | `assets/js/ui/contact-form.js`, `assets/contact-forms.js` | [contact.md](contact.md) |
 
 Спецификация — до 60 строк: назначение, границы, файлы, что модуль не делает.

@@ -131,6 +131,74 @@ class PublicRecordTests(unittest.TestCase):
         self.assertIn('class="sheet-primary" href="https://example.org/files"', page)
         self.assertIn('href="https://example.org/source"', page)
 
+    def test_compact_catalog_preserves_release_fields_without_using_import_dates_as_publication(self):
+        row = dict(PUBLIC.SNAPSHOT["datasets"][0])
+        row.update(published_at="2026-11-24T11:00:00+00:00", updated_at="2026-12-01T22:00:00+00:00", data_version="2.1")
+        item = PUBLIC.catalog_item(row)
+        self.assertEqual(item["publishedAt"], row["published_at"])
+        self.assertEqual(item["updatedAt"], row["updated_at"])
+        self.assertEqual(item["dataVersion"], "2.1")
+        row.pop("published_at")
+        row.update(created_at="1999-01-01T00:00:00Z", data_version=None)
+        unknown = PUBLIC.catalog_item(row)
+        self.assertIsNone(unknown["publishedAt"])
+        self.assertIsNone(unknown["dataVersion"])
+        self.assertEqual(unknown["updatedAt"], row["updated_at"])
+        self.assertNotIn("created_at", unknown)
+
+    def test_release_metadata_uses_utc_dates_and_escapes_the_current_version_in_each_language(self):
+        row = dict(PUBLIC.SNAPSHOT["datasets"][0])
+        row.update(published_at="2026-11-24T00:30:00+03:00", updated_at="2026-11-30T23:30:00-03:00",
+                   publication_year=2020, data_version='<v2&"new">', token_count=12)
+        for language in ["en", "ru", "uz"]:
+            with self.subTest(language=language):
+                page = PUBLIC.record_html(row, language)
+                published = "2026-11-23" if language == "en" else "23.11.2026"
+                updated = "2026-12-01" if language == "en" else "01.12.2026"
+                self.assertIn('<time datetime="2026-11-23">' + published + '</time>', page)
+                self.assertIn('<time datetime="2026-12-01">' + updated + '</time>', page)
+                self.assertIn('class="dataset-release-version">&lt;v2&amp;&quot;new&quot;&gt;</span>', page)
+                self.assertEqual(page.count('class="dataset-release-version"'), 1)
+                self.assertNotIn('<v2&"new">', page)
+                self.assertNotIn(PUBLIC.tr(language, "Source publication", "Публикация источника", "Manba nashri"), page)
+                self.assertNotIn('<dt>' + PUBLIC.tr(language, "Version", "Версия", "Versiya") + '</dt>', page)
+
+    def test_unknown_release_dates_use_only_a_known_source_year_and_do_not_invent_dates(self):
+        row = {"published_at": None, "created_at": "1999-01-01T00:00:00Z", "updated_at": "2026-02-31T12:00:00Z", "publication_year": 2020}
+        for language in ["en", "ru", "uz"]:
+            source = PUBLIC.tr(language, "Source publication", "Публикация источника", "Manba nashri")
+            for value in [None, "", "bad date", "2026-02-30"]:
+                with self.subTest(language=language, date=value):
+                    result = PUBLIC.release_metadata_html(dict(row, published_at=value), language)
+                    self.assertIn(source + " 2020", result)
+                    self.assertNotIn("1999", result)
+                    self.assertNotIn("<time", result)
+                    self.assertNotIn("Версия", result)
+            self.assertEqual(PUBLIC.release_metadata_html({"created_at": row["created_at"]}, language), "")
+
+    def test_release_date_format_is_strict_and_keeps_date_only_and_unzoned_timestamps_in_utc(self):
+        for language in ["en", "ru", "uz"]:
+            expected = "2024-02-29" if language == "en" else "29.02.2024"
+            self.assertEqual(PUBLIC.format_dataset_date("2024-02-29", language), expected)
+            self.assertEqual(PUBLIC.format_dataset_date("2024-02-29 23:59:59", language), expected)
+            for value in [None, 2026, "2026-02-29", "2026-11-24T24:00:00Z", "2026-11-24T10:60:00Z", "2026-11-24T10:00:60Z"]:
+                with self.subTest(language=language, value=value):
+                    self.assertEqual(PUBLIC.format_dataset_date(value, language), "")
+
+    def test_base_and_region_cards_include_the_same_release_metadata(self):
+        dataset = BUILD.CAT[0]
+        values = {"published_at": "2026-12-01T00:00:00Z", "updated_at": "2026-12-08T23:00:00Z", "data_version": "2.5"}
+        base = dict(PUBLIC.RECORDS[dataset["id"]], **values)
+        region = dict(PUBLIC.RECORDS["regions"], **values)
+        source = (ROOT / "src" / "regions.html").read_text(encoding="utf-8")
+        with patch.dict(PUBLIC.RECORDS, {dataset["id"]: base, "regions": region}):
+            for language in ["en", "ru", "uz"]:
+                match = re.search(r"<!--CORE_REGION_CARD-->(.*?)<!--/CORE_REGION_CARD-->", BUILD.localize(source, language), re.S)
+                for page in [BUILD.base_details(dataset, language), BUILD.region_card(match, language)]:
+                    with self.subTest(language=language):
+                        self.assertIn(PUBLIC.release_metadata_html(base, language), page)
+                        self.assertEqual(page.count('class="dataset-release"'), 1)
+
     def test_base_cards_distinguish_full_registry_and_public_samples(self):
         for ds in BUILD.CAT:
             with self.subTest(dataset=ds["slug"]):

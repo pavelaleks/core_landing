@@ -10,6 +10,8 @@ import { databaseMessage } from "../api/query.js";
 import { createDatasetRecords } from "./dataset-records.js";
 import { initDatasetNavigation } from "../ui/navigation.js";
 import { createAccessRequestPages } from "./access-requests.js";
+import { requestLoginDestination } from "../url.js";
+import { getCoinSession, coinSessionIsCurrent } from "../api/coin-balance.js";
 
 export function initCabinet() {
   initDatasetNavigation();
@@ -35,12 +37,20 @@ export function initCabinet() {
     // A grant link opened before signing in continues after the login.
     let pendingGrant = "";
     try { pendingGrant = sessionStorage.getItem("core-grant-after-login") || ""; sessionStorage.removeItem("core-grant-after-login"); } catch {}
+    let pendingRequest = requestLoginDestination(location.hash);
+    try {
+      pendingRequest ||= requestLoginDestination(sessionStorage.getItem("core-request-after-login"));
+      sessionStorage.removeItem("core-request-after-login");
+    } catch {}
     const destination = favorite ? "#favorites" : /^#grant\//.test(pendingGrant) ? pendingGrant : "#account";
+    const returnToRequest = !favorite && pendingRequest;
     favorite = "";
-    go(destination);
+    if (returnToRequest) location.href = returnToRequest;
+    else go(destination);
     finishingLogin = false;
   }
   let profile = { userId: null, status: "idle", data: null }, profileRevision = 0, lastHash = "";
+  let viewSession = null, accountRevision = 0, lastAccountUser = null;
   const getProfileState = () => profile;
   function refreshProfile() {
     const user = store.load().user;
@@ -78,8 +88,13 @@ export function initCabinet() {
   }
 
   function render() {
+    const ticket = ++accountRevision;
     if (lastHash !== location.hash) { records.cancel(); access.cancel(); lastHash = location.hash; }
     const sessionUser = store.load().user;
+    lastAccountUser = sessionUser;
+    if (sessionUser && store.auth.status === "ready") {
+      getCoinSession().then(session => { if (ticket === accountRevision) viewSession = session; }).catch(() => {});
+    } else viewSession = null;
     if (sessionUser && profile.userId === sessionUser.id && profile.data) {
       // Legacy UI labels only. Database policies always use the trusted profile.
       sessionUser.role = profile.data.organization.type === "university" ? "university" : "buyer";
@@ -107,6 +122,7 @@ export function initCabinet() {
       if (profile.userId) { profileRevision++; profile = { userId: null, status: "idle", data: null }; }
       if (hash === "#reset-password") { pages.vResetPassword(); return; }
       if (hash.startsWith("#grant/")) { try { sessionStorage.setItem("core-grant-after-login", hash); } catch {} }
+      if (requestLoginDestination(hash)) { try { sessionStorage.setItem("core-request-after-login", hash); } catch {} }
       if (/^#(?:login|register)(?:\/|$)/.test(hash)) pages.vLogin(hash.startsWith("#register"));
       else go("#login");
       return;
@@ -120,7 +136,7 @@ export function initCabinet() {
       return;
     }
     if (!profile.data) { pages.vCompleteProfile(); return; }
-    if (favorite && !finishingLogin && /^#(?:login|register|account)(?:\/|$)/.test(hash)) { onLogin(); return; }
+    if ((favorite || requestLoginDestination(hash)) && !finishingLogin && /^#(?:login|register|account)(?:\/|$)/.test(hash)) { onLogin(); return; }
     if (publicMatch) { try { records.vDetails(decodeURIComponent(publicMatch[1])); } catch { go("#datasets"); } }
     else if (hash === "#datasets") records.vList();
     else if (hash === "#access") access.vAccess();
@@ -147,7 +163,21 @@ export function initCabinet() {
   }
 
   window.addEventListener("hashchange", render);
-  window.addEventListener("core:account", render);
+  window.addEventListener("core:account", async () => {
+    const user = store.load().user, replacedUser = user !== lastAccountUser;
+    lastAccountUser = user;
+    const ticket = ++accountRevision;
+    // Auth verification replaces the user object. Other account/preference
+    // events retain it and must still render even after TOKEN_REFRESHED.
+    if (replacedUser && user && store.auth.event === "TOKEN_REFRESHED" && store.auth.status === "ready"
+        && !store.auth.recovery && !store.auth.registrationPending && lastHash === location.hash && viewSession?.userId === user.id) {
+      let sameSession = false;
+      try { sameSession = await coinSessionIsCurrent(viewSession); } catch { /* Re-render when the current session cannot be confirmed. */ }
+      if (ticket !== accountRevision) return;
+      if (sameSession) { header(); return; }
+    }
+    render();
+  });
   render();
   initAuth().catch(() => {});
 }

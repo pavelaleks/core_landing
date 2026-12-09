@@ -4,6 +4,13 @@ import { createCatalogCard } from "../ui/catalog-card.js";
 import { datasetTopicName } from "../ui/data-labels.js";
 import { isCoreDataset } from "../url.js";
 import { hydrateDatasetStats, bindDatasetMetricEvents } from "../ui/dataset-metrics.js";
+import { releaseTimestamp } from "../ui/dataset-release.js";
+
+export function catalogPublishedOrder(a, b) {
+  const date = item => releaseTimestamp(item.publishedAt) ?? ((typeof item.y === "number" || typeof item.y === "string" && /^\d{4}$/.test(item.y)) && Number.isInteger(Number(item.y)) && Number(item.y) >= 1 && Number(item.y) <= 9999 ? Date.parse(String(Number(item.y)).padStart(4, "0") + "-01-01T00:00:00Z") : -Infinity);
+  const left = date(a), right = date(b);
+  return left === right ? 0 : left < right ? 1 : -1;
+}
 
 export async function initCatalog({ symbolsUrl }) {
   var previousItems = getCatalog() || [], ALL, root = document.getElementById("cat");
@@ -100,7 +107,7 @@ export async function initCatalog({ symbolsUrl }) {
     syncUrl();
     if (account) { currentUser = account.load().user; favoriteIds = account.favoriteIds(); }
     var rows = ALL.filter(match).sort(function (a, b) {
-      if (state.sort === "new") return (b.y || 0) - (a.y || 0) || rank[a.t] - rank[b.t];
+      if (state.sort === "new") return catalogPublishedOrder(a, b);
       return rank[a.t] - rank[b.t] || (b.ca || 0) - (a.ca || 0) || (b.y || 0) - (a.y || 0);
     });
     document.getElementById("catN").textContent = tr("Found: ", "Найдено: ", "Topildi: ") + nf(rows.length);

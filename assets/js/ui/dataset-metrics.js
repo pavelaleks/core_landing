@@ -2,14 +2,14 @@ import { fetchDatasetStats, recordDatasetEvent } from "../api/dataset-metrics.js
 import { esc } from "./format.js";
 
 const roots = new WeakMap();
-const metricForMode = { download: "downloads", sample: "sample_downloads", source: "source_opens" };
+const metricForMode = { download: "downloads", sample: "sample_downloads", source: "source_opens", files: "file_downloads" };
 const language = lang => ["en", "ru", "uz"].includes(lang) ? lang : "ru";
 
 function labels(lang) {
   return {
-    en: { views: "Views", downloads: "Downloads", sample_downloads: "Sample downloads", source_opens: "Source opens", group: "Dataset statistics", hint: "At most one action of each type per browser and dataset per UTC day. Downloads count clicks on data files; source opens count clicks to an external source." },
-    ru: { views: "Просмотры", downloads: "Скачивания", sample_downloads: "Скачивания образца", source_opens: "Переходы к источнику", group: "Статистика датасета", hint: "Не более одного действия каждого типа на браузер и датасет за сутки по UTC. Скачивания — нажатия на файлы данных; переходы — нажатия на ссылку внешнего источника." },
-    uz: { views: "Koʻrishlar", downloads: "Yuklab olishlar", sample_downloads: "Namuna yuklab olishlar", source_opens: "Manbaga oʻtishlar", group: "Toʻplam statistikasi", hint: "Har bir brauzer va toʻplam uchun har bir harakat turi UTC boʻyicha kuniga bir marta hisoblanadi. Yuklab olishlar — maʼlumot fayli havolasini bosishlar; oʻtishlar — tashqi manba havolasini bosishlar." },
+    en: { views: "Views", downloads: "Downloads", sample_downloads: "Sample downloads", source_opens: "Source opens", group: "Dataset statistics", hint: "At most one action of each type per browser and dataset per UTC day. Counts include data-link clicks and successful CORE file deliveries; combined downloads include samples. Source opens are tracked separately." },
+    ru: { views: "Просмотры", downloads: "Скачивания", sample_downloads: "Скачивания образца", source_opens: "Переходы к источнику", group: "Статистика датасета", hint: "Не более одного действия каждого типа на браузер и набор за сутки UTC. Учитываются нажатия на ссылки данных и успешное получение файлов CORE; общий счётчик включает образцы. Переходы к источникам считаются отдельно." },
+    uz: { views: "Koʻrishlar", downloads: "Yuklab olishlar", sample_downloads: "Namuna yuklab olishlar", source_opens: "Manbaga oʻtishlar", group: "Toʻplam statistikasi", hint: "Har bir brauzer va toʻplam uchun har bir harakat turi UTC boʻyicha kuniga bir marta hisoblanadi. Maʼlumot havolasini bosish va CORE faylini muvaffaqiyatli olish hisoblanadi; jami yuklab olishlarga namunalar ham kiradi. Manbaga oʻtishlar alohida hisoblanadi." },
   }[language(lang)];
 }
 
@@ -17,7 +17,7 @@ export function renderDatasetStats({ id, lang = "ru", mode = "none" }) {
   const text = labels(lang), secondary = metricForMode[mode];
   const fields = ["views", ...(secondary ? [secondary] : [])];
   return '<span class="dataset-stats" data-dataset-stats data-dataset-id="' + esc(id) + '" data-stats-mode="' + (secondary ? mode : "none") + '" role="group" aria-label="' + esc(text.group) + '" title="' + esc(text.hint) + '">' +
-    fields.map(field => '<span class="dataset-stat">' + esc(text[field]) + ': <span data-metric="' + field + '">—</span></span>').join(' <span aria-hidden="true">·</span> ') + '</span>';
+    fields.map(field => '<span class="dataset-stat">' + esc(text[field === "file_downloads" ? "downloads" : field]) + ': <span data-metric="' + field + '">—</span></span>').join(' <span aria-hidden="true">·</span> ') + '</span>';
 }
 
 function slots(root) {
@@ -29,7 +29,10 @@ function slots(root) {
 function fill(slot, stats, lang) {
   if (slot.isConnected === false) return;
   for (const item of slot.querySelectorAll("[data-metric]")) {
-    const count = stats?.[item.dataset.metric];
+    const full = stats?.downloads, sample = stats?.sample_downloads;
+    const count = item.dataset.metric === "file_downloads"
+      ? Number.isSafeInteger(full) && full >= 0 && Number.isSafeInteger(sample) && sample >= 0 ? full + sample : null
+      : stats?.[item.dataset.metric];
     item.textContent = Number.isSafeInteger(count) && count >= 0 ? count.toLocaleString(language(lang) === "en" ? "en-US" : language(lang) === "uz" ? "uz-UZ" : "ru-RU") : "—";
   }
 }

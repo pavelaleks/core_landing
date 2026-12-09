@@ -7,6 +7,8 @@ import { datasetBackLink } from "./js/ui/navigation.js";
 import { esc } from "./js/ui/format.js";
 import { mountQuickContacts } from "./js/ui/contact-form.js";
 import { renderDatasetStats, bindDatasetMetricEvents, recordDatasetView } from "./js/ui/dataset-metrics.js";
+import { renderDatasetRelease } from "./js/ui/dataset-release.js";
+import { renderDatasetVersions, bindDatasetVersions } from "./js/ui/dataset-versions.js";
 
 const lang = document.documentElement.dataset.staticLang || "ru";
 const tr = (en, ru, uz) => lang === "en" ? en : lang === "uz" ? uz : ru;
@@ -79,6 +81,13 @@ async function render() {
       const intro = main.querySelector(".sheet-intro");
       if (intro && local(record.description)) intro.textContent = local(record.description);
       const header = main.querySelector(".sheet-head");
+      header?.querySelector(".dataset-release")?.remove();
+      header?.insertAdjacentHTML("beforeend", renderDatasetRelease({ publishedAt: record.published_at, updatedAt: record.updated_at, dataVersion: record.data_version, publicationYear: record.publication_year }, lang));
+      if (record.data_version || record.published_at) {
+        const passport = main.querySelector("#sheet-passport");
+        if (passport && !passport.querySelector("[data-dataset-versions]")) passport.insertAdjacentHTML("beforeend", renderDatasetVersions(lang));
+        bindDatasetVersions(main, id, record.data_version, lang);
+      }
       header?.querySelector("[data-dataset-stats]")?.remove();
       const mode = ["CORE-DS-0001", "regions"].includes(id) ? "download" : "sample";
       const facts = header?.querySelector(".sheet-facts");

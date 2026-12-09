@@ -1,5 +1,6 @@
 import { getSupabaseClient } from "./supabase-client.js";
 import { allRows } from "./query.js";
+import { getCoinSession, publishCoinBalance } from "./coin-balance.js";
 
 /* Coins and scientist ratings. Balances and journals change only on the server. */
 export const RANKING_FEE = 10;
@@ -26,7 +27,7 @@ export const COIN_REASONS = {
   profile_bonus: "Анкета со связью с организацией",
   first_publication: "Первая публикация продукта",
   ranking_fee: "Участие в рейтинге учёных",
-  file_issue: "Выдача файла",
+  file_issue: "Получение файла",
   adjustment: "Корректировка CORE",
 };
 
@@ -37,15 +38,28 @@ async function rpc(name, args) {
   return data;
 }
 
-export function getRatingSummary() { return rpc("my_rating_summary"); }
+export async function getRatingSummary() {
+  const session = await getCoinSession();
+  if (!session) return null;
+  const client = await getSupabaseClient();
+  const { data, error } = await client.rpc("my_rating_summary").setHeader("Authorization", "Bearer " + session.token);
+  if (error) throw error;
+  if (!data) return null;
+  const snapshot = await publishCoinBalance({ userId: data.user_id, balance: data.coin_balance, revision: data.balance_revision }, { session });
+  return snapshot ? { ...data, coin_balance: snapshot.balance, balance_revision: snapshot.revision } : null;
+}
 export function setRankingParticipation(enabled) { return rpc("set_ranking_participation", { p_enabled: Boolean(enabled) }); }
 
 const byNewest = userId => query => query.eq("user_id", userId).order("created_at", { ascending: false }).order("id", { ascending: false });
 export function listRatingEvents(userId) {
   return allRows("rating_events", "id,metric,old_value,new_value,reason,dataset_id,created_at,product:datasets(id,title)", byNewest(userId));
 }
-export function listCoinTransactions(userId) {
-  return allRows("coin_transactions", "id,amount,reason,dataset_id,period,balance_after,created_at,product:datasets(id,title)", byNewest(userId));
+export async function listCoinTransactions(userId) {
+  const client = await getSupabaseClient();
+  const { data, error } = await byNewest(userId)(client.from("coin_transactions")
+    .select("id,amount,reason,dataset_id,file_id,file_name,period,balance_after,created_at,product:datasets(id,title)")).limit(10);
+  if (error) throw error;
+  return data || [];
 }
 
 /* Participation state for the cabinet: what the switch does now. */

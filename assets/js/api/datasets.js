@@ -25,6 +25,8 @@ export function toCatalogItem(record) {
     lic: record.license, license: record.license_info || null, st: record.access_type, n: record.record_count, y: record.publication_year,
     href: record.source_url || "app/index.html#dataset/" + encodeURIComponent(record.id),
     links: record.links || [],
+    licenseId: record.license_id || record.license_info?.id || null,
+    publishedAt: record.published_at || null, updatedAt: record.updated_at || null, dataVersion: record.data_version || null,
     fm: record.formats, ca: record.mentions_central_asia ? 1 : 0,
     tokens: record.token_count, tokenizer: record.tokenizer, tokenMethod: record.token_method,
   };
@@ -48,10 +50,15 @@ export async function getDataset(id) {
   return data;
 }
 
+export function listDatasetVersions(datasetId) {
+  return allRows("dataset_versions", "dataset_id,version,published_at", query => query.eq("dataset_id", datasetId)
+    .order("published_at", { ascending: false, nullsFirst: false }).order("version"));
+}
+
 export async function saveDataset(id, fields, userId, organizationId) {
   const client = await getSupabaseClient();
   const query = id
-    ? client.from("datasets").update({ ...fields, updated_at: new Date().toISOString() }).eq("id", id).eq("owner_id", userId)
+    ? client.from("datasets").update(fields).eq("id", id).eq("owner_id", userId)
     : client.from("datasets").insert({ ...fields, owner_id: userId, organization_id: organizationId });
   const { data, error } = await query.select(recordColumns).single();
   if (error) throw error;
@@ -60,7 +67,7 @@ export async function saveDataset(id, fields, userId, organizationId) {
 
 export async function setPublicationStatus(id, status, userId) {
   const client = await getSupabaseClient();
-  const { data, error } = await client.from("datasets").update({ publication_status: status, updated_at: new Date().toISOString() }).eq("id", id).eq("owner_id", userId).select(recordColumns).single();
+  const { data, error } = await client.from("datasets").update({ publication_status: status }).eq("id", id).eq("owner_id", userId).select(recordColumns).single();
   if (error) throw error;
   return data;
 }
@@ -83,6 +90,7 @@ export function datasetFields(input, language = "ru", original = {}) {
     return value;
   };
   if (!String(input.title || "").trim() || !String(input.description || "").trim()) throw new Error("Заполните название и описание.");
+  if ([...text("data_version")].length > 100) throw new Error("Версия данных — не более 100 символов.");
   const links = Array.isArray(values.links) ? values.links.map(link => {
     const url = safeLink(link.url);
     if (!url) throw new Error("В ссылках используйте полный адрес https:// или http://.");

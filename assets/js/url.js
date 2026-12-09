@@ -7,6 +7,26 @@ export function safeLink(value) {
 
 const siteRoot = new URL("../../", import.meta.url);
 
+function requestLoginContext(hash) {
+  const match = /^#(?:login|register)\/request\/([^/]+)(?:\/(en|ru|uz))?$/.exec(hash || "");
+  if (!match) return null;
+  try {
+    const id = decodeURIComponent(match[1]);
+    if (!id.trim() || id.length > 200 || /[\x00-\x1f\x7f]/.test(id)) return null;
+    return { id, lang: match[2] || "ru", explicitLanguage: Boolean(match[2]) };
+  } catch { return null; }
+}
+
+export function requestLoginContinuation(hash) {
+  const request = requestLoginContext(hash);
+  return request ? "/request/" + encodeURIComponent(request.id) + (request.explicitLanguage ? "/" + request.lang : "") : "";
+}
+
+export function requestLoginDestination(hash) {
+  const request = requestLoginContext(hash);
+  return request ? datasetUrl({ id: request.id }, request.lang) + "#sheet-access" : "";
+}
+
 export function datasetUrl(item, lang = "ru") {
   const id = item.id;
   const basePages = { "CORE-DS-0001": "universities", "CORE-DS-0002": "uz_medical_facilities", "CORE-DS-0003": "ca_publications" };
