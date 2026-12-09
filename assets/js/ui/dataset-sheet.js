@@ -31,10 +31,22 @@ export function openSheetSection(view, key) {
   details.scrollIntoView({ block: "start" });
 }
 
+const hashBindings = new WeakMap();
 export function wireSheetActions(view) {
   for (const button of view.querySelectorAll("[data-sheet-open]")) {
     button.onclick = () => openSheetSection(view, button.dataset.sheetOpen);
   }
+  let followHash = hashBindings.get(view);
+  if (!followHash) {
+    followHash = () => {
+      if (view.isConnected === false || typeof location === "undefined") return;
+      const match = /^#sheet-(data|api|passport|access)$/.exec(location.hash || "");
+      if (match) openSheetSection(view, match[1]);
+    };
+    hashBindings.set(view, followHash);
+    if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("hashchange", followHash);
+  }
+  followHash();
 }
 
 export function datasetSheet(slots) {

@@ -956,8 +956,10 @@ html.has-subnav{scroll-padding-top:136px}
 .door .ico{position:absolute;left:18px;top:50%;transform:translateY(-50%)}
 .entry .ico{margin-bottom:4px}
 /* catalog */
-.cat-hero{padding-bottom:10px}
-.cat-sec{padding-top:24px}
+.cat-hero{padding-top:32px;padding-bottom:0}
+.cat-hero .rg-h1{font-size:clamp(30px,3.8vw,46px);line-height:1.15;overflow-wrap:anywhere}
+.cat-hero .lead{font-size:16px;line-height:1.55;margin:8px 0 0}
+.cat-sec{padding-top:16px}
 .cat-search{display:flex;align-items:center;gap:16px;margin-bottom:14px}
 .cat-search input{flex:1;min-width:0;font-size:17px;padding:16px 18px;border-radius:14px;border:1px solid var(--line2);background:var(--surface);box-shadow:var(--card-shadow)}
 .cat-count{flex:none;color:var(--muted);font-size:15px}
@@ -974,6 +976,13 @@ html.has-subnav{scroll-padding-top:136px}
 .cat-desc{font-size:15.5px;color:var(--body)}
 .cat-foot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px}
 .cat-facts{font-size:14px;color:var(--muted)}
+.dataset-stats{display:flex;flex-wrap:wrap;gap:4px 8px;margin:6px 0;font-size:13px;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+.dataset-stats [data-metric]{font-weight:600;color:var(--text)}
+.dataset-stats-help{min-width:0;max-width:100%;margin-left:4px}
+.dataset-stats-help>summary{cursor:pointer;min-height:28px;padding:4px 0;color:var(--teal-d);font:inherit;text-decoration:underline;text-underline-offset:3px}
+.dataset-stats-help[open]{flex-basis:100%;margin-left:0}
+.dataset-stats-help>p{margin:4px 0 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow-wrap:anywhere}
+.card .dataset-stats-help>p:not(.small):not(.note):not(.muted){font-size:13px;line-height:1.6;color:var(--muted)}
 .cat-act{display:flex;gap:8px;flex-wrap:wrap}
 .cat-more{text-align:center;margin-top:20px}
 .cat-empty{grid-column:1/-1;display:grid;gap:10px;justify-items:start}
@@ -1022,6 +1031,20 @@ html.has-subnav{scroll-padding-top:136px}
 .cat-org{font:inherit;color:inherit;padding:0;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;cursor:pointer}
 .cat-org:hover{color:var(--teal);text-decoration-color:currentColor}
 @media (max-width:600px){.cat-uni{flex-direction:column;align-items:stretch;gap:6px}.cat-uni-n{order:-1}}
+body[data-page="catalog"] #cat .favorite-status:empty,body[data-page="catalog"] #usageStatus:empty{min-height:0;margin:0}
+@media(max-width:600px){
+  .cat-hero{padding-top:24px}
+  #cat .cat-search{gap:6px;margin-bottom:10px}
+  #cat .cat-search input{font-size:16px;min-height:46px;padding:10px 14px}
+  #cat .cat-uni{gap:4px;margin-bottom:10px}
+  #cat .cat-uni input{min-height:46px;padding:10px 14px}
+  #cat .cat-filters{gap:8px;margin-bottom:12px}
+  #cat .cat-filters select{min-height:44px;padding:7px 10px}
+  body[data-page="catalog"] #contact .cb-in>div{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  body[data-page="catalog"] #contact .cb-actions{min-width:0;max-width:100%}
+  body[data-page="catalog"] #contact .cb-actions .btn{min-width:0;max-width:100%;height:auto;min-height:46px;padding-top:10px;padding-bottom:10px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+  body[data-page="catalog"] .foot-links a{min-width:0;max-width:100%;overflow-wrap:anywhere}
+}
 
 /* Focused university landing. Existing page styles are retained above. */
 .campus-hero{padding:64px 0;border-bottom:1px solid var(--line)}
@@ -1246,8 +1269,150 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .public-dataset-tools { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
 .dataset-contact { margin-top: 28px; padding: 24px 0; border-top: 1px solid var(--line2); }
 /* Newsletter form in the footer */
-.news-form{grid-column:1/-1;display:grid;gap:8px;max-width:460px}
+.news-form{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;max-width:460px}
 .news-form label{font-size:15px;color:var(--text)}
 .news-form div{display:flex;gap:8px}
 .news-form input{flex:1;min-width:0;height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:15px}
 .news-form p:empty{display:none}
+
+/* Researcher landing: reuse the campus visual system without changing About CORE. */
+.scientist-landing .campus-section{padding:64px 0}
+.scientist-landing .campus-hero{padding:56px 0}
+.scientist-landing .campus-hero-layout{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr)}
+.scientist-landing .campus-hero h1{max-width:680px;font-size:clamp(34px,3.8vw,52px);line-height:1.13}
+.scientist-landing .scientist-title-accent{display:block;color:var(--teal-d)}
+.scientist-landing .scientist-hero-lead{max-width:590px}
+.scientist-landing .scientist-how{padding-top:44px;padding-bottom:44px}
+.scientist-landing .campus-steps{gap:32px;margin-top:24px}
+.scientist-landing .campus-step-art{width:56px;height:56px}
+.scientist-landing .scientist-onboarding{padding-top:44px;padding-bottom:44px}
+.scientist-landing .scientist-registration-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:56px;align-items:center}
+.scientist-landing .scientist-registration-panel{grid-column:1;grid-row:1;min-width:0}
+.scientist-landing .scientist-registration-panel h2{font-size:clamp(28px,3vw,36px)}
+.scientist-landing .scientist-registration-panel>div>p{margin-top:16px;color:var(--body)}
+.scientist-landing [data-scientist-registration]{display:grid;gap:12px;max-width:540px;margin-top:24px}
+.scientist-landing [data-scientist-registration] label{font-size:15px;font-weight:500}
+.scientist-landing [data-scientist-registration] input{width:100%;min-width:0;min-height:50px;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;background:var(--surface);color:var(--text);font:inherit}
+.scientist-landing [data-scientist-registration] input:focus{outline:2px solid var(--teal);outline-offset:2px}
+.scientist-landing [data-scientist-registration] input:disabled{background:var(--surface2)}
+.scientist-landing [data-scientist-registration] .btn{justify-self:start;margin-top:4px}
+.scientist-landing .scientist-university-status{min-height:24px;line-height:1.5}
+.scientist-landing .scientist-university-status button{color:var(--teal-d);text-decoration:underline;text-underline-offset:3px;margin-left:6px}
+.scientist-landing [data-scientist-member] .btn{margin-top:24px}
+.scientist-landing .scientist-data-control{grid-column:2;grid-row:1;min-width:0;border-left:1px solid var(--line2);padding-left:32px}
+.scientist-landing .scientist-data-control h3{font-size:23px;line-height:1.3;margin:16px 0 12px}
+.scientist-landing .scientist-data-control p{font-size:15px;line-height:1.7;color:var(--body);margin-bottom:16px}
+.scientist-landing .scientist-data-control .campus-text-link{font-size:15px;white-space:normal}
+.scientist-landing .scientist-example-credit{font-size:13px;font-weight:500;line-height:1.5;color:var(--teal-d)}
+.scientist-landing .scientist-features{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.scientist-landing .scientist-features .campus-resource{padding:26px;gap:14px}
+.scientist-landing .scientist-feature-status{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--teal-d)}
+.scientist-landing .scientist-feature-status::before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:currentColor}
+.scientist-landing .scientist-feature-planned{color:var(--amber)}
+.scientist-landing .scientist-upcoming{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;margin-top:24px;padding-top:22px;border-top:1px solid var(--line);color:var(--body)}
+.scientist-landing .university-rankings{padding:60px 0}
+.scientist-landing .scientist-contact .campus-section-head{margin-bottom:0}
+.scientist-landing .scientist-contact p{margin-top:16px;max-width:620px;color:var(--body)}
+.scientist-landing #data-access-faq,.scientist-landing #rankings{scroll-margin-top:100px}
+@media(max-width:800px){
+  .scientist-landing .campus-section{padding:32px 0}
+  .scientist-landing .campus-hero{padding:36px 0 32px}
+  .scientist-landing .campus-hero-layout{display:block}
+  .scientist-landing .campus-hero h1{font-size:clamp(30px,8.2vw,38px)}
+  .scientist-landing .scientist-hero-lead{font-size:17px;line-height:1.55;margin:22px 0 28px;color:#35463b}
+  .scientist-landing .scientist-how{padding-top:28px;padding-bottom:28px}
+  .scientist-landing .campus-steps{gap:24px}
+  .scientist-landing .scientist-onboarding{padding-top:28px;padding-bottom:28px}
+  .scientist-landing .scientist-registration-layout{display:flex;flex-direction:column;align-items:stretch;gap:28px}
+  .scientist-landing .scientist-data-control{border-left:0;border-bottom:1px solid var(--line2);padding:0 0 24px}
+  .scientist-landing .scientist-data-control>svg{display:none}
+  .scientist-landing .scientist-data-control h3{margin-top:0;font-size:21px}
+  .scientist-landing [data-scientist-registration] .btn{width:100%;justify-self:stretch}
+  .scientist-landing .scientist-features{grid-template-columns:1fr;gap:16px}
+  .scientist-landing .scientist-features .campus-resource{padding:24px}
+  .scientist-landing .scientist-upcoming{grid-template-columns:1fr;gap:8px}
+  .scientist-landing .university-rankings{padding:32px 0}
+  .scientist-landing .scientist-contact .btn{width:100%}
+}
+
+.dataset-editor-files{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.dataset-editor-files li{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
+.dataset-editor-files li>span{min-width:0;overflow-wrap:anywhere}
+.dataset-editor-files li>button{flex:none}
+#datasetFiles .f{margin-top:12px}
+
+/* Access requests: one comment field and a compact author inbox. */
+.access-request-panel{padding:24px;border:1px solid var(--line2);border-radius:16px;background:var(--surface);width:100%;min-width:0;max-width:680px}
+.access-request-panel h3{margin:0 0 12px;font-size:22px;line-height:1.35}
+.access-request-panel p{margin:0 0 16px;overflow-wrap:anywhere}
+.access-request-panel .btn{max-width:100%;height:auto;min-height:46px;padding:11px 20px;white-space:normal;overflow-wrap:anywhere;line-height:1.45;text-align:center}
+.access-request-panel:focus-visible,.access-inbox-card:focus-visible,.access-inbox-feedback:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.access-request-panel .access-request-status{margin-bottom:14px}
+.access-request-identity{font-weight:500;line-height:1.65;color:var(--body)}
+.access-request-identity span{margin:0 5px;color:var(--muted)}
+.access-request-tariff{font-size:14px;line-height:1.65;color:var(--muted)}
+.access-request-form{display:grid;gap:14px}
+.access-request-form .f{display:grid;gap:8px}
+.access-request-form textarea{box-sizing:border-box;width:100%;min-height:108px;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:15px;line-height:1.55;resize:vertical;transition:border-color .15s,box-shadow .15s}
+.access-request-form textarea:focus{outline:2px solid rgba(23,126,104,.14);outline-offset:2px;border-color:var(--teal)}
+.access-request-form textarea::placeholder{color:var(--muted)}
+.access-request-form .btn{justify-self:start}
+.access-request-form .form-status:empty{display:none}
+.access-request-status{display:inline-flex;align-items:center;justify-content:center;flex:none;width:max-content;max-width:100%;padding:5px 10px;border-radius:999px;font-size:12px;line-height:1.45;font-weight:600;background:var(--bg);color:var(--muted);overflow-wrap:anywhere}
+.access-request-status.is-pending{background:rgba(197,143,50,.12);color:#966415}
+.access-request-status.is-approved{background:rgba(23,126,104,.10);color:var(--teal)}
+.access-request-status.is-declined,.access-request-status.is-revoked{background:rgba(172,77,64,.08);color:#a65548}
+.access-inbox{margin:32px 0 40px}
+.access-inbox-section-heading{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.access-inbox-section-heading h2{margin:0}
+.access-inbox-count{font-size:13px;font-weight:600;color:var(--teal);background:rgba(23,126,104,.08);border-radius:999px;padding:4px 10px}
+.access-inbox-list{display:grid;gap:14px}
+.access-inbox-card{padding:22px 24px;border:1px solid var(--line2);border-radius:16px;background:var(--surface);min-width:0}
+.access-inbox-heading{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:start;gap:12px;margin-bottom:16px}
+.access-inbox-heading h3,.access-my-request h3{font-size:17px;line-height:1.4;margin:0 0 3px;overflow-wrap:anywhere}
+.access-inbox-heading p{margin:0;line-height:1.65;overflow-wrap:anywhere}
+.access-inbox-avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:rgba(23,126,104,.08);color:var(--teal);font-size:13px;font-weight:600}
+.access-inbox-product{display:flex;justify-content:space-between;align-items:baseline;gap:12px 24px;flex-wrap:wrap;margin:0 0 14px;overflow-wrap:anywhere}
+.access-inbox-product a{font-weight:500}
+.access-inbox-product>span{flex:none}
+.access-inbox-contact{color:var(--muted)}
+.access-inbox-message{font-size:14px;margin:12px 0}
+.access-inbox-message summary,.access-inbox-settings summary,.access-inbox-history>summary{cursor:pointer;color:var(--muted);width:fit-content}
+.access-inbox-message p{margin:10px 0;white-space:pre-wrap}
+.access-inbox-approval{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.access-inbox-approval>.access-inbox-settings{flex-basis:100%;margin-top:5px}
+.access-inbox-fields,.access-inbox-settings .access-grant-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:end}
+.access-inbox-settings .access-grant-form>button{justify-self:start}
+.access-inbox-actions{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.access-inbox-card .access-grants{margin-top:16px;padding:0;list-style:none}
+.access-inbox-card .access-grant{padding:0;border:0}
+.access-inbox-card .access-inbox-settings{margin-top:12px;font-size:14px}
+.access-inbox-history{margin-top:20px}
+.access-inbox-history>.access-inbox-list{margin-top:16px}
+.access-inbox-balance{font-size:14px;color:var(--muted)}
+.access-inbox-balance strong{color:var(--text);font-size:18px;margin:0 3px}
+.access-inbox-feedback{margin-top:12px;overflow-wrap:anywhere;scroll-margin-block:96px 24px}
+.access-inbox-feedback.err{color:var(--rose)}
+.access-inbox-feedback:empty{display:none}
+.access-my-request>p:last-child{margin-bottom:0}
+.dataset-links.dataset-file-list{min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}
+.dataset-links.dataset-file-list>li{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
+.dataset-file-list button[data-dataset-file]{min-width:0;max-width:100%;min-height:44px;height:auto;white-space:normal;overflow-wrap:anywhere;text-align:left;line-height:1.55}
+.dataset-file-status{margin:0;overflow-wrap:anywhere;scroll-margin-block:96px 24px}
+.dataset-release,.cat-list .cat-item.card p.dataset-release{display:flex;flex-wrap:wrap;gap:4px 14px;min-width:0;margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
+.dataset-release-item{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.dataset-release-item time{white-space:nowrap;font-variant-numeric:tabular-nums}
+.dataset-release-version{overflow-wrap:anywhere}
+.dataset-version-history{margin-top:16px;min-width:0}
+.dataset-version-history>summary{cursor:pointer;font-weight:600}
+.dataset-version-list{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+.dataset-version-list>li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;min-width:0;overflow-wrap:anywhere}
+.dataset-version-list>li>span{min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:600px){
+  .access-request-panel,.access-inbox-card{padding:18px}
+  .access-inbox-heading{grid-template-columns:36px minmax(0,1fr);gap:10px}
+  .access-inbox-avatar{width:36px;height:36px;font-size:12px}
+  .access-inbox-heading>.access-request-status{grid-column:2;justify-self:start}
+  .access-inbox-fields,.access-inbox-settings .access-grant-form{grid-template-columns:1fr}
+  .access-inbox-product{gap:7px}
+}

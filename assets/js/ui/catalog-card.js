@@ -1,4 +1,7 @@
 import { renderDatasetUsage } from "./dataset-usage.js";
+import { renderDatasetStats } from "./dataset-metrics.js";
+import { renderDatasetRelease } from "./dataset-release.js";
+import { datasetMetricMode } from "./dataset-metric-mode.js";
 import { licenseName } from "../api/licenses.js";
 import { organizationUrl } from "../api/organizations.js";
 import { recordUnit } from "./data-labels.js";
@@ -19,7 +22,6 @@ export function createCatalogCard({ lang, L, tr, esc, nf, fieldName, account, sy
     var orgName = esc(it.org[lang] || it.org.ru || it.org.en || it.org.uz || "");
     var organization = it.organizationId ? '<a class="cat-org" href="' + esc(organizationUrl(it.organizationId, lang)) + '">' + orgName + '</a>' : orgName;
     var meta = [organization, esc((it.c || "").replace(/;\s*/g, " · ")), esc(fieldName(it.f))];
-    if (it.y) meta.push(it.y);
     if (it.t === "prep") meta.push(tr("Prepared by CORE", "Подготовлено CORE", "CORE tayyorlagan"));
     var facts = [];
     if (it.n != null) facts.push(nf(it.n) + " " + recordUnit(it.n, lang));
@@ -27,12 +29,16 @@ export function createCatalogCard({ lang, L, tr, esc, nf, fieldName, account, sy
     var license = licenseName(it.license, lang) || it.lic;
     if (license) facts.push(esc(license));
     if (it.fm) facts.push(esc(it.fm));
-    var actions = '<a class="btn btn-primary btn-sm" href="' + esc(detailHref) + '">' + tr("Dataset details", "О наборе", "Toʻplam haqida") + '</a>';
-    if (ext && safeLink(it.href)) actions += '<a class="sheet-text-action" href="' + esc(safeLink(it.href)) + '" target="_blank" rel="noopener">' + esc(sourceLabel(it.href, lang)) + ' ↗</a>';
     const root = new URL("../../../", import.meta.url);
+    const licenseId = it.licenseId || it.license?.id;
+    const restricted = ["metadata-only", "by-agreement"].includes(licenseId);
+    const metricAction = type => ' data-dataset-event="' + type + '" data-dataset-id="' + esc(it.id) + '"';
+    var actions = '<a class="btn btn-primary btn-sm" href="' + esc(detailHref) + '">' + tr("Dataset details", "О наборе", "Toʻplam haqida") + '</a>';
+    if (ext && !restricted && safeLink(it.href)) actions += '<a class="sheet-text-action" href="' + esc(safeLink(it.href)) + '" target="_blank" rel="noopener"' + metricAction("source_open") + '>' + esc(sourceLabel(it.href, lang)) + ' ↗</a>';
     const downloads = { "CORE-DS-0001": "api/v0/datasets/universities/sample.csv", "CORE-DS-0002": "api/v0/datasets/uz_medical_facilities/sample.csv", "CORE-DS-0003": "api/v0/datasets/ca_publications/sample.csv", regions: "api/v0/regions.csv" };
-    const restricted = ["metadata-only", "by-agreement"].includes(it.license?.id);
-    if (downloads[it.id] && !restricted) actions += '<a class="sheet-text-action" href="' + esc(new URL(downloads[it.id], root).href) + '" download>' + (["CORE-DS-0001", "regions"].includes(it.id) ? tr("Download CSV", "Скачать CSV", "CSVʼni yuklab olish") : tr("Download sample", "Скачать образец", "Namunani yuklab olish")) + '</a>';
+    const fullDownload = ["CORE-DS-0001", "regions"].includes(it.id);
+    if (downloads[it.id] && !restricted) actions += '<a class="sheet-text-action" href="' + esc(new URL(downloads[it.id], root).href) + '" download' + metricAction(fullDownload ? "download" : "sample_download") + '>' + (fullDownload ? tr("Download CSV", "Скачать CSV", "CSVʼni yuklab olish") : tr("Download sample", "Скачать образец", "Namunani yuklab olish")) + '</a>';
+    const metricsMode = datasetMetricMode({ id: it.id, kind: it.t, licenseId, links: it.links, sourceUrl: it.href, hasFiles: it.hasFiles });
     if (account && (!currentUser || currentUser.role === "buyer")) {
       var saved = favoriteIds.indexOf(it.id) >= 0;
       actions += '<button type="button" class="favorite-button" data-favorite="' + esc(it.id) + '" aria-pressed="' + saved + '">' +
@@ -43,7 +49,9 @@ export function createCatalogCard({ lang, L, tr, esc, nf, fieldName, account, sy
     var usageRows = usageResource?.rows?.[it.id] || [];
     return '<article class="cat-item card' + (isCoreDataset(it) ? " cat-core" : "") + '">' + badge +
       '<div class="cat-card-title">' + cardArt(it) + '<h3><a class="mvp-link-inline" href="' + esc(detailHref) + '">' + esc(L(it.title)) + '</a></h3></div><p class="cat-meta">' + meta.filter(Boolean).join(" · ") + "</p>" +
+      renderDatasetRelease({ publishedAt: it.publishedAt, updatedAt: it.updatedAt, dataVersion: it.dataVersion, publicationYear: it.y }, lang) +
       (description ? '<p class="cat-desc">' + esc(description) + "</p>" : "") +
+      renderDatasetStats({ id: it.id, lang, mode: metricsMode }) +
       (usageResource?.ready && usageRows.length ? renderDatasetUsage(usageRows, lang, true) : "") +
       '<div class="cat-foot"><span class="cat-facts">' + facts.join(" · ") + '</span><span class="cat-act">' + actions + "</span></div></article>";
   }

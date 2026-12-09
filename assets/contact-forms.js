@@ -1,6 +1,10 @@
 import { mountQuickContacts } from "./js/ui/contact-form.js";
 
 const lang = document.documentElement.dataset.staticLang || "ru";
+const datasetId = new URLSearchParams(location.search).get("dataset");
+if (datasetId) {
+  for (const target of document.querySelectorAll('[data-quick-contact][data-request-type="feedback"]')) target.dataset.datasetId = datasetId;
+}
 mountQuickContacts(document, lang);
 const refresh = () => {
   const guest = !window.CORE_ACCOUNT?.load().user;

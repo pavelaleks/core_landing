@@ -1,0 +1,23 @@
+готово
+
+- 2026-12-08: реализован согласованный вариант с двумя таблицами в существующем Supabase.
+- Миграция `20261208093616_dataset_metrics.sql` применена к `jjwzntypllcumagzbdcn` (UniverCore).
+- `dataset_stats` хранит итоги, `dataset_stat_visitors` — уникальные ключи браузер/тип/датасет/сутки UTC.
+- Дата определяется БД; AFTER INSERT триггер атомарно увеличивает итоги только принятого события.
+- Публичные RPC SECURITY INVOKER, RLS на обеих таблицах; журнал не читается, итоги не редактируются посетителем.
+- Ежедневный cron `core-dataset-metrics-cleanup` сохраняет сегодня/вчера, очищает старые ключи без потери итогов.
+- События: view, download, sample_download, source_open; файл данных и ZIP отделены от образца/метаданных/внешнего источника.
+- API/UI: `assets/js/api/dataset-metrics.js`, `assets/js/ui/dataset-metrics.js` — batch, кеш 60 с, keepalive, дедупликация, защита от устаревших ответов.
+- Подключение: `catalog.js`, `catalog-card.js`, `dataset-records.js`, `assets/dataset-page.js`, mapping в `api/datasets.js`.
+- Отдельные страницы CORE/регионов: `tools/build_site.py`, `src/regions.html`; стили `assets/styles.css`.
+- Каталог не считает показы; просмотры — успешные публичные открытия после redirects/visibility. Подписи EN/RU/UZ, неизвестное — тире.
+- Проверка БД: rollback-suite `tests/dataset-metrics-rls.sql` прошёл — права anon/authenticated, повторы, UTC, скрытые карточки, очистка.
+- Public REST: 8 одновременных одинаковых событий дали 1; ещё 8 разных браузеров дали итог 9. Временный датасет удалён, фикстур 0.
+- Новые JS-тесты: 12 клиентских + 4 интеграционных; существующие modules/auth/stage-one также прошли. Новые тесты включены в CI.
+- Python: 14 build-модулей и 8 public-data проверок прошли; существующие ResourceWarning об открытых файлах сборщика не мешают результату.
+- Браузер Chrome: каталог — 1 запрос на 24 карточки; общие/CORE/regions страницы, EN/RU/UZ, desktop/mobile без JS-ошибок и горизонтального переполнения.
+- `check_js`: 54 скрипта; `check_links`: 67 страниц; `build_site.py --check`: 95 файлов актуальны; `git diff --check` чистый.
+- Advisors завершены: новых замечаний по модулю нет; прежние замечания других модулей/настроек проекта остаются вне задачи.
+- Документация: новый контракт `docs/modules/dataset-metrics.md`, указатель модулей, ссылка в `supabase/README.md`.
+- Supabase обновлён, сайт пересобран локально. Публикация на хостинг и Git push не выполнялись.
+- Открытых вопросов для согласованного объёма нет. Гостевой UUID не подтверждает человека; завершение/внешние скачивания не отслеживаются.

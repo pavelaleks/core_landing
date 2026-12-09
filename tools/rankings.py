@@ -72,7 +72,7 @@ def university_label(row, lang, full):
     return result
 
 
-def render(snapshot, lang, uz, *, full):
+def render(snapshot, lang, uz, *, full, explain_basis=False):
     def t(en, ru, uz_text):
         return tr(lang, en, ru, uz_text)
 
@@ -109,10 +109,15 @@ def render(snapshot, lang, uz, *, full):
         return esc(label) + (f' · <time datetime="{esc(date)}">{esc(date)}</time>' if date else "")
 
     back = (f'<a data-back class="rank-back" href="index.html#rankings">← {t("Home", "На главную", "Bosh sahifaga")}</a>' if full else "")
+    scope = t("Kazakhstan, Kyrgyzstan, Tajikistan and Uzbekistan", "Казахстан, Кыргызстан, Таджикистан и Узбекистан", "Qozogʻiston, Qirgʻiziston, Tojikiston va Oʻzbekiston")
+    if explain_basis:
+        scope += ". " + t("Two rankings: by the number of open datasets and by the number of research works.",
+                          "Два рейтинга: по числу открытых датасетов и по числу научных работ.",
+                          "Ikki reyting: ochiq maʼlumotlar toʻplamlari soni va ilmiy ishlar soni boʻyicha.")
     return PANEL.substitute(
         mode="full" if full else "preview", limit=limit, back=back, heading="h1" if full else "h2",
         title=t("University rankings", "Рейтинги вузов", "Universitetlar reytinglari"),
-        scope=t("Kazakhstan, Kyrgyzstan, Tajikistan and Uzbekistan", "Казахстан, Кыргызстан, Таджикистан и Узбекистан", "Qozogʻiston, Qirgʻiziston, Tojikiston va Oʻzbekiston"),
+        scope=scope,
         open_tab=t("Open data", "Открытые данные", "Ochiq maʼlumotlar"), works_tab=t("Research works", "Научные работы", "Ilmiy ishlar"),
         search=search, field_label=t("Research field", "Область данных", "Ilmiy soha"), all_fields=t("All fields", "Все области", "Barcha sohalar"), fields=fields,
         rank=t("Rank", "Место", "Oʻrin"), university=t("University", "Вуз", "Universitet"),

@@ -15,6 +15,97 @@ const user = {
 };
 const session = { access_token: "test-session-token", user };
 
+async function cabinetEnvironment() {
+  const handlers = new Map(), calls = [], nodes = new Map(), saved = new Map();
+  let currentUser = { id: "reader", email: "reader@example.test" };
+  let currentSession = { userId: "reader", sessionId: "session-1", token: "token-1" };
+  const store = {
+    auth: { status: "ready", event: "SIGNED_IN", recovery: false }, load: () => ({ user: currentUser }),
+    catalogUrl: () => "/ru/catalog.html", cabinetUrl: hash => "https://example.test/app/index.html" + hash,
+  };
+  const node = id => {
+    if (!nodes.has(id)) nodes.set(id, { innerHTML: "", hidden: false });
+    return nodes.get(id);
+  };
+  const view = node("view"), location = { hash: "#grant/G1", search: "", pathname: "/app/index.html" };
+  const show = name => (...args) => { calls.push([name, ...args]); view.innerHTML = name + "-" + calls.length; };
+  const hooks = {
+    getAccountStore: () => store, getAuth: () => ({}), initAuth: async () => {}, authErrorMessage: () => "Auth error",
+    createAuthAccountPages: () => Object.fromEntries(["vLoading", "vConnectionError", "vResetPassword", "vLogin", "vPassword", "vCompleteProfile", "vProfile"].map(name => [name, show(name)])),
+    initDemoCabinet() {}, createAccountPages: () => ({ vFavorites: show("favorites") }), getCatalog: () => [], fetchCatalog: async () => [],
+    esc: String, getProfile: async () => ({ name: "Reader", organization: { type: "university" } }), organizationName: () => "University", databaseMessage: error => error.message,
+    createDatasetRecords: () => ({ cancel() {}, vList: show("list"), vEditor: show("editor"), vDetails: show("details") }),
+    initDatasetNavigation() {}, createAccessRequestPages: () => ({ cancel() {}, vAccess: show("access"), vGrant: show("grant") }),
+    requestLoginDestination: () => "",
+    getCoinSession: async () => currentSession && { ...currentSession },
+    coinSessionIsCurrent: async previous => Boolean(currentSession && previous.userId === currentSession.userId && previous.sessionId === currentSession.sessionId),
+  };
+  const context = vm.createContext({
+    URL, URLSearchParams, location, document: { getElementById: node },
+    window: { addEventListener(name, handler) { handlers.set(name, handler); } },
+    history: { replaceState() {} }, sessionStorage: { getItem: key => saved.get(key), setItem: (key, value) => saved.set(key, value), removeItem: key => saved.delete(key) },
+  });
+  const source = fs.readFileSync(path.join(root, "assets/js/pages/cabinet.js"), "utf8");
+  const entry = new vm.SourceTextModule(source, { context });
+  const dependencies = new Map();
+  for (const match of source.matchAll(/import\s*\{([^}]+)\}\s*from\s*"([^"]+)";/g)) {
+    const names = match[1].split(",").map(name => name.trim());
+    dependencies.set(match[2], new vm.SyntheticModule(names, function () {
+      for (const name of names) { assert(Object.hasOwn(hooks, name), "Missing cabinet mock " + name); this.setExport(name, hooks[name]); }
+    }, { context }));
+  }
+  await entry.link(specifier => dependencies.get(specifier)); await entry.evaluate();
+  entry.namespace.initCabinet(); await tick();
+  async function accountEvent(event, { id = currentUser?.id, sessionId = currentSession?.sessionId, token = "refreshed-token", status = "ready", replaceUser = true } = {}) {
+    if (replaceUser) currentUser = id ? { id, email: id + "@example.test" } : null;
+    currentSession = id ? { userId: id, sessionId, token } : null;
+    Object.assign(store.auth, { event, status });
+    const previousHash = location.hash;
+    await handlers.get("core:account")(); await tick();
+    if (location.hash !== previousHash) { handlers.get("hashchange")(); await tick(); }
+  }
+  return { calls, view, location, store, accountEvent };
+}
+
+test("refreshing the current authenticated session preserves a pending grant download view", async () => {
+  const env = await cabinetEnvironment(), before = env.view.innerHTML;
+  const grants = () => env.calls.filter(([name]) => name === "grant").length;
+  assert.equal(grants(), 1);
+  await env.accountEvent("TOKEN_REFRESHED", { sessionId: "session-1", token: "token-2" });
+  assert.equal(env.view.innerHTML, before); assert.equal(grants(), 1);
+});
+
+test("a fresh login, new session or different account still replaces the grant view", async () => {
+  for (const change of [
+    ["SIGNED_IN", { sessionId: "session-2" }],
+    ["TOKEN_REFRESHED", { sessionId: "session-2" }],
+    ["SIGNED_IN", { id: "other-reader", sessionId: "other-session" }],
+  ]) {
+    const env = await cabinetEnvironment(), before = env.view.innerHTML;
+    await env.accountEvent(...change);
+    assert.notEqual(env.view.innerHTML, before);
+    assert.equal(env.calls.filter(([name]) => name === "grant").length, 2);
+  }
+});
+
+test("logout and an invalid refreshed session cannot preserve the authenticated view", async () => {
+  const logout = await cabinetEnvironment();
+  await logout.accountEvent("SIGNED_OUT", { id: null });
+  assert.equal(logout.location.hash, "#login"); assert.match(logout.view.innerHTML, /vLogin/);
+  const failed = await cabinetEnvironment();
+  await failed.accountEvent("TOKEN_REFRESHED", { id: null, status: "error" });
+  assert.match(failed.view.innerHTML, /vConnectionError/);
+});
+
+test("preference account events after a token refresh still render normally", async () => {
+  const env = await cabinetEnvironment();
+  await env.accountEvent("TOKEN_REFRESHED");
+  const before = env.view.innerHTML;
+  await env.accountEvent("TOKEN_REFRESHED", { replaceUser: false });
+  assert.notEqual(env.view.innerHTML, before);
+  assert.equal(env.calls.filter(([name]) => name === "grant").length, 2);
+});
+
 async function environment(initial = {}, location) {
   const storage = new Map([["core-mvp-v1", JSON.stringify(initial)]]), events = [];
   const window = { dispatchEvent: event => events.push(event.type) };
@@ -237,4 +328,43 @@ test("logout clears verified UI identity and a failed logout remains retryable",
   await auth.signOut();
   assert.equal(env.store.s.user, null);
   assert.equal(env.store.auth.recovery, false);
+});
+
+test("paid-request login keeps the dataset through login/register tabs and rejects malformed continuations", async () => {
+  const form = {}, view = { innerHTML: "", querySelector: () => ({ insertAdjacentHTML() {} }) };
+  const context = vm.createContext({ URL, URLSearchParams, setTimeout, clearTimeout, AbortController,
+    window: {}, location: { hash: "" }, document: { getElementById: () => form },
+  });
+  const cache = new Map();
+  function create(filename) {
+    if (!cache.has(filename)) cache.set(filename, new vm.SourceTextModule(fs.readFileSync(filename, "utf8"), {
+      context, identifier: filename, initializeImportMeta(meta) { meta.url = pathToFileURL(filename).href; },
+    }));
+    return cache.get(filename);
+  }
+  const pages = create(path.join(root, "assets/js/pages/auth-account.js"));
+  await pages.link((specifier, referencing) => create(fileURLToPath(new URL(specifier, pathToFileURL(referencing.identifier)))));
+  await pages.evaluate();
+  const urls = cache.get(path.join(root, "assets/js/url.js")).namespace;
+  const id = "DS/условия ? 1", encoded = encodeURIComponent(id);
+  const page = pages.namespace.createAuthAccountPages({ store: { auth: {} }, view });
+  for (const route of ["#login", "#register"]) for (const lang of ["", "en", "ru", "uz"]) {
+    const suffix = lang ? "/" + lang : "";
+    context.location.hash = route + "/request/" + encoded + suffix;
+    page.vLogin(false);
+    assert.match(view.innerHTML, new RegExp('href="#login/request/' + encoded + suffix + '"'));
+    assert.match(view.innerHTML, new RegExp('href="#register/request/' + encoded + suffix + '"'));
+    assert.match(view.innerHTML, /вернём вас к набору/);
+    const destination = new URL(urls.requestLoginDestination(context.location.hash));
+    assert.equal(destination.searchParams.get("id"), id);
+    assert.equal(destination.hash, "#sheet-access");
+    assert.ok(destination.pathname.endsWith((lang === "en" ? "/" : "/" + (lang || "ru") + "/") + "dataset.html"));
+  }
+  for (const malformed of ["#login/request/", "#account/request/DS-1", "#login/request/%E0%A4%A", "#login/request/%00", "#login/request/DS-1/extra"]) {
+    assert.equal(urls.requestLoginDestination(malformed), "");
+  }
+  const externalLookingId = new URL(urls.requestLoginDestination("#login/request/https%3A%2F%2Fexample.org/en"));
+  assert.equal(externalLookingId.searchParams.get("id"), "https://example.org");
+  assert.ok(externalLookingId.pathname.endsWith("/dataset.html"));
+  assert.notEqual(externalLookingId.origin, "https://example.org");
 });

@@ -5,6 +5,8 @@ import { organizationName, organizationUrl } from "../api/organizations.js";
 import { databaseMessage } from "../api/query.js";
 import { organizationFields, bindOrganizationFields } from "../ui/organization-fields.js";
 import { renderAccountRatings } from "../ui/account-ratings.js";
+import { universityRegistration, universityRegistrationContinuation } from "../ui/scientist-registration.js";
+import { requestLoginContinuation } from "../url.js";
 
 export function createAuthAccountPages({ store, auth, view, go, onLogin, getProfileState, onProfileSaved }) {
   let email = "";
@@ -31,10 +33,12 @@ export function createAuthAccountPages({ store, auth, view, go, onLogin, getProf
   }
 
   function vLogin(register) {
-    const continuation = /\/favorite\/[^/]+$/.exec(location.hash)?.[0] || "";
+    const initial = universityRegistration(location.hash);
+    const requestContinuation = requestLoginContinuation(location.hash);
+    const continuation = universityRegistrationContinuation(location.hash) || requestContinuation || /\/favorite\/[^/]+$/.exec(location.hash)?.[0] || "";
     view.innerHTML = '<div class="auth-layout"><div class="auth-intro"><span class="kicker">Личный кабинет CORE</span><h1>' +
       (register ? "Создайте аккаунт CORE" : "С возвращением") + '</h1><p class="lead">' +
-      (register ? "Выберите университет или укажите компанию. После подтверждения CORE вы сможете публиковать датасеты." : "Войдите в личный кабинет с вашим email и паролем.") + '</p></div>' +
+      (requestContinuation ? "После входа вернём вас к набору, чтобы отправить запрос автору." : register ? "Выберите университет или укажите компанию. После подтверждения CORE вы сможете публиковать датасеты." : "Войдите в личный кабинет с вашим email и паролем.") + '</p></div>' +
       '<div class="card auth-card"><div class="auth-tabs"><a href="#login' + continuation + '"' + (!register ? ' aria-current="page"' : "") + '>Вход</a><a href="#register' + continuation + '"' + (register ? ' aria-current="page"' : "") + '>Регистрация</a></div>' +
       '<form id="accountForm"><label class="f"><span>Email</span><input name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="254" value="' + esc(email) + '"></label>' +
       password("Пароль", register ? "new-password" : "current-password", register ? "accountPasswordHint" : "") +
@@ -43,7 +47,7 @@ export function createAuthAccountPages({ store, auth, view, go, onLogin, getProf
         organizationFields() + '<p class="account-verification-note">Аккаунт ожидает подтверждения CORE. До подтверждения можно готовить черновики; после — публиковать от имени организации.</p>' : "") +
       '<button class="btn btn-primary btn-block" type="submit">' + (register ? "Зарегистрироваться" : "Войти") + '</button>' + status + '</form></div></div>';
     if (!register) view.querySelector(".auth-card").insertAdjacentHTML("beforeend", '<a class="mvp-link auth-forgot" href="#reset-password">Забыли пароль?</a>');
-    const organizationInput = register ? bindOrganizationFields(document.getElementById("accountForm")) : null;
+    const organizationInput = register ? bindOrganizationFields(document.getElementById("accountForm"), initial || {}) : null;
     if (store.auth.notice) { message(store.auth.notice); store.auth.notice = null; }
     bindSubmit(async (form, output) => {
       email = form.elements.email.value.trim();

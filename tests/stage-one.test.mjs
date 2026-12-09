@@ -55,6 +55,33 @@ test("contact requests retain arbitrary contacts and a lost-response retry creat
   await assert.rejects(api.sendContactRequest(values, "new-id"), error => error.code === "42501");
 });
 
+test("feedback uses the existing contact request type and keeps dataset context", async () => {
+  const { quickContactForm } = await moduleAt("assets/js/ui/contact-form.js");
+  const feedback = quickContactForm("ru", "result-123", "feedback");
+  assert.match(feedback, /name="type" value="participation"/);
+  assert.match(feedback, /data-dataset-id="result-123"/);
+  assert.match(feedback, /Сообщение/);
+  assert.match(feedback, /Отправить сообщение/);
+  assert.match(feedback, /textarea name="comment"[^>]* required/);
+  assert.doesNotMatch(quickContactForm("ru"), /textarea name="comment"[^>]* required/);
+});
+
+test("feedback rejects a whitespace-only message before sending a request", async () => {
+  const { bindContactForms } = await moduleAt("assets/js/ui/contact-form.js");
+  const input = (value, required = true) => ({ value, required, addEventListener() {}, setCustomValidity(message) { this.message = message; } });
+  const elements = { name: input("Researcher"), contact: input("person@example.test"), comment: input("   ") };
+  let submit;
+  const form = {
+    dataset: {}, elements, getAttribute: () => null,
+    addEventListener: (type, handler) => { if (type === "submit") submit = handler; },
+    reportValidity: () => Object.values(elements).every(element => !element.message),
+    querySelector: () => { throw new Error("An invalid form must not prepare a request"); },
+  };
+  bindContactForms({ querySelectorAll: () => [form] }, "ru");
+  await submit({ preventDefault() {} });
+  assert.equal(elements.comment.message, "Заполните это поле.");
+});
+
 test("record labels agree with the count and dataset topics use the page language", async () => {
   const labels = await moduleAt("assets/js/ui/data-labels.js");
   for (const [count, word] of [[1, "запись"], [2, "записи"], [5, "записей"], [11, "записей"], [21, "запись"], [112, "записей"], [2982, "записи"]]) {
@@ -291,18 +318,19 @@ test("scientist ranking rows: localized organization, numbers, escaped names, em
   assert.match(ui.scientistRows([], "uz"), /ishtirokchilar yoʻq/);
 });
 
-test("access requests need a contact, keep the name optional and reuse the retry id", async () => {
+test("access requests use trusted account identity and reuse the RPC operation id", async () => {
   const saved = new Map();
-  const client = { from: table => {
-    assert.equal(table, "access_requests");
-    return { insert: async row => saved.has(row.id) ? { error: { code: "23505" } } : (saved.set(row.id, row), { error: null }) };
+  const client = { rpc: async (name, args) => {
+    assert.equal(name, "request_product_access");
+    if (!saved.has(args.p_request)) saved.set(args.p_request, { id: args.p_request, dataset_id: args.p_dataset, message: args.p_message, name: "Account name", contact: "account@example.test" });
+    return { data: saved.get(args.p_request), error: null };
   } };
   const api = await moduleAt("assets/js/api/access.js", { window: { CORE_CONFIG: { supabase: { url: "https://example.test", publishableKey: "sb_publishable_test" } } }, supabase: { createClient: () => client } });
   assert.throws(() => api.accessRequestRecord({ contact: "  " }, "DS-1", "id"), /contact/);
   await api.sendAccessRequest({ contact: " @person ", message: " Для исследования " }, "DS-1", "retry-id");
   await api.sendAccessRequest({ contact: " @person ", message: " Для исследования " }, "DS-1", "retry-id");
   assert.equal(saved.size, 1);
-  assert.deepEqual({ ...saved.get("retry-id") }, { id: "retry-id", dataset_id: "DS-1", name: "", contact: "@person", message: "Для исследования" });
+  assert.deepEqual({ ...saved.get("retry-id") }, { id: "retry-id", dataset_id: "DS-1", name: "Account name", contact: "account@example.test", message: "Для исследования" });
   assert.equal(api.grantExpiry(""), null);
   assert.equal(new Date(api.grantExpiry("2027-03-01")).getDate(), 1);
   assert.equal(api.grantActive({ expires_at: null }), true);
@@ -310,7 +338,7 @@ test("access requests need a contact, keep the name optional and reuse the retry
   assert.equal(await api.getGrantedProduct("not-a-grant"), null);
 });
 
-test("owner sees a grant form only for signed-in requesters; grant card shows metadata without content", async () => {
+test("owner creates or updates a personal grant; metadata grants never display files", async () => {
   const pages = await moduleAt("assets/js/pages/access-requests.js", { window: { CORE_CONFIG: { supabase: { url: "https://example.test", publishableKey: "sb_publishable_test" } } } });
   const store = { cabinetUrl: hash => "https://example.test/app/index.html" + hash };
   const base = { id: "R1", dataset_id: "DS-1", contact: "<b>@x</b>", message: "", created_at: "2027-01-15T10:00:00Z", product: { title: { ru: "Статья" } } };
@@ -319,12 +347,14 @@ test("owner sees a grant form only for signed-in requesters; grant card shows me
   assert.match(anonymous, /&lt;b&gt;@x/);
   assert.doesNotMatch(anonymous, /data-grant-form/);
   const signedIn = pages.requestCard({ ...base, name: "Аня", requester_id: "U2" }, [{ id: "G1", request_id: "R1", level: "partial", expires_at: null }], store);
-  assert.match(signedIn, /data-grant-form="R1"/);
+  assert.match(pages.requestCard({ ...base, requester_id: "U2" }, [], store), /data-grant-form="R1"/);
+  assert.doesNotMatch(signedIn, /data-grant-form="R1"/);
+  assert.match(signedIn, /data-update-grant="G1"/);
   assert.match(signedIn, /Частичный · без срока/);
   assert.match(signedIn, /#grant\/G1/);
   const card = pages.grantedCard({ id: "DS-1", product_type: "software", level: "full", expires_at: null, title: { ru: "Программа" }, description: { ru: "Описание" }, author: "Аня", organization: { id: "UNI-1", name: "Вуз" }, likes: 2, created_at: "2027-01-01", updated_at: "2027-01-02" });
   assert.match(card, /Программа · доступ по выдаче/);
-  assert.match(card, /содержимое здесь не открывается/);
+  assert.match(card, /пока не добавил файлы/);
   assert.doesNotMatch(card, /<a [^>]*href="https:\/\/example\.org/);
   assert.match(pages.grantedCard({ ...{ level: "metadata", title: {}, organization: {} } }), /только метаинформация/);
 });

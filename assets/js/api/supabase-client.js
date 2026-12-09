@@ -5,12 +5,14 @@ let clientPromise;
 function timedFetch(input, options = {}) {
   const controller = new AbortController();
   const abort = () => controller.abort();
-  const timeout = setTimeout(abort, 15000);
+  const url = typeof input === "string" ? input : input?.url || String(input);
+  const storageRequest = /\/storage\/v1\//.test(url);
+  const timeout = setTimeout(abort, storageRequest ? 120000 : 15000);
   if (options.signal) {
     if (options.signal.aborted) abort();
     else options.signal.addEventListener("abort", abort, { once: true });
   }
-  return fetch(input, { ...options, signal: controller.signal }).finally(() => {
+  return fetch(input, { ...options, ...(storageRequest ? { cache: "no-store" } : {}), signal: controller.signal }).finally(() => {
     clearTimeout(timeout);
     if (options.signal) options.signal.removeEventListener("abort", abort);
   });

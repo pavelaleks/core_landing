@@ -6,12 +6,13 @@ const choose = (lang, en, ru, uz) => lang === "en" ? en : lang === "uz" ? uz : r
 
 export function quickContactForm(lang = "ru", datasetId = "", requestType = "participation") {
   const tr = (en, ru, uz) => choose(lang, en, ru, uz);
-  return '<form class="form quick-contact-form" data-contact-form data-dataset-id="' + esc(datasetId) + '"><input type="hidden" name="type" value="' + esc(requestType) + '">' +
+  const storedType = requestType === "feedback" ? "participation" : requestType;
+  return '<form class="form quick-contact-form" data-contact-form data-dataset-id="' + esc(datasetId) + '"><input type="hidden" name="type" value="' + esc(storedType) + '">' +
     '<label><span>' + tr("Your name", "Как вас зовут?", "Ismingiz") + '</span><input name="name" autocomplete="name" required maxlength="120"></label>' +
     '<label><span>' + tr("How can we contact you?", "Как с вами связаться?", "Siz bilan qanday bogʻlanamiz?") + '</span><input name="contact" type="text" required maxlength="500" placeholder="' + tr("Telegram, phone, email or another contact", "Telegram, телефон, email или другой контакт", "Telegram, telefon, email yoki boshqa aloqa") + '"></label>' +
-    '<label><span>' + tr("Comment · optional", "Комментарий · необязательно", "Izoh · ixtiyoriy") + '</span><textarea name="comment" rows="3" maxlength="20000"></textarea></label>' +
+    '<label><span>' + (requestType === "feedback" ? tr("Message", "Сообщение", "Xabar") : tr("Comment · optional", "Комментарий · необязательно", "Izoh · ixtiyoriy")) + '</span><textarea name="comment" rows="3" maxlength="20000"' + (requestType === "feedback" ? ' required' : '') + '></textarea></label>' +
     '<label class="consent"><input type="checkbox" name="consent" required><span>' + tr("I agree to the processing of my information to reply to this request", "Согласен(на) на обработку данных для ответа на обращение", "Murojaatga javob berish uchun maʼlumotlarim qayta ishlanishiga roziman") + ' · <a href="' + new URL("documents/personal-data-consent.html", rootUrl).href + '" target="_blank" rel="noopener">' + tr("consent", "согласие", "rozilik") + '</a></span></label>' +
-    '<button class="btn btn-primary" type="submit">' + (requestType === "participation" ? tr("Join CORE", "Подключиться", "Qoʻshilish") : tr("Send request", "Отправить запрос", "Soʻrov yuborish")) + '</button><p class="form-status small" role="status" aria-live="polite"></p></form>';
+    '<button class="btn btn-primary" type="submit">' + (requestType === "participation" ? tr("Join CORE", "Подключиться", "Qoʻshilish") : requestType === "feedback" ? tr("Send message", "Отправить сообщение", "Xabar yuborish") : tr("Send request", "Отправить запрос", "Soʻrov yuborish")) + '</button><p class="form-status small" role="status" aria-live="polite"></p></form>';
 }
 
 export function bindContactForms(root = document, lang = "ru") {
@@ -20,7 +21,8 @@ export function bindContactForms(root = document, lang = "ru") {
     form.dataset.bound = "true";
     form.elements.name.maxLength = 120;
     if (form.elements.email) form.elements.email.maxLength = 500;
-    const requiredText = [form.elements.name, form.elements.contact || form.elements.email];
+    const requiredText = [form.elements.name, form.elements.contact || form.elements.email,
+      form.elements.comment?.required ? form.elements.comment : null].filter(Boolean);
     for (const input of requiredText) input.addEventListener("input", () => input.setCustomValidity(""));
     let pending = null;
     form.addEventListener("submit", async event => {
@@ -61,7 +63,7 @@ export function bindContactForms(root = document, lang = "ru") {
 
 export function mountQuickContacts(root = document, lang = "ru") {
   for (const target of root.querySelectorAll("[data-quick-contact]")) {
-    if (!target.querySelector("form")) target.innerHTML = quickContactForm(lang, target.dataset.datasetId || "");
+    if (!target.querySelector("form")) target.innerHTML = quickContactForm(lang, target.dataset.datasetId || "", target.dataset.requestType || "participation");
   }
   bindContactForms(root, lang);
 }

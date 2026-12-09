@@ -6,6 +6,9 @@ import { datasetUrl } from "./js/url.js";
 import { datasetBackLink } from "./js/ui/navigation.js";
 import { esc } from "./js/ui/format.js";
 import { mountQuickContacts } from "./js/ui/contact-form.js";
+import { renderDatasetStats, bindDatasetMetricEvents, recordDatasetView } from "./js/ui/dataset-metrics.js";
+import { renderDatasetRelease } from "./js/ui/dataset-release.js";
+import { renderDatasetVersions, bindDatasetVersions } from "./js/ui/dataset-versions.js";
 
 const lang = document.documentElement.dataset.staticLang || "ru";
 const tr = (en, ru, uz) => lang === "en" ? en : lang === "uz" ? uz : ru;
@@ -77,6 +80,21 @@ async function render() {
       if (title) title.textContent = local(record.title);
       const intro = main.querySelector(".sheet-intro");
       if (intro && local(record.description)) intro.textContent = local(record.description);
+      const header = main.querySelector(".sheet-head");
+      header?.querySelector(".dataset-release")?.remove();
+      header?.insertAdjacentHTML("beforeend", renderDatasetRelease({ publishedAt: record.published_at, updatedAt: record.updated_at, dataVersion: record.data_version, publicationYear: record.publication_year }, lang));
+      if (record.data_version || record.published_at) {
+        const passport = main.querySelector("#sheet-passport");
+        if (passport && !passport.querySelector("[data-dataset-versions]")) passport.insertAdjacentHTML("beforeend", renderDatasetVersions(lang));
+        bindDatasetVersions(main, id, record.data_version, lang);
+      }
+      header?.querySelector("[data-dataset-stats]")?.remove();
+      const mode = ["CORE-DS-0001", "regions"].includes(id) ? "download" : "sample";
+      const facts = header?.querySelector(".sheet-facts");
+      if (facts) facts.insertAdjacentHTML("afterend", renderDatasetStats({ id, lang, mode }));
+      else header?.insertAdjacentHTML("beforeend", renderDatasetStats({ id, lang, mode }));
+      bindDatasetMetricEvents(main, lang);
+      void recordDatasetView(main, id, lang);
       favoriteControl(main);
       if (!main.querySelector(".dataset-contact")) main.insertAdjacentHTML("beforeend", '<div class="wrap"><section class="dataset-contact sheet-wrap" data-guest-only><details class="quick-contact"><summary class="btn btn-ghost">' + tr("Join CORE", "Подключиться", "Qoʻshilish") + '</summary><div data-quick-contact data-dataset-id="' + esc(id) + '"></div></details></section></div>');
       mountQuickContacts(main, lang);
