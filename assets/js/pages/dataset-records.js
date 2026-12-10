@@ -22,6 +22,7 @@ import { renderDatasetRelease } from "../ui/dataset-release.js";
 import { renderDatasetVersions, bindDatasetVersions } from "../ui/dataset-versions.js";
 import { datasetMetricMode } from "../ui/dataset-metric-mode.js";
 import { renderDoiLine, bindDoiLine, mountDoiPanel } from "../ui/dataset-doi.js";
+import { mountSimilarDatasets } from "../ui/dataset-similar.js";
 import { doiUrl } from "../api/doi.js";
 
 export function createDatasetRecords({ view, store, go, getProfileState, language, publicView = false }) {
@@ -439,6 +440,7 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         api: sheetSection("api", api, lang),
         usage: '<div id="recordUsage" aria-live="polite"></div>',
       }) +
+        (publicView && published ? '<section class="dataset-similar" id="datasetSimilar" hidden></section>' : '') +
         (owner ? '<div class="public-dataset-tools"><a class="btn btn-ghost" href="' + esc(editUrl) + '">' + tr("Edit", "Редактировать", "Tahrirlash") + '</a><button type="button" class="btn btn-primary" id="publishDataset"' + (!published && !profile?.is_verified ? ' disabled' : '') + '>' + (published ? tr("Unpublish", "Снять с публикации", "Nashrdan olish") : tr("Publish", "Опубликовать", "Eʼlon qilish")) + '</button></div><p id="publicationMessage" class="auth-message" role="status"></p>' +
           '<section class="card dataset-doi-panel" data-doi-panel aria-live="polite"></section>' : '') +
         '<section class="dataset-contact" data-guest-only' + (userId ? ' hidden' : '') + '><details class="quick-contact"><summary class="btn btn-ghost">' + tr("Join CORE", "Подключиться", "Qoʻshilish") + '</summary>' + quickContactForm(lang, id) + '</details></section></div>';
@@ -456,6 +458,7 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
       }
       wireSheetActions(view);
       bindDoiLine(view, lang);
+      if (publicView && published) mountSimilarDatasets(document.getElementById("datasetSimilar"), id, lang);
       if (owner) mountDoiPanel(view.querySelector("[data-doi-panel]"), {
         datasetId: id, licenseId: record.license_id, lang,
         links: { profile: store.cabinetUrl("#account"), edit: editUrl, publication: editUrl + "/publication" },

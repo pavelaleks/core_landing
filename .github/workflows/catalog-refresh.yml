@@ -1,0 +1,48 @@
+name: catalog-refresh
+
+# Once a day: take the public catalog from the database, rebuild the site and publish it
+# if anything changed (new datasets, counts on the home page, topic chips, similar datasets).
+# Only public data is read, with the browser-safe key from assets/config.js: no secrets needed.
+on:
+  schedule:
+    - cron: "0 1 * * *"   # 06:00 in Tashkent
+  workflow_dispatch:       # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalog-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Export the public catalog from the database
+        run: node tools/export_public_data.mjs
+      - name: Rebuild the site
+        run: python3 -I tools/build_site.py
+      - name: Checks
+        run: |
+          python3 -I tools/build_site.py --check
+          python3 -I tools/check_links.py
+          python3 -I tests/test_public_data.py
+      - name: Publish if anything changed
+        run: |
+          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
+            echo "Catalog unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Каталог: ежедневное обновление из базы"
+          git push

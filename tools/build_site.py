@@ -26,6 +26,7 @@ from html.parser import HTMLParser
 from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import public_data
+import similar
 import digests
 import dataset_card
 import rankings
@@ -837,6 +838,7 @@ def build():
     _VER.clear()
     if os.path.exists(public_data.PATH):
         emit("assets/catalog-index.js", public_data.catalog_index())
+        emit("api/v0/similar.json", json.dumps(similar.compute(public_data.SNAPSHOT["datasets"]), ensure_ascii=False, separators=(",", ":")) + "\n")
         emit("api/v0/public-catalog.json", jdump(public_data.SNAPSHOT))
     build_api()
     build_hf()

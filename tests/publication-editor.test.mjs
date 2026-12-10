@@ -53,6 +53,7 @@ async function environment({ record, userId = "owner", lang = "ru", files = [], 
     renderDatasetRelease: () => "", renderDatasetVersions: () => "", bindDatasetVersions: noop,
     datasetMetricMode: () => "none",
     renderDoiLine: () => "", bindDoiLine: noop, mountDoiPanel: (slot, options) => calls.push(["doi", options.datasetId]), doiUrl: doi => "https://doi.org/" + doi,
+    mountSimilarDatasets: noop,
     listDatasetFiles: async id => { calls.push(["files", id]); return files; },
     uploadDatasetFile: async (id, file, level) => {
       calls.push(["upload", id, file.name, level]);
