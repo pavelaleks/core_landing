@@ -317,6 +317,12 @@ def build_api():
         "licenses": "Each record set carries its own license: CC0-1.0 (universities, publication metadata), ODbL-1.0 (medical facilities, © OpenStreetMap contributors).",
     }))
     emit("api/v0/catalog.json", jdump({"datasets": [api_card(d, full=False) for d in CAT]}))
+    # Meaning vectors for catalog search (tools/embed_catalog.py), published as static files
+    for name in ("bge-m3.json", "bge-m3.bin"):
+        source = os.path.join(ROOT, "data-src", "embeddings", name)
+        if os.path.exists(source):
+            with open(source, "rb") as fh:
+                emit("api/v0/embeddings/" + name, fh.read())
     for d in CAT:
         s = d["slug"]
         emit("api/v0/datasets/" + s + ".json", jdump(api_card(d)))
@@ -647,8 +653,9 @@ def version_modules(text, page_dir):
                 graph.append(target)
     preload = "".join('<link rel="modulepreload" href="%s">\n' % imports[url] for url in (
         (lambda u: u if u.startswith(".") else "./" + u)(posixpath.relpath(t, page_dir or ".")) for t in graph) if url in imports)
-    text = text[:start] + mapping + text[start:]
-    return text.replace("</head>", preload + "</head>", 1) if preload else text
+    # The preloads must follow the import map: a module fetched before the map is read
+    # would resolve without its ?v= version and the map rules for it would be dropped.
+    return text[:start] + mapping + preload + text[start:]
 
 
 _IMPORT_RE = re.compile(r'^\s*(?:import|export)\b[^;"\']*?(?:from\s*)?["\'](\.{1,2}/[^"\']+)["\']', re.M)

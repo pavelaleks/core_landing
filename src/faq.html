@@ -127,8 +127,14 @@
       <details class="faq">
         <summary data-ru="Как работает поиск?">How does search work?</summary>
         <div class="faq-answer">
-          <p data-ru="Поиск идёт по названию, описанию, организации и области. Большинство описаний пока на английском, поэтому если по-русски или по-узбекски ничего не нашлось, попробуйте английские слова.">It looks in the title, description, organization and field. Most descriptions are still in English, so if nothing is found in Russian or Uzbek, try English words.</p>
+          <p data-ru="Двумя способами сразу: по словам в названии, описании, организации и области и по смыслу запроса. Поэтому можно писать по-русски, по-узбекски или по-английски, даже если описание набора на другом языке. Наборы, где есть слова запроса, стоят выше.">In two ways at once: by the words in the title, description, organization and field, and by the meaning of the query. So you can write in Russian, Uzbek or English even when a dataset is described in another language. Datasets that contain the words of the query come first.</p>
           <a class="campus-text-link" href="catalog.html" data-ru="Искать в каталоге">Search the catalog</a>
+        </div>
+      </details>
+      <details class="faq">
+        <summary data-ru="Что значит «поиск по смыслу»?">What does “search by meaning” mean?</summary>
+        <div class="faq-answer">
+          <p data-ru="Каждое описание набора и каждый запрос переводятся в числовой вектор открытой многоязычной моделью BGE-M3. Близкие по смыслу тексты получают близкие векторы, даже если в них нет общих слов. Векторы наборов пересчитываются при ежедневном обновлении каталога, а вектор запроса считается в момент поиска. Если этот сервис недоступен, поиск работает по словам.">Every dataset description and every query is turned into a numeric vector by the open multilingual model BGE-M3. Texts that are close in meaning get close vectors even when they share no words. Dataset vectors are recalculated with the daily catalog update, and the query vector is computed when you search. If that service is unavailable, search works by words.</p>
         </div>
       </details>
       <details class="faq">

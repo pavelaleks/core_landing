@@ -18,12 +18,13 @@
 - История раскрывается в паспорте карточки и загружается по требованию; сбой имеет локальный повтор. Поздний ответ не перетягивает фокус, если пользователь перешёл к другому контролу или закрыл панель. Это список меток/дат без архива старых файлов.
 - Сортировка «Сначала новые» учитывает точную дату CORE, затем исходный год; неизвестные даты в конце, одинаковые сохраняют исходный порядок.
 - После Back/BFCache и возврата во вкладку каталог перечитывает метаданные и статистику, сохраняя фильтры, поиск, раскрытые пояснения, прокрутку и фокус. Старые ответы не отменяют новые; ошибка фонового чтения не очищает рабочий каталог.
+- Поиск: по словам (подстроки и RU/UZ-основы → английские слова) и по смыслу. Смысл: векторы BGE-M3 наборов (`api/v0/embeddings/`, int8) и вектор запроса от Cloudflare Worker `core-query-embed` (`searchEmbedUrl` в `assets/config.js`). Найдено = совпало по словам или сходство ≥ max(0,43; лучшее − 0,15), не больше 60; при сортировке по релевантности порядок по сходству, совпадение по словам +0,1. Без Worker'а или файлов поиск остаётся словарным.
 - Общий `datasetMetricMode` выбирает показатель по предлагаемым материалам, а не типу продукта: готовые файлы CORE/режим по соглашению — сумма `downloads` и `sample_downloads`, внешние ссылки — переходы, прежние CORE-образцы — отдельный показатель. Отсутствие готовых файлов не выдаётся за скачивания.
 - Наличие открытых готовых файлов читается пакетами из прежней `dataset_files` с RLS, только `dataset_id`, без новых RPC/полей формы. При ошибке наличие остаётся неизвестным. Карточка списка не учитывается как просмотр; правила учёта — [dataset-metrics.md](dataset-metrics.md).
 
 ## Файлы
 
-- API `assets/js/api/datasets.js`; список `pages/catalog.js`, UI `catalog-card.js`, `dataset-metric-mode.js`, `dataset-release.js`, `dataset-versions.js`.
+- API `assets/js/api/datasets.js`, поиск по смыслу `assets/js/api/semantic.js`, Worker `workers/query-embed/`, векторы `tools/embed_catalog.py` → `data-src/embeddings/`; список `pages/catalog.js`, UI `catalog-card.js`, `dataset-metric-mode.js`, `dataset-release.js`, `dataset-versions.js`.
 - Карточка/редактор `pages/dataset-records.js`; готовые CORE-страницы `assets/dataset-page.js`.
 - Снимок `tools/export_public_data.mjs`, `tools/public_data.py`, `data-src/public-catalog.json`; сборка `tools/build_site.py`.
 - БД: миграция `catalog_releases`, приватная схема `core_catalog`; SQL `tests/catalog-releases-rls.sql` с rollback.

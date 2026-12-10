@@ -6,6 +6,9 @@ import { isCoreDataset } from "../url.js";
 import { hydrateDatasetStats, bindDatasetMetricEvents } from "../ui/dataset-metrics.js";
 import { releaseTimestamp } from "../ui/dataset-release.js";
 import { fetchDatasetStats, invalidateDatasetStats } from "../api/dataset-metrics.js";
+import { semanticScores, semanticCutoff } from "../api/semantic.js";
+
+const SITE_ROOT = new URL("../../../", import.meta.url);
 
 const activeCatalogs = new WeakMap();
 
@@ -102,6 +105,28 @@ export async function initCatalog({ symbolsUrl }) {
     if (state.f && it.f !== state.f) return false;
     if (state.u && it.org.en !== state.u) return false;
     if (state.q) {
+      if (wordMatch(it)) return true;
+      var sem = semanticFor(state.q);
+      return Boolean(sem && sem.scores.get(it.id) >= sem.cut);
+    }
+    return true;
+  }
+  /* Search by meaning: scores of the current query, or null while they load or if unavailable */
+  var semantic = null, semanticPending = "";
+  function semanticFor(q) { return semantic && semantic.q === q ? semantic : null; }
+  function refreshSemantic() {
+    var q = state.q;
+    if (!q || semanticFor(q) || semanticPending === q) return;
+    semanticPending = q;
+    semanticScores(q, SITE_ROOT).then(function (scores) {
+      if (semanticPending === q) semanticPending = "";
+      if (disposed || !scores || state.q !== q) return;
+      semantic = { q: q, scores: scores, cut: semanticCutoff(scores) };
+      render({ preserve: true });
+    });
+  }
+  function wordMatch(it) {
+    {
       var hay = (L(it.title) + " " + (it.title.en || "") + " " + L(it.desc) + " " + (it.org.en || "") + " " + (it.org.ru || "") + " " + (ALT[it.org.en] || "") + " " + it.f + " " + fieldName(it.f) + " " + (it.fm || "")).toLowerCase();
       var words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
       for (var i = 0; i < words.length; i++) {
@@ -123,8 +148,11 @@ export async function initCatalog({ symbolsUrl }) {
     ["истор", "histor"], ["tarix", "histor"], ["археолог", "archaeolog"], ["наслед", "heritage"], ["туризм", "touris"], ["город", "urban"], ["транспорт", "transport"], ["энерг", "energ"],
     ["изображен", "image"], ["снимк", "image"], ["спутник", "satellite"], ["модел", "model"], ["нейросет", "neural"], ["машинн", "machine learning"], ["землетряс", "earthquake"], ["геолог", "geolog"]];
   function sortedRows(items = ALL) {
+    var sem = state.q ? semanticFor(state.q) : null;
+    var score = sem ? function (it) { return (sem.scores.get(it.id) || 0) + (wordMatch(it) ? 0.1 : 0); } : null;
     return items.filter(match).sort(function (a, b) {
       if (state.sort === "new") return catalogPublishedOrder(a, b);
+      if (score) return score(b) - score(a);
       return rank[a.t] - rank[b.t] || (b.ca || 0) - (a.ca || 0) || (b.y || 0) - (a.y || 0);
     });
   }
@@ -150,7 +178,9 @@ export async function initCatalog({ symbolsUrl }) {
     syncUrl();
     if (account) { currentUser = account.load().user; favoriteIds = account.favoriteIds(); }
     var rows = sortedRows();
-    document.getElementById("catN").textContent = tr("Found: ", "Найдено: ", "Topildi: ") + nf(rows.length);
+    document.getElementById("catN").textContent = tr("Found: ", "Найдено: ", "Topildi: ") + nf(rows.length) +
+      (state.q && semanticFor(state.q) ? tr(" · by words and meaning", " · по словам и смыслу", " · soʻz va maʼno boʻyicha") : "");
+    refreshSemantic();
     reportSearch(rows.length);
     list.innerHTML = rows.length ? rows.slice(0, state.shown).map(function (it) { return card(it, currentUser, favoriteIds); }).join("") :
       '<div class="cat-empty card"><b>' + tr("Nothing found.", "Ничего не нашлось.", "Hech narsa topilmadi.") + "</b><p>" +

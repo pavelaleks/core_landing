@@ -14,6 +14,9 @@ window.CORE_CONFIG = {
   contactEmail: "pavel.alekseev.gasu@gmail.com",
   // Telegram username or channel for the "Telegram" buttons (e.g. "core_data"). Empty = buttons hidden.
   telegram: "",
+  // Search by meaning: Cloudflare Worker that turns a query into a BGE-M3 vector (workers/query-embed).
+  // Empty = catalog search by words only.
+  searchEmbedUrl: "https://core-query-embed.pavel-alekseev-gasu.workers.dev/",
   // Plausible analytics domain (e.g. "coredata.uz"). Empty = no analytics.
   plausibleDomain: ""
 };
