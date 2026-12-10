@@ -1459,4 +1459,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .minimal-side p{color:var(--body);margin:0}
 .minimal-side .btn{margin-top:auto}
 .minimal-side-tag{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--teal)}
+.minimal-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:40px;align-items:center}
+.minimal-stats{display:flex;flex-direction:column;gap:12px}
+.minimal-chip{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card,#fff);color:var(--ink,inherit);text-decoration:none;transition:border-color .15s}
+.minimal-chip:hover{border-color:var(--teal)}
+.minimal-chip-value{grid-column:1;font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.minimal-chip-label{grid-column:1;color:var(--body);font-size:14px;line-height:1.35}
+.minimal-chip-arrow{grid-column:2;grid-row:1 / span 2;color:var(--teal);font-size:18px}
+@media (max-width:960px){.minimal-layout{grid-template-columns:1fr}.minimal-stats{flex-direction:row;flex-wrap:wrap}.minimal-chip{flex:1 1 180px}}
 @media (max-width:760px){.minimal-sides{grid-template-columns:1fr}}

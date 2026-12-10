@@ -159,6 +159,16 @@ def T(lang, en, ru):
 # ------------------------------------------------------------------ output collection
 OUT = {}  # relative path -> bytes
 
+def homeb_stats(lang, datasets, ranked):
+    """Small entry chips for the home-b variant: live counts from the catalog and the ranking."""
+    def number(value):
+        return format(value, ",").replace(",", "\u202f" if lang != "en" else ",")
+    chips = [("catalog.html", number(datasets), public_data.tr(lang, "datasets on Central Asia", "наборов данных по Центральной Азии", "Markaziy Osiyo boʻyicha maʼlumotlar toʻplami")),
+             ("rankings.html", number(ranked), public_data.tr(lang, "universities in the ranking", "вузов в рейтинге", "reytingdagi universitet")),
+             ("catalog.html?sort=new", "", public_data.tr(lang, "New arrivals", "Новые поступления", "Yangi qoʻshilganlar"))]
+    return "\n".join('      <a class="minimal-chip" href="%s">%s<span class="minimal-chip-label">%s</span><span class="minimal-chip-arrow" aria-hidden="true">→</span></a>'
+                     % (href, '<span class="minimal-chip-value">%s</span>' % value if value else "", esc(label)) for href, value, label in chips)
+
 def emit(path, data):
     OUT[path] = data.encode("utf-8") if isinstance(data, str) else data
 
@@ -841,6 +851,8 @@ def build():
                 full = path == "rankings.html"
                 marker = "<!--CORE_RANKINGS-->" if full else "<!--CORE_RANKINGS_PREVIEW-->"
                 t = t.replace(marker, rankings.render(ranking_data, lang, UZ, full=full, explain_basis=path == "index.html"))
+            if path == "home-b.html":
+                t = t.replace("<!--CORE_HOMEB_STATS-->", homeb_stats(lang, public_data.catalog_metrics()["datasets"], len(ranking_data["works"])))
             t = t.replace("<!--CORE_DIGEST_PREVIEW-->", digests.render(lang, preview=True)).replace("<!--CORE_DIGESTS-->", digests.render(lang))
             t = relink(t, page_dir, 0 if lang == "en" else 1, source_dir="" if path == "about/index.html" else None)
             t = finalize(t, lang, path, META.get(path))
