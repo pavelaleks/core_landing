@@ -1584,3 +1584,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .nf h1{margin:8px 0 10px}
 .nf .lead{max-width:480px}
 .nf-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+
+/* Catalog and university rankings: a larger picture on the right, next to the search fields, which end before it */
+.cat-search>#catN,.cat-uni-n{flex:none;min-width:136px;text-align:right}
+@media (min-width:1000px){
+  .cat-hero .page-head,.university-rankings[data-mode="full"] .page-head{grid-template-columns:minmax(0,1fr) 300px;min-height:0;margin-bottom:0}
+  .cat-hero .page-art,.university-rankings[data-mode="full"] .page-art{position:relative;z-index:1;width:300px;height:300px;margin:-40px 0 -140px}
+  #cat .cat-search,#cat .cat-uni{margin-right:348px}
+  .university-rankings[data-mode="full"] :is(.rank-tabs,.rank-filters){margin-right:348px}
+}
