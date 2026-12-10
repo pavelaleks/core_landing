@@ -28,6 +28,17 @@ jobs:
           python-version: "3.12"
       - name: Export the public catalog from the database
         run: node tools/export_public_data.mjs
+      # New open datasets by researchers of the region's universities, from DataCite
+      # (Zenodo, Mendeley Data, GBIF, Dataverse, figshare…). Writes to the database only when the
+      # repository secret SUPABASE_SERVICE_ROLE_KEY is set; without it the step is skipped.
+      - name: Harvest new datasets from DataCite
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          HARVEST_REPORT: ${{ runner.temp }}/datacite-harvest.json
+        run: |
+          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then echo "No SUPABASE_SERVICE_ROLE_KEY secret: harvest skipped"; exit 0; fi
+          python3 -I tools/harvest_datacite.py --write
+          node tools/export_public_data.mjs
       - name: Rebuild the site
         run: python3 -I tools/build_site.py
       - name: Checks

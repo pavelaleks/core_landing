@@ -121,6 +121,12 @@ META["researchers.html"] = {
         "uz": "Maʼlumotlar toʻplamlari, maqolalar va dasturlarni eʼlon qiling, DOI oling va hamkasblaringizga ishingizni topish, undan foydalanish hamda iqtibos keltirishga yordam bering. CORE bilan ilmiy obroʻyingizni rivojlantiring."
     }
 }
+META["faq.html"] = {
+    "title": {"en": "CORE — questions and answers", "ru": "CORE — вопросы и ответы", "uz": "CORE — savollar va javoblar"},
+    "desc": {"en": "Where CORE's data comes from, how datasets are selected and updated, how search works, how researchers publish and get a DOI, and how to get data.",
+             "ru": "Откуда данные CORE, как отбираются и обновляются наборы, как работает поиск, как учёным опубликовать набор и получить DOI и как получить данные.",
+             "uz": "CORE maʼlumotlari qayerdan olinadi, toʻplamlar qanday tanlanadi va yangilanadi, qidiruv qanday ishlaydi, olimlar toʻplamni qanday eʼlon qiladi va DOI oladi hamda maʼlumotlarni qanday olish mumkin."},
+}
 META["digests.html"] = {
     "title": {"en": "CORE — research data digests", "ru": "CORE — дайджесты научных данных", "uz": "CORE — ilmiy maʼlumotlar sharhlari"},
     "desc": {"en": "Thematic selections of Central Asian research datasets: languages, water, agriculture and examples of data preparation.", "ru": "Тематические подборки научных данных Центральной Азии: языки, вода, сельское хозяйство и примеры подготовки наборов.", "uz": "Markaziy Osiyo ilmiy maʼlumotlarining mavzuli tanlovlari: tillar, suv, qishloq xoʻjaligi va toʻplamlarni tayyorlash misollari."},
@@ -872,7 +878,8 @@ def build():
              "dataset.html": open(os.path.join(ROOT, "src", "dataset.html"), encoding="utf-8").read(),
              "organization.html": open(os.path.join(ROOT, "src", "organization.html"), encoding="utf-8").read(),
              "documents.html": open(os.path.join(ROOT, "src", "documents.html"), encoding="utf-8").read(),
-             "researchers.html": open(os.path.join(ROOT, "src", "researchers.html"), encoding="utf-8").read()}
+             "researchers.html": open(os.path.join(ROOT, "src", "researchers.html"), encoding="utf-8").read(),
+             "faq.html": open(os.path.join(ROOT, "src", "faq.html"), encoding="utf-8").read()}
     for d in CAT:
         pages["datasets/" + d["slug"] + ".html"] = dataset_page(d, up(nav), up(footer))
     for row in public_data.SNAPSHOT["datasets"]:

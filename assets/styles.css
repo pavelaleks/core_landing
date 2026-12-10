@@ -1098,6 +1098,11 @@ body[data-page="catalog"] #cat .favorite-status:empty,body[data-page="catalog"] 
 .campus-resource p{font-size:16px;line-height:1.6;color:var(--body)}
 .campus-resource-arrow{align-self:flex-end;margin-top:auto;color:var(--teal);font-size:26px;line-height:1}
 .campus-faq{max-width:900px;margin-top:24px}
+.faq-toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.faq-toc a{padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-size:14.5px;color:var(--ink);text-decoration:none}
+.faq-toc a:hover{border-color:var(--ink)}
+.faq-group{padding-top:28px;padding-bottom:28px}
+.faq-group h2{font-size:clamp(24px,3vw,32px)}
 .campus-faq .faq-answer{padding:0 36px 24px 0}
 .campus-faq .faq p{padding:0;margin:0 0 14px;color:var(--body)}
 .campus-faq .campus-text-link{white-space:normal}
@@ -1522,3 +1527,19 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .mk-examples a:hover{text-decoration-color:currentColor}
 .mk-examples span{margin-right:6px}
 .mk-topics{margin-top:16px}
+/* home: call to researchers to publish their data with a free DOI */
+.mk-publish{background:var(--brand-ink,#0c3b32);color:#f4efe4;padding:44px 0}
+.mk-publish-in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center}
+.mk-publish-tag{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;font-size:14px;font-weight:600;color:var(--lime,#cfe83a)}
+.mk-publish-tag::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--lime,#cfe83a)}
+.mk-publish h2{color:#fff;font-size:clamp(24px,2.7vw,34px);line-height:1.15;margin:0 0 22px}
+.mk-publish-actions{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.mk-publish .btn{background:var(--lime,#cfe83a);color:var(--brand-ink,#0c3b32)}
+.mk-publish .btn:hover{background:#dcf05a}
+.mk-publish-more{color:#f4efe4;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(244,239,228,.4)}
+.mk-publish-points{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.mk-publish-points li{display:flex;flex-direction:column;gap:4px;padding-left:22px;position:relative}
+.mk-publish-points li::before{content:"";position:absolute;left:0;top:7px;width:10px;height:10px;border-radius:2px;background:var(--lime,#cfe83a);box-shadow:0 0 10px rgba(207,232,58,.6)}
+.mk-publish-points b{color:#fff;font-size:16.5px}
+.mk-publish-points span{color:rgba(244,239,228,.78);font-size:15px;line-height:1.5}
+@media (max-width:960px){.mk-publish-in{grid-template-columns:1fr;gap:28px}}
