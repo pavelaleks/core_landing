@@ -20,7 +20,8 @@ for f in files:
         path = url.split("#")[0].split("?")[0]
         if not path:
             continue
-        target = posixpath.normpath(posixpath.join(base, path))
+        # Site-root paths (used by 404.html, served at any depth) resolve from the repository root.
+        target = posixpath.normpath(path.lstrip("/") or ".") if path.startswith("/") else posixpath.normpath(posixpath.join(base, path))
         if not os.path.exists(target):
             bad.setdefault(url, set()).add(f)
 if bad:

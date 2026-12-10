@@ -183,7 +183,7 @@ export async function initCatalog({ symbolsUrl }) {
     refreshSemantic();
     reportSearch(rows.length);
     list.innerHTML = rows.length ? rows.slice(0, state.shown).map(function (it) { return card(it, currentUser, favoriteIds); }).join("") :
-      '<div class="cat-empty card"><b>' + tr("Nothing found.", "Ничего не нашлось.", "Hech narsa topilmadi.") + "</b><p>" +
+      '<div class="cat-empty card"><img class="cat-empty-art" src="' + new URL("../../illustrations/empty-search.webp", import.meta.url).href + '" width="320" height="320" alt="" aria-hidden="true" decoding="async"><b>' + tr("Nothing found.", "Ничего не нашлось.", "Hech narsa topilmadi.") + "</b><p>" +
       tr("Tell us what you need — we will check university archives and collect it to order.", "Напишите, что нужно, — проверим архивы вузов и соберём под заказ.", "Nima kerakligini yozing — universitet arxivlarini tekshiramiz va buyurtma boʻyicha yigʻamiz.") +
       '</p><a class="btn btn-primary btn-sm" href="#contact" data-form="buyer">' + tr("Request data", "Запросить данные", "Maʼlumot soʻrash") + "</a></div>";
     document.getElementById("catMore").parentNode.hidden = rows.length <= state.shown;

@@ -7,13 +7,26 @@ import { organizationUrl } from "../api/organizations.js";
 import { recordUnit } from "./data-labels.js";
 import { datasetUrl, sourceLabel, isCoreDataset, safeLink } from "../url.js";
 
-export function createCatalogCard({ lang, L, tr, esc, nf, fieldName, account, symbolsUrl, usageResource }) {
+export function createCatalogCard({ lang, L, tr, esc, nf, fieldName, account, usageResource }) {
+  const ART = new URL("../../illustrations/", import.meta.url);
+  const TOPICS = [
+    ["agro", /agric|biolog|food|veterin|plant|crop/],
+    ["environment", /environment|earth|geograph|planet|climat|ecolog/],
+    ["medicine", /medic|health|nurs|dent|pharmac|immun|neuro|genetic|biochem/],
+    ["computing", /computer|mathemat|decision|informat/],
+    ["engineering", /engineer|material|physic|energy|chemi/],
+    ["economics", /econom|business|financ|account|manage/],
+    ["education", /educat|pedagog/],
+    ["language", /arts|humanit|linguist|language|literat/],
+    ["social", /social|sociolog|psycholog/],
+  ];
   function cardArt(it) {
-    var theme = "dataset", topic = (it.f || "").toLowerCase();
-    if (it.id === "uzbek-geography-terms" || /agric|earth|environment|geograph/.test(topic)) theme = "geography";
-    else if (it.id === "insurance-literacy-syrdarya" || /social|sociolog|econom|financ|psycholog/.test(topic)) theme = "survey";
-    else if (it.id === "covid-almaty-cohort" || /medic|health|nurs|dent|pharmac|immun/.test(topic)) theme = "medicine";
-    return '<svg class="cat-art" viewBox="0 0 320 176" aria-hidden="true" focusable="false"><use href="' + symbolsUrl + '#' + theme + '"></use></svg>';
+    var topic = (it.f || "").toLowerCase(), theme = "dataset";
+    if (it.id === "uzbek-geography-terms") theme = "language";
+    else if (it.id === "insurance-literacy-syrdarya") theme = "social";
+    else if (it.id === "covid-almaty-cohort") theme = "medicine";
+    else for (const [name, test] of TOPICS) if (test.test(topic)) { theme = name; break; }
+    return '<img class="cat-art" src="' + new URL("topic-" + theme + ".webp", ART).href + '" width="192" height="192" alt="" aria-hidden="true" loading="lazy" decoding="async">';
   }
 
   function card(it, currentUser, favoriteIds) {

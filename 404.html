@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found — CORE</title>
+<meta name="theme-color" content="#faf7f2">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body data-page="not-found">
+<main class="nf">
+  <a class="nf-brand" href="/" data-home>CORE</a>
+  <img class="nf-art" src="/assets/illustrations/empty-404.webp" width="320" height="320" alt="" aria-hidden="true">
+  <h1 data-t="title">Page not found</h1>
+  <p class="lead" data-t="text">The link may be outdated or contain a typo. The catalog and the main sections are still here.</p>
+  <p class="nf-actions"><a class="btn btn-primary" href="/catalog.html" data-catalog data-t="catalog">Open the catalog</a> <a class="btn btn-ghost" href="/" data-home data-t="home">Home page</a></p>
+</main>
+<script>
+(function () {
+  var T = {
+    ru: { title: "Страница не найдена", text: "Ссылка могла устареть или в ней опечатка. Каталог и основные разделы на месте.", catalog: "Открыть каталог", home: "На главную", doc: "Страница не найдена — CORE" },
+    uz: { title: "Sahifa topilmadi", text: "Havola eskirgan yoki unda xato boʻlishi mumkin. Katalog va asosiy boʻlimlar joyida.", catalog: "Katalogni ochish", home: "Bosh sahifa", doc: "Sahifa topilmadi — CORE" }
+  };
+  var m = location.pathname.match(/^\/(ru|uz)(\/|$)/);
+  var lang = m ? m[1] : "";
+  if (!T[lang]) return;
+  document.documentElement.lang = lang;
+  document.title = T[lang].doc;
+  document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = T[lang][el.getAttribute("data-t")]; });
+  document.querySelectorAll("[data-home]").forEach(function (el) { el.href = "/" + lang + "/"; });
+  document.querySelectorAll("[data-catalog]").forEach(function (el) { el.href = "/" + lang + "/catalog.html"; });
+})();
+</script>
+</body>
+</html>

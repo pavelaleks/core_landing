@@ -5,6 +5,8 @@ import { esc, date } from "../ui/format.js";
 import { scanHtml } from "../ui/submission.js";
 import { datasetUrl } from "../url.js";
 
+const EMPTY_ART = '<img class="cabinet-empty-art" src="' + new URL("../../illustrations/empty-cabinet.webp", import.meta.url).href + '" width="320" height="320" alt="" aria-hidden="true" decoding="async">';
+
 export function createAccountPages({ store, view, DS, UNIS, go, home }) {
   function favoriteContinuation() {
     var value = location.hash.split("/favorite/")[1];
@@ -63,7 +65,7 @@ export function createAccountPages({ store, view, DS, UNIS, go, home }) {
         var url = datasetUrl(d, "ru");
         return '<article class="card saved-card"><p class="small muted">' + esc(d.org.ru || d.org.en) + '</p><h2><a href="' + esc(url) + '">' + esc(d.title.ru || d.title.en) + '</a></h2>' +
           (d.desc ? '<p>' + esc(d.desc.ru || d.desc.en || "") + '</p>' : "") + '<div class="saved-actions"><a class="btn btn-ghost btn-sm" href="' + esc(url) + '">О наборе</a><button class="remove-favorite" data-remove-favorite="' + esc(d.id) + '">Убрать из избранного</button></div></article>';
-      }).join("") + '</div>' : '<div class="card cabinet-empty"><h2>Сохраните первый датасет</h2><p>Откройте общий каталог и нажмите «В избранное» на подходящей карточке. Здесь появится ваша подборка.</p><a class="btn btn-ghost" href="' + store.catalogUrl("ru") + '">Перейти в каталог</a></div>') +
+      }).join("") + '</div>' : '<div class="card cabinet-empty">' + EMPTY_ART + '<h2>Сохраните первый датасет</h2><p>Откройте общий каталог и нажмите «В избранное» на подходящей карточке. Здесь появится ваша подборка.</p><a class="btn btn-ghost" href="' + store.catalogUrl("ru") + '">Перейти в каталог</a></div>') +
       (store.isDemo ? '<p class="cabinet-secondary"><a class="mvp-link" href="#my">Мои заявки на доступ</a></p>' : '<p class="cabinet-secondary">Избранное сохраняется только в этом браузере.</p>');
     Array.prototype.forEach.call(view.querySelectorAll("[data-remove-favorite]"), function (b) { b.onclick = function () { store.toggleFavorite(b.getAttribute("data-remove-favorite")); S = store.s; vFavorites(); }; });
   }
@@ -73,7 +75,7 @@ export function createAccountPages({ store, view, DS, UNIS, go, home }) {
     var user = S.user, submissions = S.submissions.filter(function (s) { return s.uni === user.uni; });
     var published = DS.filter(function (d) { return DS_UNI[d.slug] === user.uni; });
     view.innerHTML = '<div class="cabinet-heading"><div><span class="kicker">' + esc(user.uniName || user.org) + '</span><h1>Мои датасеты</h1><p class="lead">Результаты исследований вашего университета в одном месте.</p></div><a class="btn btn-primary" href="#uni/new"><span aria-hidden="true">+</span> Загрузить датасет</a></div>' +
-      (!submissions.length && !published.length ? '<div class="card cabinet-empty"><h2>Добавьте первый датасет</h2><p>Укажите название и описание, затем выберите файл. В демо сохранится описание набора; файл останется у вас.</p><a class="btn btn-ghost" href="#uni/new">Загрузить датасет</a></div>' :
+      (!submissions.length && !published.length ? '<div class="card cabinet-empty">' + EMPTY_ART + '<h2>Добавьте первый датасет</h2><p>Укажите название и описание, затем выберите файл. В демо сохранится описание набора; файл останется у вас.</p><a class="btn btn-ghost" href="#uni/new">Загрузить датасет</a></div>' :
       '<div class="university-list">' + submissions.map(function (s) {
         return '<article class="card university-dataset"><div><span class="dataset-status">' + esc(s.status === 0 ? "Описание сохранено · демо" : STEPS[s.status] || STEPS[0]) + '</span><h2>' + esc(s.title) + '</h2><p>' + esc(s.desc) + '</p><p class="small muted">' + esc(s.field) + ' · ' + date(s.created) + '</p></div>' +
           '<details><summary>Описание загрузки</summary><p>' + esc(s.file && s.file.name || "") + '</p>' + scanHtml(s.file || {}) + '<p class="small muted">В демо сохранены сведения о файле, без передачи в CORE.</p></details></article>';

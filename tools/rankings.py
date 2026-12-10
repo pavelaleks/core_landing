@@ -115,7 +115,8 @@ def render(snapshot, lang, uz, *, full, explain_basis=False):
                           "Два рейтинга: по числу открытых датасетов и по числу научных работ.",
                           "Ikki reyting: ochiq maʼlumotlar toʻplamlari soni va ilmiy ishlar soni boʻyicha.")
     return PANEL.substitute(
-        mode="full" if full else "preview", limit=limit, back=back, heading="h1" if full else "h2",
+        mode="full" if full else "preview", limit=limit, back=back,
+        art=('<img class="page-art" src="assets/illustrations/hero-rankings.webp" width="720" height="720" alt="" aria-hidden="true" decoding="async">' if full else ""), heading="h1" if full else "h2",
         title=t("University rankings", "Рейтинги вузов", "Universitetlar reytinglari"),
         scope=scope,
         open_tab=t("Open data", "Открытые данные", "Ochiq maʼlumotlar"), works_tab=t("Research works", "Научные работы", "Ilmiy ishlar"),

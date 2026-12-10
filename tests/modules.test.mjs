@@ -156,7 +156,7 @@ test("catalog card links, artwork and favorite controls retain their language an
   const guest = render(item, null, []);
   assert.match(guest, /href="https:\/\/example.test\/core_landing\/ru\/dataset.html\?id=uzbek-geography-terms"/);
   assert.doesNotMatch(guest, /#demo\//);
-  assert.match(guest, /data-symbols.svg#geography/);
+  assert.match(guest, /illustrations\/topic-language\.webp/);
   assert.match(guest, /Русский/);
   assert.match(guest, /organization\.html\?id=UNI-UZ-0180/);
   assert.match(guest, /Подготовлено CORE/);

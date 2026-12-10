@@ -658,7 +658,7 @@ def version_modules(text, page_dir):
     return text[:start] + mapping + preload + text[start:]
 
 
-_IMPORT_RE = re.compile(r'^\s*(?:import|export)\b[^;"\']*?(?:from\s*)?["\'](\.{1,2}/[^"\']+)["\']', re.M)
+_IMPORT_RE = re.compile(r'^\s*(?:import\s*|(?:import|export)\b[^;"\']*?\bfrom\s*)["\'](\.{1,2}/[^"\']+)["\']', re.M)
 
 def module_graph(entry):
     """Static imports reachable from an entry module, as repo-relative paths (entry excluded)."""
@@ -666,7 +666,7 @@ def module_graph(entry):
     while stack:
         current = stack.pop(0)
         path = os.path.join(ROOT, current)
-        if not os.path.exists(path):
+        if not os.path.isfile(path):
             continue
         with open(path, encoding="utf-8") as fh:
             source = fh.read()
@@ -968,6 +968,8 @@ def build():
              '<meta name="robots" content="noindex"><link rel="canonical" href="' + page_url(lang, "index.html") + '">'
              '<title>CORE</title><script>location.replace("./" + location.search + location.hash)</script>'
              '<a href="./">CORE</a></html>')
+    with open(os.path.join(ROOT, "src", "404.html"), encoding="utf-8") as source:
+        emit("404.html", source.read())  # GitHub Pages serves it at any depth: absolute paths, language from the URL
     for l in LANGS[1:]:
         emit(l + "/app/index.html", '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">'
              '<title>CORE</title><script>location.replace("../../app/index.html" + location.hash)</script>'
