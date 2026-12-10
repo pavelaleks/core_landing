@@ -161,7 +161,7 @@ def T(lang, en, ru):
 # ------------------------------------------------------------------ output collection
 OUT = {}  # relative path -> bytes
 
-MARKET_SHOWCASE = ["covid-almaty-cohort", "insurance-literacy-syrdarya", "regions"]
+MARKET_SHOWCASE = ["insurance-literacy-syrdarya", "covid-almaty-cohort", "regions"]
 MARKET_PAGES = {"CORE-DS-0001": "datasets/universities.html", "CORE-DS-0002": "datasets/uz_medical_facilities.html", "CORE-DS-0003": "datasets/ca_publications.html", "regions": "regions.html"}
 
 def market_number(value, lang):
