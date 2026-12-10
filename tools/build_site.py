@@ -171,9 +171,32 @@ def market_filters(lang):
     """Topic entry points for the marketplace home page, with live counts."""
     rows = [r for r in public_data.SNAPSHOT["datasets"] if r.get("publication_status") == "published"]
     topics = Counter(r["category"] for r in rows if r.get("category"))
-    chips = "".join('<a class="mk-chip" href="%s">%s <span>%s</span></a>' % ("catalog.html?f=" + urllib.parse.quote(k), esc(rankings.field_label(k, lang, UZ)), market_number(n, lang))
+    chips = "".join('<a class="mk-chip" href="%s" data-track="Home topic">%s <span>%s</span></a>' % ("catalog.html?f=" + urllib.parse.quote(k), esc(rankings.field_label(k, lang, UZ)), market_number(n, lang))
                     for k, n in topics.most_common(6))
     return '    <div class="mk-chips mk-topics">%s</div>' % chips
+
+def market_count(lang):
+    """'412 datasets' with the right plural, for the home page lead."""
+    n = sum(1 for r in public_data.SNAPSHOT["datasets"] if r.get("publication_status") == "published")
+    if lang == "en":
+        word = "dataset" if n == 1 else "datasets"
+    elif lang == "uz":
+        word = "ta maʼlumotlar toʻplami"
+    else:
+        word = "набор данных" if n % 10 == 1 and n % 100 != 11 else "набора данных" if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else "наборов данных"
+    return "%s %s" % (market_number(n, lang), word)
+
+# Example searches under the home search box; each was checked to find datasets in its language.
+MARKET_EXAMPLES = {
+    "en": ["Samarkand", "soil", "Aral", "climate"],
+    "ru": ["Самарканд", "почва", "Арал", "климат"],
+    "uz": ["Samarqand", "tuproq", "Orol", "iqlim"],
+}
+
+def market_examples(lang):
+    label = public_data.tr(lang, "For example:", "Например:", "Masalan:")
+    links = " ".join('<a href="catalog.html?q=%s" data-track="Home example">%s</a>' % (urllib.parse.quote(w), esc(w)) for w in MARKET_EXAMPLES[lang])
+    return '    <p class="mk-examples"><span>%s</span> %s</p>' % (label, links)
 
 def market_showcase(lang):
     """Cards for CORE's own ready-made datasets."""
@@ -878,7 +901,7 @@ def build():
                 marker = "<!--CORE_RANKINGS-->" if full else "<!--CORE_RANKINGS_PREVIEW-->"
                 t = t.replace(marker, rankings.render(ranking_data, lang, UZ, full=full, explain_basis=path == "researchers.html"))
             if path == "index.html":
-                t = t.replace("<!--CORE_MARKET_FILTERS-->", market_filters(lang)).replace("<!--CORE_MARKET_SHOWCASE-->", market_showcase(lang))
+                t = t.replace("<!--CORE_MARKET_COUNT-->", market_count(lang)).replace("<!--CORE_MARKET_EXAMPLES-->", market_examples(lang)).replace("<!--CORE_MARKET_FILTERS-->", market_filters(lang)).replace("<!--CORE_MARKET_SHOWCASE-->", market_showcase(lang))
             t = t.replace("<!--CORE_DIGEST_PREVIEW-->", digests.render(lang, preview=True)).replace("<!--CORE_DIGESTS-->", digests.render(lang))
             t = relink(t, page_dir, 0 if lang == "en" else 1, source_dir="" if path == "about/index.html" else None)
             t = finalize(t, lang, path, META.get(path))

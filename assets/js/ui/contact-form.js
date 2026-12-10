@@ -47,6 +47,7 @@ export function bindContactForms(root = document, lang = "ru") {
       try {
         await sendContactRequest(values, pending.id);
         status.textContent = choose(lang, "Thank you! Your request has been received.", "Спасибо! Ваше обращение получено.", "Rahmat! Murojaatingiz qabul qilindi.");
+        if (typeof window.plausible === "function") window.plausible("Request sent", { props: { type: values.type || "other" } });
         form.reset();
         form.dispatchEvent(new Event("core:contact-sent"));
         pending = null;

@@ -631,10 +631,28 @@
     $$(".tg-link").forEach(function (a) { a.href = "https://t.me/" + tg; a.hidden = false; });
   }
   if (CFG.plausibleDomain) {
+    // queue events fired before the script loads (Plausible's documented stub)
+    window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
     var ps = document.createElement("script");
     ps.defer = true; ps.src = "https://plausible.io/js/script.js"; ps.setAttribute("data-domain", CFG.plausibleDomain);
     document.head.appendChild(ps);
   }
+
+  // Elements with data-track="Event name" report a click; data-track-prop="key=value" adds one property.
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest && e.target.closest("[data-track]");
+    if (!el || typeof window.plausible !== "function") return;
+    var kv = (el.getAttribute("data-track-prop") || "").split("="), opts = {};
+    if (kv[0] && kv[1]) { opts.props = {}; opts.props[kv[0]] = kv[1]; }
+    window.plausible(el.getAttribute("data-track"), opts);
+  });
+  // The home search reports what visitors look for (the catalog then reports how much it found).
+  $$("form[data-track-search]").forEach(function (f) {
+    f.addEventListener("submit", function () {
+      var q = (f.querySelector("input[name=q]") || {}).value || "";
+      if (q.trim() && typeof window.plausible === "function") window.plausible("Home search", { props: { q: q.trim().toLowerCase().slice(0, 80) } });
+    });
+  });
 
   /* ---------------- reveal ---------------- */
   var revealEls = $$(".sec-head, .card, .flow, .team, .strip-grid");

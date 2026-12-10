@@ -128,6 +128,18 @@ export async function initCatalog({ symbolsUrl }) {
       return rank[a.t] - rank[b.t] || (b.ca || 0) - (a.ca || 0) || (b.y || 0) - (a.y || 0);
     });
   }
+  // Analytics: once a query has settled, report it with how much was found (0 = unmet demand).
+  var reported = "", searchTimer = null;
+  function reportSearch(found) {
+    clearTimeout(searchTimer);
+    var q = state.q.trim().toLowerCase().slice(0, 80);
+    if (!q || q === reported) return;
+    searchTimer = setTimeout(function () {
+      if (typeof window.plausible !== "function") return;
+      reported = q;
+      window.plausible("Catalog search", { props: { q: q, found: found === 0 ? "0" : found <= 5 ? "1-5" : "6+" } });
+    }, 1500);
+  }
   function render({ preserve = false } = {}) {
     if (disposed) return;
     const active = document.activeElement, scroll = preserve ? { left: window.scrollX, top: window.scrollY, behavior: "instant" } : null;
@@ -139,6 +151,7 @@ export async function initCatalog({ symbolsUrl }) {
     if (account) { currentUser = account.load().user; favoriteIds = account.favoriteIds(); }
     var rows = sortedRows();
     document.getElementById("catN").textContent = tr("Found: ", "Найдено: ", "Topildi: ") + nf(rows.length);
+    reportSearch(rows.length);
     list.innerHTML = rows.length ? rows.slice(0, state.shown).map(function (it) { return card(it, currentUser, favoriteIds); }).join("") :
       '<div class="cat-empty card"><b>' + tr("Nothing found.", "Ничего не нашлось.", "Hech narsa topilmadi.") + "</b><p>" +
       tr("Tell us what you need — we will check university archives and collect it to order.", "Напишите, что нужно, — проверим архивы вузов и соберём под заказ.", "Nima kerakligini yozing — universitet arxivlarini tekshiramiz va buyurtma boʻyicha yigʻamiz.") +

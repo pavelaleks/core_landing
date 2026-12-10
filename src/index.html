@@ -52,21 +52,22 @@
    <div class="mk-hero-text">
     <p class="campus-label" data-ru="Маркетплейс научных данных">Research data marketplace</p>
     <h1 data-ru="Данные по Центральной Азии — для исследований и бизнеса">Data on Central Asia, for research and business</h1>
-    <p class="lead" data-ru="Наборы данных учёных и университетов Узбекистана, Казахстана, Кыргызстана и Таджикистана.">Datasets from researchers and universities of Uzbekistan, Kazakhstan, Kyrgyzstan and Tajikistan.</p>
-    <form class="mk-search" action="catalog.html" method="get" role="search">
+    <p class="lead"><b class="mk-count"><!--CORE_MARKET_COUNT--></b> <span data-ru="от учёных и университетов Узбекистана, Казахстана, Кыргызстана и Таджикистана.">from researchers and universities of Uzbekistan, Kazakhstan, Kyrgyzstan and Tajikistan.</span></p>
+    <form class="mk-search" action="catalog.html" method="get" role="search" data-track-search>
       <label class="mk-sr" for="mkQ" data-ru="Поиск по каталогу">Search the catalog</label>
-      <input id="mkQ" name="q" type="search" autocomplete="off" placeholder="Crop yield, Fergana valley" data-ru-ph="Урожайность, Ферганская долина">
+      <input id="mkQ" name="q" type="search" autocomplete="off" placeholder="Topic, region or keyword" data-ru-ph="Тема, регион или ключевое слово">
       <button class="btn btn-primary" type="submit" data-ru="Найти">Search</button>
     </form>
+<!--CORE_MARKET_EXAMPLES-->
 <!--CORE_MARKET_FILTERS-->
    </div>
    <figure class="mk-hero-art" aria-hidden="true"><img src="assets/illustrations/core-3d.webp" width="900" height="900" alt="" decoding="async" fetchpriority="high"></figure>
   </div>
   <div class="wrap">
     <ul class="mk-steps">
-      <li><a href="catalog.html?g=open"><b data-ru="Открытые">Open</b><span data-ru="скачать сразу, с лицензией источника">download now, with the source licence</span></a></li>
-      <li><a href="researchers.html#data-access-faq"><b data-ru="По запросу">On request</b><span data-ru="автор решает, кому открыть доступ">the author decides who gets access</span></a></li>
-      <li><a href="pricing.html"><b data-ru="Наборы CORE">CORE datasets</b><span data-ru="бесплатный образец, затем лицензия">free sample, then a licence</span></a></li>
+      <li><a href="catalog.html?g=open" data-track="Home way" data-track-prop="way=open"><b data-ru="Открытые">Open</b><span data-ru="скачать сразу, с лицензией источника">download now, with the source licence</span></a></li>
+      <li><a href="researchers.html#data-access-faq" data-track="Home way" data-track-prop="way=request"><b data-ru="По запросу">On request</b><span data-ru="автор решает, кому открыть доступ">the author decides who gets access</span></a></li>
+      <li><a href="pricing.html" data-track="Home way" data-track-prop="way=core"><b data-ru="Наборы CORE">CORE datasets</b><span data-ru="бесплатный образец, затем лицензия">free sample, then a licence</span></a></li>
     </ul>
   </div>
 </section>
@@ -87,14 +88,14 @@
       <h2 data-ru="Нужных данных нет?">Data you need isn’t here?</h2>
       <p data-ru="Опишите задачу — найдём в каталоге или соберём вместе с учёными региона.">Describe your task: we’ll find it in the catalog or collect it with researchers of the region.</p>
       <details class="mk-ask">
-        <summary class="btn" data-ru="Описать задачу">Describe your task</summary>
+        <summary class="btn" data-track="Home describe task" data-ru="Описать задачу">Describe your task</summary>
         <div class="mk-form" data-quick-contact data-request-type="buyer"></div>
       </details>
     </div>
     <div class="mk-end-col">
       <h2 data-ru="Есть данные?">Have data?</h2>
       <p data-ru="Разместите их в CORE и получите DOI. Доступ открываете вы.">Publish them on CORE and get a DOI. You decide who gets access.</p>
-      <a href="app/index.html#register" class="btn" data-ru="Предложить данные">Offer data</a>
+      <a href="app/index.html#register" class="btn" data-track="Home offer data" data-ru="Предложить данные">Offer data</a>
     </div>
   </div>
 </section>

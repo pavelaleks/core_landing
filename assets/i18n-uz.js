@@ -1575,12 +1575,14 @@ window.CORE_UZ = {
 "Есть данные?": "Maʼlumotingiz bormi?",
 "Разместите их в CORE, получите DOI и решайте, кто и на каких условиях получит доступ.": "Ularni COREʼda joylashtiring, DOI oling va kim qanday shartlarda kirish olishini hal qiling.",
 "Для учёных": "Olimlar uchun",
-"Наборы данных учёных и университетов Узбекистана, Казахстана, Кыргызстана и Таджикистана.": "Oʻzbekiston, Qozogʻiston, Qirgʻiziston va Tojikiston olimlari va universitetlarining maʼlumotlar toʻplamlari.",
+
 "скачать сразу, с лицензией источника": "darhol yuklab olish, manba litsenziyasi bilan",
 "автор решает, кому открыть доступ": "kirishni kimga berishni muallif hal qiladi",
 "бесплатный образец, затем лицензия": "bepul namuna, soʻng litsenziya",
 "Нужных данных нет?": "Kerakli maʼlumot yoʻqmi?",
 "Опишите задачу — найдём в каталоге или соберём вместе с учёными региона.": "Vazifani tasvirlab bering — katalogdan topamiz yoki mintaqa olimlari bilan yigʻamiz.",
 "Описать задачу": "Vazifani tasvirlash",
-"Разместите их в CORE и получите DOI. Доступ открываете вы.": "Ularni COREʼda joylashtiring va DOI oling. Kirishni siz berasiz."
+"Разместите их в CORE и получите DOI. Доступ открываете вы.": "Ularni COREʼda joylashtiring va DOI oling. Kirishni siz berasiz.",
+"от учёных и университетов Узбекистана, Казахстана, Кыргызстана и Таджикистана.": "— Oʻzbekiston, Qozogʻiston, Qirgʻiziston va Tojikiston olimlari va universitetlaridan.",
+"Тема, регион или ключевое слово": "Mavzu, hudud yoki kalit soʻz"
 };
