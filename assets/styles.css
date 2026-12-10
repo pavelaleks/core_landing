@@ -1492,7 +1492,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .logo-mark{flex:none}
 .market-home .mk-hero{position:relative;overflow:hidden;padding:56px 0 52px;background:radial-gradient(900px 520px at 82% 40%,#f3ebe1 0%,rgba(243,235,225,0) 70%),var(--bg)}
 .mk-hero-in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:28px;align-items:center}
-.mk-hero-art{margin:0;justify-self:end;width:100%;max-width:470px}
+.mk-hero-art{margin:0;justify-self:end;width:100%;max-width:420px}
 .mk-hero-art img{display:block;width:100%;height:auto;-webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent 100%);mask-image:radial-gradient(closest-side,#000 78%,transparent 100%);animation:mkFloat 7s ease-in-out infinite}
 @keyframes mkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @media (prefers-reduced-motion:reduce){.mk-hero-art img{animation:none}}
@@ -1556,9 +1556,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 /* Page illustrations: one 3D set (design/illustrations), shown beside the page heading on wide screens */
 .page-head{display:flex;align-items:center;justify-content:space-between;gap:40px}
 .page-head-text{flex:1 1 auto;min-width:0}
-.page-art{flex:none;width:clamp(180px,20vw,260px);height:auto;margin:-12px 0 -12px}
-.cat-hero .page-art{width:150px;margin:-20px 0 -28px}
-.university-rankings[data-mode="full"] .page-art{width:200px}
+.page-art{flex:none;width:240px;height:240px;margin:-24px 0 -24px}
+.campus-hero-art img{max-width:420px}
 @media (max-width:760px){.page-art{display:none}.page-head{display:block}}
 .campus-step-art{object-fit:contain}
 .scientist-landing .campus-step-art{width:96px;height:96px;margin-bottom:10px}
