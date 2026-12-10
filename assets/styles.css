@@ -1103,6 +1103,15 @@ body[data-page="catalog"] #cat .favorite-status:empty,body[data-page="catalog"] 
 .faq-toc a:hover{border-color:var(--ink)}
 .faq-group{padding-top:28px;padding-bottom:28px}
 .faq-group h2{font-size:clamp(24px,3vw,32px)}
+body[data-page="faq"] .sec-first{padding-bottom:24px}
+.faq-group{scroll-margin-top:72px}
+@media (min-width:900px){
+  .faq-group .wrap{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:56px;align-items:start;border-top:1px solid var(--line);padding-top:36px}
+  .faq-group h2{position:sticky;top:96px;margin:0}
+  .faq-group .campus-faq{margin-top:0;max-width:none}
+  .faq-group .faq:first-child summary{padding-top:4px}
+  .faq-group .faq:first-child summary::after{top:0}
+}
 .campus-faq .faq-answer{padding:0 36px 24px 0}
 .campus-faq .faq p{padding:0;margin:0 0 14px;color:var(--body)}
 .campus-faq .campus-text-link{white-space:normal}
