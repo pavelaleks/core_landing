@@ -606,6 +606,7 @@ def asset_version(m):
 def version_modules(text, page_dir):
     """Keep native module imports fresh using the existing content-hash mechanism."""
     text = re.sub(r'<script type="importmap" data-core-modules>.*?</script>\n?', "", text, flags=re.S)
+    text = re.sub(r'<link rel="modulepreload" href="[^"]*">\n?', "", text)
     pattern = r'<script type="module" src="([^"]+)"></script>'
     maintained = ("assets/catalog-page.js", "assets/organization-page.js", "assets/account-session.js", "assets/dataset-page.js", "assets/contact-forms.js", "assets/scientists-page.js", "app/app.js")
     def target_of(entry):
@@ -637,7 +638,38 @@ def version_modules(text, page_dir):
         return '<script type="module" src="' + src + "?v=" + version + '"></script>'
     start = entries[0].start()
     text = re.sub(pattern, version_entry, text)
-    return text[:start] + mapping + text[start:]
+    # Fetch the whole static import graph at once instead of level by level:
+    # on a phone each level of the waterfall costs a full round trip.
+    graph = []
+    for entry in entries:
+        for target in module_graph(target_of(entry)):
+            if target not in graph and target.startswith("assets/js/"):
+                graph.append(target)
+    preload = "".join('<link rel="modulepreload" href="%s">\n' % imports[url] for url in (
+        (lambda u: u if u.startswith(".") else "./" + u)(posixpath.relpath(t, page_dir or ".")) for t in graph) if url in imports)
+    text = text[:start] + mapping + text[start:]
+    return text.replace("</head>", preload + "</head>", 1) if preload else text
+
+
+_IMPORT_RE = re.compile(r'^\s*(?:import|export)\b[^;"\']*?(?:from\s*)?["\'](\.{1,2}/[^"\']+)["\']', re.M)
+
+def module_graph(entry):
+    """Static imports reachable from an entry module, as repo-relative paths (entry excluded)."""
+    seen, order, stack = {entry}, [], [entry]
+    while stack:
+        current = stack.pop(0)
+        path = os.path.join(ROOT, current)
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as fh:
+            source = fh.read()
+        for spec in _IMPORT_RE.findall(source):
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(current), spec.split("?", 1)[0]))
+            if target not in seen:
+                seen.add(target)
+                order.append(target)
+                stack.append(target)
+    return order
 
 
 def finalize(text, lang, page_path, meta):

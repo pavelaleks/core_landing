@@ -334,6 +334,14 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
       const root = new URL("../../../", import.meta.url);
       const restricted = ["metadata-only", "by-agreement"].includes(record.license_id);
       let datasetFiles = [], filesFailed = false;
+      // Start the static materials list now so it loads alongside the file list.
+      const packagesRequest = ["prep", "open"].includes(record.kind)
+        ? fetch(new URL("app/packages/index.json", root)).then(response => {
+          if (!response.ok) throw new Error("Prepared materials unavailable");
+          return response.json();
+        })
+        : null;
+      packagesRequest?.catch(() => {});
       if (owner || record.license_id === "open-cc-by-4-0") {
         try { datasetFiles = (await listDatasetFiles(id)).filter(file => file.ready); }
         catch { filesFailed = true; }
@@ -347,11 +355,9 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
       const ownFile = dataUrl && dataUrl.origin === root.origin && /\.(?:csv|tsv|jsonl?|xlsx?|parquet|zip|gz)$/i.test(dataUrl.pathname);
       const dataEvent = ownFile ? "download" : "source_open";
       let packages = [];
-      if (["prep", "open"].includes(record.kind)) {
+      if (packagesRequest) {
         try {
-          const response = await fetch(new URL("app/packages/index.json", root));
-          if (!response.ok) throw new Error("Prepared materials unavailable");
-          packages = await response.json();
+          packages = await packagesRequest;
         } catch (error) {
           if (record.kind === "prep") throw error;
         }
