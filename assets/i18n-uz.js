@@ -1575,5 +1575,6 @@ window.CORE_UZ = {
 "Не нашли — соберём": "Topmadingizmi — yigʻamiz",
 "Опишите в комментарии тему, регион, для чего нужны данные и к какому сроку. Подберём из каталога или соберём под задачу вместе с учёными региона.": "Izohda mavzu, hudud, maʼlumot nima uchun kerakligi va muddatni yozing. Katalogdan tanlaymiz yoki mintaqa olimlari bilan birga vazifangiz uchun yigʻamiz.",
 "Есть данные?": "Maʼlumotingiz bormi?",
-"Разместите их в CORE, получите DOI и решайте, кто и на каких условиях получит доступ.": "Ularni COREʼda joylashtiring, DOI oling va kim qanday shartlarda kirish olishini hal qiling."
+"Разместите их в CORE, получите DOI и решайте, кто и на каких условиях получит доступ.": "Ularni COREʼda joylashtiring, DOI oling va kim qanday shartlarda kirish olishini hal qiling.",
+"Для учёных": "Olimlar uchun"
 };

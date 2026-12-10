@@ -108,7 +108,7 @@ def render(snapshot, lang, uz, *, full, explain_basis=False):
     def source(label, date):
         return esc(label) + (f' · <time datetime="{esc(date)}">{esc(date)}</time>' if date else "")
 
-    back = (f'<a data-back class="rank-back" href="index.html#rankings">← {t("Home", "На главную", "Bosh sahifaga")}</a>' if full else "")
+    back = (f'<a data-back class="rank-back" href="researchers.html#rankings">← {t("Home", "На главную", "Bosh sahifaga")}</a>' if full else "")
     scope = t("Kazakhstan, Kyrgyzstan, Tajikistan and Uzbekistan", "Казахстан, Кыргызстан, Таджикистан и Узбекистан", "Qozogʻiston, Qirgʻiziston, Tojikiston va Oʻzbekiston")
     if explain_basis:
         scope += ". " + t("Two rankings: by the number of open datasets and by the number of research works.",

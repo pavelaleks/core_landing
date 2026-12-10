@@ -39,11 +39,11 @@ class PublicRecordTests(unittest.TestCase):
             return data
         for prefix in ("", "ru/", "uz/"):
             full = payload(prefix + "rankings.html", 5)
-            for path, up in (("index.html", ""), ("about/index.html", "../")):
+            for path, up in (("researchers.html", ""), ("about/index.html", "../")):
                 preview = payload(prefix + path, 3, up)
                 self.assertEqual(preview["works"], full["works"][:3])
                 self.assertEqual(preview["open"], {key: rows[:3] for key, rows in full["open"].items()})
-            home = BUILD.OUT[prefix + "index.html"].decode("utf-8")
+            home = BUILD.OUT[prefix + "researchers.html"].decode("utf-8")
             about = BUILD.OUT[prefix + "about/index.html"].decode("utf-8")
             basis = BUILD.public_data.tr("en" if not prefix else prefix[:2],
                 "Two rankings: by the number of open datasets and by the number of research works.",
@@ -51,7 +51,7 @@ class PublicRecordTests(unittest.TestCase):
                 "Ikki reyting: ochiq maʼlumotlar toʻplamlari soni va ilmiy ishlar soni boʻyicha.")
             self.assertIn(basis, home)
             self.assertNotIn(basis, about)
-            self.assertIn('href="index.html#rankings"', BUILD.OUT[prefix + "rankings.html"].decode("utf-8"))
+            self.assertIn('href="researchers.html#rankings"', BUILD.OUT[prefix + "rankings.html"].decode("utf-8"))
 
     def test_catalog_metrics_count_public_datasets_unique_organizations_and_known_sizes(self):
         rows = [

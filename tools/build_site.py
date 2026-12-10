@@ -42,16 +42,8 @@ RD = json.load(open(os.path.join(ROOT, "data-src", "research_datasets.json"), en
 
 META = {
     "index.html": {
-        "title": {
-            "en": "CORE — research results from Central Asian universities",
-            "ru": "CORE — научные результаты университетов Центральной Азии",
-            "uz": "CORE — Markaziy Osiyo universitetlarining ilmiy natijalari"
-        },
-        "desc": {
-            "en": "Publish datasets, articles and software, get DOIs and help fellow researchers find, use and cite your work. Develop your scientific reputation with CORE.",
-            "ru": "Публикуйте датасеты, статьи и программы, получайте DOI и помогайте коллегам находить, использовать и цитировать вашу работу. Развивайте научную репутацию с CORE.",
-            "uz": "Maʼlumotlar toʻplamlari, maqolalar va dasturlarni eʼlon qiling, DOI oling va hamkasblaringizga ishingizni topish, undan foydalanish hamda iqtibos keltirishga yordam bering. CORE bilan ilmiy obroʻyingizni rivojlantiring."
-        }
+        "title": {"en": "CORE — research data marketplace", "ru": "CORE — маркетплейс научных данных", "uz": "CORE — ilmiy maʼlumotlar marketpleysi"},
+        "desc": {"en": "Data on Central Asia for research and business: datasets from researchers and universities, free samples and data collection on request.", "ru": "Данные по Центральной Азии для исследований и бизнеса: наборы учёных и университетов, бесплатные образцы и сбор данных под задачу.", "uz": "Tadqiqot va biznes uchun Markaziy Osiyo boʻyicha maʼlumotlar: olimlar va universitetlar toʻplamlari, bepul namunalar va buyurtma asosida maʼlumot yigʻish."}
     },
     "about/index.html": {
         "title": {
@@ -116,9 +108,17 @@ META = {
                  "uz": "Universitetning CORE da ish boshlashi, ilmiy maʼlumotlarini tavsiflashi, litsenziya tanlashi va katalogda eʼlon qilishi uchun qoʻllanma."},
     },
 }
-META["home-b.html"] = {
-    "title": {"en": "CORE — research data marketplace", "ru": "CORE — маркетплейс научных данных", "uz": "CORE — ilmiy maʼlumotlar marketpleysi"},
-    "desc": {"en": "Data on Central Asia for research and business: datasets from researchers and universities, free samples and data collection on request.", "ru": "Данные по Центральной Азии для исследований и бизнеса: наборы учёных и университетов, бесплатные образцы и сбор данных под задачу.", "uz": "Tadqiqot va biznes uchun Markaziy Osiyo boʻyicha maʼlumotlar: olimlar va universitetlar toʻplamlari, bepul namunalar va buyurtma asosida maʼlumot yigʻish."}
+META["researchers.html"] = {
+    "title": {
+        "en": "CORE for researchers — publish results and get a DOI",
+        "ru": "CORE для учёных — публикуйте результаты и получайте DOI",
+        "uz": "CORE olimlar uchun — natijalarni eʼlon qiling va DOI oling"
+    },
+    "desc": {
+        "en": "Publish datasets, articles and software, get DOIs and help fellow researchers find, use and cite your work. Develop your scientific reputation with CORE.",
+        "ru": "Публикуйте датасеты, статьи и программы, получайте DOI и помогайте коллегам находить, использовать и цитировать вашу работу. Развивайте научную репутацию с CORE.",
+        "uz": "Maʼlumotlar toʻplamlari, maqolalar va dasturlarni eʼlon qiling, DOI oling va hamkasblaringizga ishingizni topish, undan foydalanish hamda iqtibos keltirishga yordam bering. CORE bilan ilmiy obroʻyingizni rivojlantiring."
+    }
 }
 META["digests.html"] = {
     "title": {"en": "CORE — research data digests", "ru": "CORE — дайджесты научных данных", "uz": "CORE — ilmiy maʼlumotlar sharhlari"},
@@ -168,7 +168,7 @@ def market_number(value, lang):
     return format(value, ",").replace(",", "\u202f" if lang != "en" else ",")
 
 def market_filters(lang):
-    """Topic and country entry points for the home-b marketplace page, with live counts."""
+    """Topic and country entry points for the marketplace home page, with live counts."""
     rows = [r for r in public_data.SNAPSHOT["datasets"] if r.get("publication_status") == "published"]
     topics = Counter(r["category"] for r in rows if r.get("category"))
     countries = Counter(c for r in rows for c in (r.get("countries") or []))
@@ -635,7 +635,7 @@ def finalize(text, lang, page_path, meta):
     text = re.sub(r'<meta property="og:url" content="[^"]*">', '<meta property="og:url" content="%s">' % page_url(lang, page_path), text)
     if meta:
         t, d = meta["title"][lang], meta["desc"][lang]
-        if page_path in ("index.html", "about/index.html", "catalog.html", "digests.html", "organization.html", "rankings.html", "scientists.html", "agents.html", "universities.html"):
+        if page_path in ("index.html", "researchers.html", "about/index.html", "catalog.html", "digests.html", "organization.html", "rankings.html", "scientists.html", "agents.html", "universities.html"):
             text = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="%s">' % esc(t), text, count=1)
         text = re.sub(r"<title>.*?</title>", "<title>%s</title>" % esc(t), text, count=1, flags=re.S)
         text = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="%s">' % esc(d), text, count=1)
@@ -851,7 +851,7 @@ def build():
              "dataset.html": open(os.path.join(ROOT, "src", "dataset.html"), encoding="utf-8").read(),
              "organization.html": open(os.path.join(ROOT, "src", "organization.html"), encoding="utf-8").read(),
              "documents.html": open(os.path.join(ROOT, "src", "documents.html"), encoding="utf-8").read(),
-             "home-b.html": open(os.path.join(ROOT, "src", "home-b.html"), encoding="utf-8").read()}
+             "researchers.html": open(os.path.join(ROOT, "src", "researchers.html"), encoding="utf-8").read()}
     for d in CAT:
         pages["datasets/" + d["slug"] + ".html"] = dataset_page(d, up(nav), up(footer))
     for row in public_data.SNAPSHOT["datasets"]:
@@ -859,7 +859,7 @@ def build():
             page_path = "datasets/" + row["id"] + ".html"
             pages[page_path] = public_data.new_dataset_page(row, up(nav), up(footer), BASE)
             META[page_path] = {"title": {lang: public_data.tr(lang, "Dataset — CORE", "Набор данных — CORE", "Maʼlumotlar toʻplami — CORE") for lang in LANGS}, "desc": {lang: public_data.tr(lang, "Research data and access terms.", "Научные данные и условия доступа.", "Ilmiy maʼlumotlar va kirish shartlari.") for lang in LANGS}}
-    LOCAL_PAGES = set(pages.keys()) | {".", "landing-2.html"}
+    LOCAL_PAGES = set(pages.keys()) | {".", "landing-2.html", "home-b.html"}
     LOCAL_PAGES.update(posixpath.dirname(path) for path in pages if path.endswith("/index.html"))
     for path, text in pages.items():
         page_dir = posixpath.dirname(path)
@@ -877,11 +877,11 @@ def build():
             if path == "regions.html":
                 t = re.sub(r"<!--CORE_REGION_CARD-->(.*?)<!--/CORE_REGION_CARD-->", lambda m: region_card(m, lang), t, flags=re.S)
             t = public_data.inject(t, lang)
-            if path in ("index.html", "about/index.html", "rankings.html"):
+            if path in ("researchers.html", "about/index.html", "rankings.html"):
                 full = path == "rankings.html"
                 marker = "<!--CORE_RANKINGS-->" if full else "<!--CORE_RANKINGS_PREVIEW-->"
-                t = t.replace(marker, rankings.render(ranking_data, lang, UZ, full=full, explain_basis=path == "index.html"))
-            if path == "home-b.html":
+                t = t.replace(marker, rankings.render(ranking_data, lang, UZ, full=full, explain_basis=path == "researchers.html"))
+            if path == "index.html":
                 t = t.replace("<!--CORE_MARKET_FILTERS-->", market_filters(lang)).replace("<!--CORE_MARKET_SHOWCASE-->", market_showcase(lang))
             t = t.replace("<!--CORE_DIGEST_PREVIEW-->", digests.render(lang, preview=True)).replace("<!--CORE_DIGESTS-->", digests.render(lang))
             t = relink(t, page_dir, 0 if lang == "en" else 1, source_dir="" if path == "about/index.html" else None)
@@ -895,6 +895,12 @@ def build():
              '<meta name="robots" content="noindex"><link rel="canonical" href="' + page_url(lang, "about/index.html") + '">'
              '<title>' + esc(title) + '</title><script>location.replace("about/" + location.search + location.hash)</script>'
              '<a href="about/">' + esc(title) + '</a></html>')
+    for lang in LANGS:
+        prefix = "" if lang == "en" else lang + "/"
+        emit(prefix + "home-b.html", '<!doctype html><html lang="' + lang + '"><meta charset="utf-8">'
+             '<meta name="robots" content="noindex"><link rel="canonical" href="' + page_url(lang, "index.html") + '">'
+             '<title>CORE</title><script>location.replace("./" + location.search + location.hash)</script>'
+             '<a href="./">CORE</a></html>')
     for l in LANGS[1:]:
         emit(l + "/app/index.html", '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">'
              '<title>CORE</title><script>location.replace("../../app/index.html" + location.hash)</script>'
@@ -906,7 +912,7 @@ def build():
     css_version = text_asset_hash(os.path.join(ROOT, "app", "app.css"))
     app_index = re.sub(r'href="app\.css(?:\?[^\"]*)?"', 'href="app.css?v=' + css_version + '"', app_index)
     emit("app/index.html", version_modules(app_index, "app"))
-    urls = [page_url(l, p) for p in pages if p != "home-b.html" for l in LANGS]
+    urls = [page_url(l, p) for p in pages for l in LANGS]
     emit("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
          + "".join("  <url><loc>%s</loc></url>\n" % u for u in urls + [BASE + "privacy.html"] + [BASE + "documents/" + slug + ".html" for slug in LEGAL_DOCUMENTS]) + "</urlset>\n")
 
