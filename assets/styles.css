@@ -1565,8 +1565,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .scientist-doi-art{display:block;width:104px;height:104px;margin:0 0 6px -8px}
 .campus-cover{display:grid;place-items:center}
 .campus-cover img{width:40%;max-width:140px;height:auto}
-.cat-art{width:64px;height:64px;aspect-ratio:1;border-radius:0}
-@media(max-width:480px){.cat-art{width:52px;height:52px}}
+.cat-art{width:84px;height:84px;aspect-ratio:1;border-radius:0;margin:-6px -4px -6px -8px}
+@media(max-width:480px){.cat-art{width:64px;height:64px}}
+.campus-step-art,.campus-start-art{object-fit:contain}
+.campus-step-art{width:96px;height:96px}
+.campus-start-art{width:96px;height:96px}
 .cat-empty-art{width:120px;height:120px;margin:-6px 0 -4px -10px}
 .nf{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px}
 .nf-brand{font-weight:700;letter-spacing:.08em;color:inherit;text-decoration:none;margin-bottom:8px}
