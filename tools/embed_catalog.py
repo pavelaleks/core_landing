@@ -8,6 +8,11 @@ Only new or changed datasets are encoded: each vector keeps a hash of the text i
   python3 -I tools/embed_catalog.py --check   exit 0: up to date, exit 10: something to encode
   python3 -I tools/embed_catalog.py           encode what is missing (needs sentence-transformers)
 
+Digest topics: each edition of data-src/digests.json with a "query" gets a vector of that text
+-> data-src/embeddings/topics-bge-m3.json (tools/digests.py picks the nearest datasets at build time).
+  python3 -I tools/embed_catalog.py --worker  encode topics through the query Worker instead of the
+                                              local model (same vectors; for a laptop without torch)
+
 Storage: vectors are L2-normalised, then each is scaled to int8 (value = round(x / scale)),
 1024 bytes per dataset; bge-m3.json holds ids, text hashes and per-vector scales in the same order.
 """
@@ -21,7 +26,10 @@ SNAPSHOT = os.path.join(ROOT, "data-src", "public-catalog.json")
 OUT_DIR = os.path.join(ROOT, "data-src", "embeddings")
 META = os.path.join(OUT_DIR, "bge-m3.json")
 BIN = os.path.join(OUT_DIR, "bge-m3.bin")
+TOPICS_SRC = os.path.join(ROOT, "data-src", "digests.json")
+TOPICS = os.path.join(OUT_DIR, "topics-bge-m3.json")
 MODEL = "BAAI/bge-m3"
+QUERY_CHARS = 300  # the Worker cuts queries here; topics stay within it so both paths agree
 DIM = 1024
 MAX_SEQ = 256
 DESC_CHARS = 1200
@@ -100,24 +108,76 @@ def plan():
     return rows, existing, texts, todo, removed
 
 
+def topic_texts():
+    with open(TOPICS_SRC, encoding="utf-8") as fh:
+        editions = json.load(fh)["editions"]
+    return {e["id"]: e["query"].strip()[:QUERY_CHARS] for e in editions if e.get("query")}
+
+
+def load_topics():
+    if not os.path.exists(TOPICS):
+        return {}
+    with open(TOPICS, encoding="utf-8") as fh:
+        return json.load(fh)["topics"]
+
+
+def topic_plan():
+    texts, stored = topic_texts(), load_topics()
+    todo = [key for key, text in texts.items() if stored.get(key, {}).get("hash") != text_hash(text)]
+    return texts, stored, todo, [key for key in stored if key not in texts]
+
+
+def worker_vector(text):
+    import re
+    import urllib.parse
+    import urllib.request
+    with open(os.path.join(ROOT, "assets", "config.js"), encoding="utf-8") as fh:
+        url = re.search(r'searchEmbedUrl:\s*"([^"]+)"', fh.read()).group(1)
+    req = urllib.request.Request(url + "?q=" + urllib.parse.quote(text), headers={"User-Agent": "core-embed-catalog"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        vector = json.load(resp)["vector"]
+    norm = sum(x * x for x in vector) ** 0.5 or 1.0
+    return [x / norm for x in vector]
+
+
+def save_topics(texts, stored, vectors):
+    topics = {key: stored[key] for key in texts if key in stored}
+    for key, vector in vectors.items():
+        topics[key] = {"hash": text_hash(texts[key]), "vector": [round(float(x), 6) for x in vector]}
+    with open(TOPICS, "w", encoding="utf-8") as fh:
+        json.dump({"model": MODEL, "about": "Vectors of digest topic queries (data-src/digests.json), L2-normalised.",
+                   "topics": {k: topics[k] for k in sorted(topics)}}, fh, ensure_ascii=False, separators=(",", ":"))
+        fh.write("\n")
+
+
 def main(argv):
     rows, existing, texts, todo, removed = plan()
+    topics, stored_topics, topics_todo, topics_removed = topic_plan()
     order = sorted(texts)
     if "--check" in argv:
-        print("embeddings: %d datasets, %d to encode, %d to drop" % (len(texts), len(todo), len(removed)))
-        return 10 if todo or removed else 0
+        print("embeddings: %d datasets, %d to encode, %d to drop; %d digest topics, %d to encode, %d to drop" % (
+            len(texts), len(todo), len(removed), len(topics), len(topics_todo), len(topics_removed)))
+        return 10 if todo or removed or topics_todo or topics_removed else 0
     entries = {k: v for k, v in existing.items() if k in texts}
-    if todo:
+    model = None
+    if todo or (topics_todo and "--worker" not in argv):
         from sentence_transformers import SentenceTransformer  # heavy: imported only when needed
         model = SentenceTransformer(MODEL, device="cpu")
         model.max_seq_length = MAX_SEQ
+    if todo:
         vectors = model.encode([texts[k] for k in todo], batch_size=16, normalize_embeddings=True, show_progress_bar=False)
         for key, vector in zip(todo, vectors):
             scale, values = quantize(vector)
             entries[key] = (text_hash(texts[key]), scale, values)
     if todo or removed or not os.path.exists(META):
         save(entries, order)
-    print("embeddings: encoded %d, dropped %d, total %d" % (len(todo), len(removed), len(entries)))
+    if topics_todo or topics_removed:
+        if model is None:
+            fresh = {key: worker_vector(topics[key]) for key in topics_todo}
+        else:
+            fresh = dict(zip(topics_todo, model.encode([topics[k] for k in topics_todo], normalize_embeddings=True, show_progress_bar=False)))
+        save_topics(topics, stored_topics, fresh)
+    print("embeddings: encoded %d, dropped %d, total %d; digest topics encoded %d" % (len(todo), len(removed), len(entries), len(topics_todo)))
     return 0
 
 

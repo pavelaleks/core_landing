@@ -1191,7 +1191,7 @@ window.CORE_UZ = {
 "Читать проект согласия": "Rozilik loyihasini oʻqish",
 "Лицензия датасета и согласие на обработку персональных данных решают разные задачи. Этот проект согласия относится к обращениям на сайте и не разрешает публикацию персональных данных в исследовательском наборе.": "Toʻplam litsenziyasi va shaxsga doir maʼlumotlarni qayta ishlashga rozilik turli maqsadlarga xizmat qiladi. Ushbu rozilik loyihasi saytdagi murojaatlarga tegishli va tadqiqot toʻplamida shaxsga doir maʼlumotlarni eʼlon qilishga ruxsat bermaydi.",
   "Научные данные: тематические подборки": "Ilmiy maʼlumotlar: mavzuli tanlovlar",
-  "Наборы данных, их источники и идеи применения. Редакторские подборки по доступному снимку каталога, без обещания полноты или еженедельных обновлений.": "Maʼlumotlar toʻplamlari, ularning manbalari va qoʻllash gʻoyalari. Katalogdagi mavjud maʼlumotlarga asoslangan tahririy tanlovlar; toʻliqlik yoki haftalik yangilanish vaʼda qilinmaydi.",
+  "Наборы данных, их источники и идеи применения. Тематические подборки пополняются вместе с каталогом, а новые наборы собираются в выпуск месяца.": "Maʼlumotlar toʻplamlari, ularning manbalari va qoʻllash gʻoyalari. Mavzuli tanlovlar katalog bilan birga toʻldiriladi, yangi toʻplamlar esa oylik sonda jamlanadi.",
   "Агенты и сервисы CORE": "CORE agentlari va xizmatlari",
   "Подключение вашего агента к данным CORE и выполнение поручений нашими агентами.": "Agentingizni CORE maʼlumotlariga ulash va vazifalarni agentlarimizga topshirish.",
   "Подключить своего агента": "Oʻz agentingizni ulang",

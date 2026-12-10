@@ -243,18 +243,6 @@ def insert(rows, key):
     return done
 
 
-def log_for_digest(rows):
-    """Remember what was added and when: tools/digests.py turns this into a monthly edition."""
-    path = os.path.join(ROOT, "data-src", "digest-auto.json")
-    log = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {"added": []}
-    known = {item["id"] for item in log["added"]}
-    today = time.strftime("%Y-%m-%d", time.gmtime())
-    log["added"].extend({"id": r["id"], "date": today} for r in rows if r["id"] not in known)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(log, f, ensure_ascii=False, indent=1)
-        f.write("\n")
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--since", help="only DOIs registered since this date (YYYY-MM-DD)")
@@ -289,8 +277,7 @@ def main():
         if not key:
             sys.exit("--write needs SUPABASE_SERVICE_ROLE_KEY in the environment")
         rows = taken[:args.limit] if args.limit else taken
-        print("inserted", insert(rows, key))
-        log_for_digest(rows)
+        print("inserted", insert(rows, key))  # tools/digest_log.py notices them in the next snapshot
 
 
 if __name__ == "__main__":

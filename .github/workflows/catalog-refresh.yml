@@ -39,7 +39,12 @@ jobs:
           if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then echo "No SUPABASE_SERVICE_ROLE_KEY secret: harvest skipped"; exit 0; fi
           python3 -I tools/harvest_datacite.py --write
           node tools/export_public_data.mjs
-      # Search by meaning: BGE-M3 vectors of new or changed datasets -> api/v0/embeddings/.
+      # Digest: datasets that appeared in the public snapshot today, from any source
+      # (DataCite harvest, cabinet, imports) -> data-src/digest-auto.json -> monthly edition.
+      - name: Log new datasets for the digest
+        run: python3 -I tools/digest_log.py
+      # Search by meaning and digests: BGE-M3 vectors of new or changed datasets and of digest
+      # topics (data-src/digests.json) -> data-src/embeddings/ -> api/v0/embeddings/.
       # The model (open weights, ~2 GB) is installed and downloaded only on days something changed.
       - name: Check dataset vectors
         id: embed

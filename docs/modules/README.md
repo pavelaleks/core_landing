@@ -12,6 +12,7 @@
 | catalog | `assets/js/pages/catalog.js` | [catalog.md](catalog.md) |
 | dataset-metrics | `assets/js/api/dataset-metrics.js`, `assets/js/ui/dataset-metrics.js` | [dataset-metrics.md](dataset-metrics.md) |
 | build | `tools/build_site.py`, `tools/public_data.py` | [build.md](build.md) |
+| digests | `tools/digests.py`, `tools/digest_log.py` | [digests.md](digests.md) |
 | mcp | `mcp/` | [mcp/README.md](../../mcp/README.md) |
 | ratings | `assets/js/api/ratings.js`, `assets/js/ui/account-ratings.js` | [ratings.md](ratings.md) |
 | access | `assets/js/api/access.js`, `assets/js/api/dataset-files.js`, `assets/js/pages/access-requests.js` | [access.md](access.md) |
