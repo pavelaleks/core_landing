@@ -15,7 +15,7 @@ class DigestLogTests(unittest.TestCase):
     def test_first_run_only_records_what_is_known(self):
         log, fresh = digest_log.update(["a", "b"], {}, "2026-12-10")
         self.assertEqual(fresh, [])
-        self.assertEqual(log, {"known": ["a", "b"], "added": []})
+        self.assertEqual(log, {"checked": "2026-12-10", "known": ["a", "b"], "added": []})
 
     def test_new_ids_get_the_day_and_republished_ones_do_not(self):
         log = {"known": ["a", "b"], "added": []}
@@ -37,7 +37,7 @@ def published_ids(n):
 
 class DigestEditionTests(unittest.TestCase):
     def setUp(self):
-        for cached in (digests._log, digests._all):
+        for cached in (digests._log_file, digests._all):
             cached.cache_clear()
 
     tearDown = setUp
@@ -75,6 +75,20 @@ class DigestEditionTests(unittest.TestCase):
         self.assertIn('<span class="digest-new">новое</span>', page)
         self.assertIn("Новое в каталоге: декабрь 2026", page)
         self.assertIn("Похожие, уже в каталоге", page)
+
+    def test_freshness_counts_30_days_before_the_check_and_links_the_month(self):
+        ids = published_ids(3)
+        log = {"checked": "2026-12-10", "added": [{"id": ids[0], "date": "2026-11-05"}, {"id": ids[1], "date": "2026-11-20"}, {"id": ids[2], "date": "2026-12-09"}]}
+        with patch.object(digests, "_log_file", lambda: log):
+            fresh = digests.freshness()
+            line = digests.status_line("ru")
+        self.assertEqual(fresh, {"checked": "2026-12-10", "new": 2, "anchor": "new-2026-12"})
+        self.assertIn("Каталог проверен 10.12.2026", line)
+        self.assertIn('href="#new-2026-12"', line)
+
+    def test_no_check_yet_shows_no_status(self):
+        with patch.object(digests, "_log_file", lambda: {}):
+            self.assertEqual(digests.status_line("en"), "")
 
     def test_preview_shows_at_most_three_editions(self):
         self.assertLessEqual(digests.render("en", preview=True).count("digest-preview\""), digests.PREVIEW_MAX)

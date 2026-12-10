@@ -7,6 +7,7 @@ Three kinds of editions:
 - monthly: datasets that appeared in the public snapshot that month (data-src/digest-auto.json,
   tools/digest_log.py), grouped by field, each field with similar datasets already in the catalog.
 """
+import datetime
 import functools
 import json
 import struct
@@ -14,7 +15,7 @@ from pathlib import Path
 
 import embed_catalog
 import rankings
-from public_data import ROOT, RECORDS, local, tr, esc, safe_url, dataset_path
+from public_data import ROOT, RECORDS, local, tr, esc, safe_url, dataset_path, format_dataset_date
 
 SOURCE = json.loads(Path(ROOT, "data-src", "digests.json").read_text(encoding="utf-8"))
 AUTO_PATH = Path(ROOT, "data-src", "digest-auto.json")
@@ -71,10 +72,28 @@ def _nearest(target, exclude, minimum, spread=None, limit=LIVING_MAX):
 
 
 @functools.lru_cache(maxsize=None)
+def _log_file():
+    return json.loads(AUTO_PATH.read_text(encoding="utf-8")) if AUTO_PATH.exists() else {}
+
+
 def _log():
-    if not AUTO_PATH.exists():
-        return ()
-    return tuple((item["id"], item["date"]) for item in json.loads(AUTO_PATH.read_text(encoding="utf-8")).get("added", []))
+    return tuple((item["id"], item["date"]) for item in _log_file().get("added", []))
+
+
+def checked():
+    """The day the daily refresh last compared the catalog (YYYY-MM-DD), or None."""
+    return _log_file().get("checked")
+
+
+def freshness(days=30):
+    """Published datasets that appeared within `days` before the last check, and where to read about them.
+    Counted from the check date, not from today, so a rebuild gives the same page."""
+    day = checked()
+    if not day:
+        return {"checked": None, "new": 0, "anchor": None}
+    start = (datetime.date.fromisoformat(day) - datetime.timedelta(days=days)).isoformat()
+    recent = sorted((date, key) for key, date in _log() if start < date <= day and _publishable(key))
+    return {"checked": day, "new": len(recent), "anchor": "new-" + recent[-1][0][:7] if recent else None}
 
 
 def _added_dates():
@@ -209,4 +228,19 @@ def render(lang, preview=False):
             body = '<ul class="digest-records">%s</ul>' % "".join(_row(key, lang, False) for key in edition["datasets"])
         parts.append('<article class="card digest-edition" id="%s"><p class="small muted">%s · %s</p><h2>%s</h2><p class="lead">%s</p>%s<p class="note">%s</p></article>' % (
             esc(edition["id"]), esc(edition["date"]), meta, heading, summary, body, esc(local(edition["note"], lang))))
-    return ('<div class="digest-previews">' + "".join(parts) + '</div>') if preview else "".join(parts)
+    if preview:
+        return '<div class="digest-previews">' + "".join(parts) + '</div>'
+    return status_line(lang) + "".join(parts)
+
+
+def status_line(lang):
+    """'Catalog checked 10.12.2026 · new in 30 days: 5', above the editions."""
+    fresh = freshness()
+    if not fresh["checked"]:
+        return ""
+    text = tr(lang, "Catalog checked", "Каталог проверен", "Katalog tekshirilgan") + " " + esc(format_dataset_date(fresh["checked"], lang))
+    if fresh["new"]:
+        text += ' · <a href="#%s">%s: %d</a>' % (esc(fresh["anchor"]), tr(lang, "new in 30 days", "новых за 30 дней", "30 kunda yangi"), fresh["new"])
+    else:
+        text += " · " + tr(lang, "no new datasets in 30 days", "за 30 дней новых наборов нет", "30 kunda yangi toʻplamlar yoʻq")
+    return '<p class="digest-status small muted">%s</p>' % text

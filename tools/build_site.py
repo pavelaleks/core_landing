@@ -193,6 +193,20 @@ def market_count(lang):
         word = "набор данных" if n % 10 == 1 and n % 100 != 11 else "набора данных" if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else "наборов данных"
     return "%s %s" % (market_number(n, lang), word)
 
+def market_fresh(lang):
+    """Under the home count: new datasets in 30 days (link to the digest) and the last daily check."""
+    fresh = digests.freshness()
+    if not fresh["checked"]:
+        return ""
+    parts = []
+    if fresh["new"]:
+        parts.append('<a href="digests.html#%s">+%s %s</a>' % (esc(fresh["anchor"]), market_number(fresh["new"], lang),
+                     public_data.tr(lang, "new in 30 days", "новых за 30 дней", "30 kunda yangi")))
+    parts.append(public_data.tr(lang, "the catalog is updated daily, last checked ", "каталог обновляется каждый день, проверен ", "katalog har kuni yangilanadi, oxirgi tekshiruv ")
+                 + esc(public_data.format_dataset_date(fresh["checked"], lang)))
+    text = " · ".join(parts)
+    return '<br><span class="mk-fresh">%s</span>' % (text[0].upper() + text[1:])
+
 # Example searches under the home search box; each was checked to find datasets in its language.
 MARKET_EXAMPLES = {
     "en": ["Samarkand", "soil", "Aral", "climate"],
@@ -949,7 +963,8 @@ def build():
                 marker = "<!--CORE_RANKINGS-->" if full else "<!--CORE_RANKINGS_PREVIEW-->"
                 t = t.replace(marker, rankings.render(ranking_data, lang, UZ, full=full, explain_basis=path == "researchers.html"))
             if path == "index.html":
-                t = t.replace("<!--CORE_MARKET_COUNT-->", market_count(lang)).replace("<!--CORE_MARKET_EXAMPLES-->", market_examples(lang)).replace("<!--CORE_MARKET_FILTERS-->", market_filters(lang)).replace("<!--CORE_MARKET_SHOWCASE-->", market_showcase(lang))
+                t = t.replace("<!--CORE_MARKET_COUNT-->", market_count(lang)).replace("<!--CORE_MARKET_FRESH-->", market_fresh(lang)).replace("<!--CORE_MARKET_EXAMPLES-->", market_examples(lang)).replace("<!--CORE_MARKET_FILTERS-->", market_filters(lang)).replace("<!--CORE_MARKET_SHOWCASE-->", market_showcase(lang))
+            t = t.replace("<!--CORE_OPEN_COUNT-->", market_number(sum(1 for r in public_data.SNAPSHOT["datasets"] if r.get("kind") == "open" and r.get("publication_status") == "published"), lang))
             t = t.replace("<!--CORE_DIGEST_PREVIEW-->", digests.render(lang, preview=True)).replace("<!--CORE_DIGESTS-->", digests.render(lang))
             t = relink(t, page_dir, 0 if lang == "en" else 1, source_dir="" if path == "about/index.html" else None)
             t = finalize(t, lang, path, META.get(path))

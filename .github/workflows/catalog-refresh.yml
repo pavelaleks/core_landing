@@ -1,7 +1,8 @@
 name: catalog-refresh
 
-# Once a day: take the public catalog from the database, rebuild the site and publish it
-# if anything changed (new datasets, counts on the home page, topic chips, similar datasets).
+# Once a day: take the public catalog from the database, rebuild the site and publish it.
+# Something always changes: the date the catalog was checked (data-src/digest-auto.json) is shown on
+# the home page and in the digests, so visitors see the catalog is alive. The run summary lists new datasets.
 # Only public data is read, with the browser-safe key from assets/config.js: no secrets needed.
 on:
   schedule:
@@ -36,12 +37,17 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           HARVEST_REPORT: ${{ runner.temp }}/datacite-harvest.json
         run: |
-          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then echo "No SUPABASE_SERVICE_ROLE_KEY secret: harvest skipped"; exit 0; fi
+          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "No SUPABASE_SERVICE_ROLE_KEY secret: harvest skipped"
+            echo "### ⚠️ DataCite: сбор пропущен — нет секрета SUPABASE_SERVICE_ROLE_KEY (Settings → Secrets and variables → Actions)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           python3 -I tools/harvest_datacite.py --write
           node tools/export_public_data.mjs
       # Digest: datasets that appeared in the public snapshot today, from any source
       # (DataCite harvest, cabinet, imports) -> data-src/digest-auto.json -> monthly edition.
       - name: Log new datasets for the digest
+        id: digest
         run: python3 -I tools/digest_log.py
       # Search by meaning and digests: BGE-M3 vectors of new or changed datasets and of digest
       # topics (data-src/digests.json) -> data-src/embeddings/ -> api/v0/embeddings/.
@@ -78,5 +84,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Каталог: ежедневное обновление из базы"
+          git commit -m "Каталог: +${{ steps.digest.outputs.new }} новых, всего ${{ steps.digest.outputs.published }}, проверено $(date -u +%F)"
           git push

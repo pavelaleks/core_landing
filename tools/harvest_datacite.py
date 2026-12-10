@@ -277,7 +277,11 @@ def main():
         if not key:
             sys.exit("--write needs SUPABASE_SERVICE_ROLE_KEY in the environment")
         rows = taken[:args.limit] if args.limit else taken
-        print("inserted", insert(rows, key))  # tools/digest_log.py notices them in the next snapshot
+        inserted = insert(rows, key)  # tools/digest_log.py notices them in the next snapshot
+        print("inserted", inserted)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+                fh.write("### DataCite: записей %d, подходящих новых %d, отправлено в базу %d\n\n" % (report["datacite_records"], report["new"], inserted))
 
 
 if __name__ == "__main__":
