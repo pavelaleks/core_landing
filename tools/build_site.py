@@ -114,6 +114,10 @@ META = {
                  "uz": "Universitetning CORE da ish boshlashi, ilmiy maʼlumotlarini tavsiflashi, litsenziya tanlashi va katalogda eʼlon qilishi uchun qoʻllanma."},
     },
 }
+META["home-b.html"] = {
+    "title": {"en": "CORE — research data marketplace", "ru": "CORE — маркетплейс научных данных", "uz": "CORE — ilmiy maʼlumotlar marketpleysi"},
+    "desc": {"en": "A marketplace of research data from Central Asian universities: find data for research and business, or offer your own.", "ru": "Маркетплейс научных данных университетов Центральной Азии: найдите данные для исследований и бизнеса или предложите свои.", "uz": "Markaziy Osiyo universitetlarining ilmiy maʼlumotlar marketpleysi: tadqiqot va biznes uchun maʼlumot toping yoki oʻzingiznikini taklif qiling."}
+}
 META["digests.html"] = {
     "title": {"en": "CORE — research data digests", "ru": "CORE — дайджесты научных данных", "uz": "CORE — ilmiy maʼlumotlar sharhlari"},
     "desc": {"en": "Thematic selections of Central Asian research datasets: languages, water, agriculture and examples of data preparation.", "ru": "Тематические подборки научных данных Центральной Азии: языки, вода, сельское хозяйство и примеры подготовки наборов.", "uz": "Markaziy Osiyo ilmiy maʼlumotlarining mavzuli tanlovlari: tillar, suv, qishloq xoʻjaligi va toʻplamlarni tayyorlash misollari."},
@@ -806,7 +810,8 @@ def build():
              "catalog.html": open(os.path.join(ROOT, "src", "catalog.html"), encoding="utf-8").read(),
              "dataset.html": open(os.path.join(ROOT, "src", "dataset.html"), encoding="utf-8").read(),
              "organization.html": open(os.path.join(ROOT, "src", "organization.html"), encoding="utf-8").read(),
-             "documents.html": open(os.path.join(ROOT, "src", "documents.html"), encoding="utf-8").read()}
+             "documents.html": open(os.path.join(ROOT, "src", "documents.html"), encoding="utf-8").read(),
+             "home-b.html": open(os.path.join(ROOT, "src", "home-b.html"), encoding="utf-8").read()}
     for d in CAT:
         pages["datasets/" + d["slug"] + ".html"] = dataset_page(d, up(nav), up(footer))
     for row in public_data.SNAPSHOT["datasets"]:
@@ -859,7 +864,7 @@ def build():
     css_version = text_asset_hash(os.path.join(ROOT, "app", "app.css"))
     app_index = re.sub(r'href="app\.css(?:\?[^\"]*)?"', 'href="app.css?v=' + css_version + '"', app_index)
     emit("app/index.html", version_modules(app_index, "app"))
-    urls = [page_url(l, p) for p in pages for l in LANGS]
+    urls = [page_url(l, p) for p in pages if p != "home-b.html" for l in LANGS]
     emit("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
          + "".join("  <url><loc>%s</loc></url>\n" % u for u in urls + [BASE + "privacy.html"] + [BASE + "documents/" + slug + ".html" for slug in LEGAL_DOCUMENTS]) + "</urlset>\n")
 

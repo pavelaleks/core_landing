@@ -1539,5 +1539,14 @@ window.CORE_UZ = {
 "Зачем публиковать в CORE": "Nega COREʼda eʼlon qilish kerak",
 "Коины": "Koinlar",
 "Как получить": "Qanday olinadi",
-"На что тратятся": "Nimaga sarflanadi"
+"На что тратятся": "Nimaga sarflanadi",
+"Данные университетов Центральной Азии — для исследований и бизнеса": "Markaziy Osiyo universitetlari maʼlumotlari — tadqiqot va biznes uchun",
+"Учёные размещают датасеты, статьи и программы. Исследователи, компании и международные проекты находят их и получают доступ — открыто или на условиях автора.": "Olimlar maʼlumotlar toʻplamlari, maqolalar va dasturlarni joylashtiradi. Tadqiqotchilar, kompaniyalar va xalqaro loyihalar ularni topadi va kirish oladi — ochiq yoki muallif shartlarida.",
+"Найдите данные по региону": "Mintaqa boʻyicha maʼlumot toping",
+"Ищите по теме, стране и вузу. Открытые наборы скачиваются сразу, остальные — по запросу автору.": "Mavzu, mamlakat va universitet boʻyicha qidiring. Ochiq toʻplamlar darhol yuklab olinadi, qolganlari — muallifga soʻrov orqali.",
+"Найти данные": "Maʼlumot topish",
+"Есть данные": "Maʼlumotingiz bormi",
+"Предложите свои данные": "Oʻz maʼlumotlaringizni taklif qiling",
+"Опишите набор, выберите условия доступа и получите DOI для цитирования. Кто и на каких условиях получит файлы, решаете вы.": "Toʻplamni tavsiflang, kirish shartlarini tanlang va iqtibos uchun DOI oling. Fayllarni kim va qanday shartlarda olishini siz hal qilasiz.",
+"Предложить данные": "Maʼlumot taklif qilish"
 };
