@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>CORE — research data marketplace</title>
-<meta name="description" content="A marketplace of research data from Central Asian universities: find data for research and business, or offer your own.">
+<meta name="description" content="Data on Central Asia for research and business: datasets from researchers and universities, free samples and data collection on request.">
 <meta property="og:title" content="CORE — research data marketplace">
-<meta property="og:description" content="A marketplace of research data from Central Asian universities: find data for research and business, or offer your own.">
+<meta property="og:description" content="Data on Central Asia for research and business: datasets from researchers and universities, free samples and data collection on request.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://coredata.uz/home-b.html">
 <meta property="og:image" content="https://coredata.uz/assets/og.png">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=381b6854">
+<link rel="stylesheet" href="assets/styles.css?v=a5710b0d">
 <link rel="canonical" href="https://coredata.uz/home-b.html">
 <link rel="alternate" hreflang="en" href="https://coredata.uz/home-b.html">
 <link rel="alternate" hreflang="ru" href="https://coredata.uz/ru/home-b.html">
@@ -33,6 +33,7 @@
     </a>
     <nav class="nav-links" aria-label="Main">
       <a href="catalog.html" data-ru="Каталог">Catalog</a>
+      <a href="pricing.html" data-ru="Цены">Pricing</a>
       <a href="about/" data-ru="О сервисе">About CORE</a>
       <a href="app/index.html#login" class="nav-account-mobile" data-account-link data-ru="Войти">Sign in</a>
     </nav>
@@ -45,35 +46,94 @@
 </header>
 
 <main>
-<section class="campus-hero minimal-hero">
-  <svg class="campus-hero-mark" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><circle cx="120" cy="120" r="106" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="120" cy="120" r="66" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="120" cy="120" r="25" fill="currentColor"/></svg>
-  <div class="wrap minimal-layout">
-    <div class="minimal-main">
-    <div class="minimal-head">
-      <p class="campus-label" data-ru="Маркетплейс научных данных">Research data marketplace</p>
-      <h1 data-ru="Данные университетов Центральной Азии — для исследований и бизнеса">Data from Central Asian universities, for research and business</h1>
-      <p class="lead" data-ru="Учёные размещают датасеты, статьи и программы. Исследователи, компании и международные проекты находят их и получают доступ — открыто или на условиях автора.">Researchers publish datasets, articles and software. Researchers, companies and international projects find them and get access, openly or on the author’s terms.</p>
+<section class="mk-hero">
+  <div class="wrap">
+    <p class="campus-label" data-ru="Маркетплейс научных данных">Research data marketplace</p>
+    <h1 data-ru="Данные по Центральной Азии — для исследований и бизнеса">Data on Central Asia, for research and business</h1>
+    <p class="lead" data-ru="Наборы данных учёных и университетов Казахстана, Узбекистана, Кыргызстана и Таджикистана. Найдите нужное, получите образец, договоритесь о доступе.">Datasets from researchers and universities of Kazakhstan, Uzbekistan, Kyrgyzstan and Tajikistan. Find what you need, get a sample, agree on access.</p>
+    <form class="mk-search" action="catalog.html" method="get" role="search">
+      <label class="mk-sr" for="mkQ" data-ru="Поиск по каталогу">Search the catalog</label>
+      <input id="mkQ" name="q" type="search" autocomplete="off" placeholder="Crop yield, Fergana valley" data-ru-ph="Урожайность, Ферганская долина">
+      <button class="btn btn-primary" type="submit" data-ru="Найти">Search</button>
+    </form>
+    <div class="mk-filters">
+      <p class="mk-filters-label">Topics</p><div class="mk-chips"><a class="mk-chip" href="catalog.html?f=Agricultural%20and%20Biological%20Sciences">Agricultural and Biological Sciences <span>88</span></a><a class="mk-chip" href="catalog.html?f=Computer%20Science">Computer Science <span>47</span></a><a class="mk-chip" href="catalog.html?f=Environmental%20Science">Environmental Science <span>46</span></a><a class="mk-chip" href="catalog.html?f=Social%20Sciences">Social Sciences <span>43</span></a><a class="mk-chip" href="catalog.html?f=Engineering">Engineering <span>27</span></a><a class="mk-chip" href="catalog.html?f=Medicine">Medicine <span>24</span></a></div>
+      <p class="mk-filters-label">Countries</p><div class="mk-chips"><a class="mk-chip" href="catalog.html?c=KZ">Kazakhstan <span>208</span></a><a class="mk-chip" href="catalog.html?c=UZ">Uzbekistan <span>195</span></a><a class="mk-chip" href="catalog.html?c=KG">Kyrgyzstan <span>16</span></a><a class="mk-chip" href="catalog.html?c=TJ">Tajikistan <span>6</span></a></div>
     </div>
-    <div class="minimal-sides">
-      <div class="minimal-side">
-        <p class="minimal-side-tag" data-ru="Нужны данные">Need data</p>
-        <h2 data-ru="Найдите данные по региону">Find data on the region</h2>
-        <p data-ru="Ищите по теме, стране и вузу. Открытые наборы скачиваются сразу, остальные — по запросу автору.">Search by topic, country and university. Open sets download at once; for the rest, send a request to the author.</p>
-        <a href="catalog.html" class="btn btn-primary" data-ru="Найти данные">Find data</a>
+    <p class="mk-missing"><span data-ru="Не нашли нужное?">Can’t find what you need?</span> <a href="#request" class="campus-text-link" data-ru="Опишите задачу — найдём или соберём">Describe your task, we’ll find or collect it</a></p>
+  </div>
+</section>
+
+<section class="sec mk-sec" id="ready" aria-labelledby="ready-title">
+  <div class="wrap">
+    <div class="campus-section-head">
+      <h2 id="ready-title" data-ru="Готовые наборы CORE">Ready-made CORE datasets</h2>
+      <a href="catalog.html?g=core" class="campus-text-link" data-ru="Все наборы CORE →">All CORE datasets →</a>
+    </div>
+    <p class="mk-sub" data-ru="Очищены, описаны и проверены командой CORE. По каждому можно получить бесплатный образец.">Cleaned, described and checked by the CORE team. A free sample is available for each.</p>
+    <div class="mk-cards">
+      <a class="mk-card" href="dataset.html?id=covid-almaty-cohort"><span class="mk-card-where">Kazakhstan</span><h3>Hospitalised COVID-19 patients in Almaty, 2020–2021 (n = 2,313), standardised</h3><span class="mk-card-size">2,395 records</span><span class="mk-card-more">Get a sample →</span></a>
+      <a class="mk-card" href="dataset.html?id=insurance-literacy-syrdarya"><span class="mk-card-where">Uzbekistan</span><h3>Insurance literacy and inclusion survey, Syrdarya region (n = 353)</h3><span class="mk-card-size">353 records</span><span class="mk-card-more">Get a sample →</span></a>
+      <a class="mk-card" href="dataset.html?id=uzbek-geography-terms"><span class="mk-card-where">Uzbekistan</span><h3>Uzbek geography terminology, annotated</h3><span class="mk-card-size">1,196 records</span><span class="mk-card-more">Get a sample →</span></a>
+      <a class="mk-card" href="regions.html"><span class="mk-card-where">Central Asia</span><h3>Central Asia&#x27;s 48 regions: demographics, institutions, surveys</h3><span class="mk-card-size">48 records</span><span class="mk-card-more">Get a sample →</span></a>
+      <a class="mk-card" href="datasets/uz_medical_facilities.html"><span class="mk-card-where">Uzbekistan</span><h3>Medical facilities of Uzbekistan</h3><span class="mk-card-size">2,982 records</span><span class="mk-card-more">Get a sample →</span></a>
+      <a class="mk-card" href="datasets/ca_publications.html"><span class="mk-card-where">Central Asia</span><h3>Publications of Central Asian universities (OpenAlex)</h3><span class="mk-card-size">482,572 records</span><span class="mk-card-more">Get a sample →</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-alt mk-sec" id="access" aria-labelledby="access-title">
+  <div class="wrap">
+    <h2 id="access-title" data-ru="Три способа получить данные">Three ways to get data</h2>
+    <div class="mk-ways">
+      <div class="mk-way">
+        <p class="mk-way-tag" data-ru="Открытые">Open</p>
+        <h3 data-ru="Скачать сразу">Download now</h3>
+        <p data-ru="Открытые наборы исследователей региона. У каждого указаны лицензия и ссылка на исходную публикацию — обычно CC BY или общественное достояние.">Open datasets by researchers of the region. Each shows its licence and a link to the original publication, usually CC BY or public domain.</p>
+        <a href="catalog.html?g=open" class="campus-text-link" data-ru="Открытые наборы →">Open datasets →</a>
       </div>
-      <div class="minimal-side">
-        <p class="minimal-side-tag" data-ru="Есть данные">Have data</p>
-        <h2 data-ru="Предложите свои данные">Offer your data</h2>
-        <p data-ru="Опишите набор, выберите условия доступа и получите DOI для цитирования. Кто и на каких условиях получит файлы, решаете вы.">Describe your set, choose the access terms and get a DOI for citation. You decide who gets the files and on what terms.</p>
-        <a href="app/index.html#register" class="btn btn-ghost" data-ru="Предложить данные">Offer data</a>
+      <div class="mk-way">
+        <p class="mk-way-tag" data-ru="По запросу">On request</p>
+        <h3 data-ru="Договориться с автором">Agree with the author</h3>
+        <p data-ru="Часть данных автор открывает по запросу. Вы описываете задачу в карточке набора, автор решает, на каких условиях дать доступ.">Some authors share data on request. You describe your task on the dataset page and the author decides on the terms.</p>
+        <a href="index.html#data-access-faq" class="campus-text-link" data-ru="Как устроен доступ →">How access works →</a>
+      </div>
+      <div class="mk-way">
+        <p class="mk-way-tag" data-ru="Наборы CORE">CORE datasets</p>
+        <h3 data-ru="Лицензия под задачу">A licence for your task</h3>
+        <p data-ru="Сначала бесплатный образец до 1 000 записей. Затем лицензия: цена зависит от объёма, срока и использования, для некоммерческих исследований — скидка.">First a free sample of up to 1,000 records. Then a licence priced by volume, term and use, with a discount for non-commercial research.</p>
+        <a href="pricing.html" class="campus-text-link" data-ru="Ориентиры по ценам →">Price guide →</a>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="sec mk-sec" id="trust" aria-labelledby="trust-title">
+  <div class="wrap">
+    <h2 id="trust-title" data-ru="Почему этим данным можно доверять">Why you can trust this data</h2>
+    <ul class="mk-trust">
+      <li><h3 data-ru="Известен источник">Known source</h3><p data-ru="У каждого набора указаны университет, авторы и исходная публикация или DOI.">Each dataset shows its university, authors and original publication or DOI.</p></li>
+      <li><h3 data-ru="Понятные права">Clear rights</h3><p data-ru="Открытые наборы — с лицензией источника. Для наборов CORE — &lt;a href=&#x27;documents/data-use-agreement.html&#x27;&gt;соглашение об использовании данных&lt;/a&gt;.">Open datasets carry their source licence. CORE datasets come with a <a href="documents/data-use-agreement.html">data use agreement</a>.</p></li>
+      <li><h3 data-ru="Образец до оплаты">A sample before you pay</h3><p data-ru="Посмотрите структуру и качество данных до того, как обсуждать лицензию.">Check the structure and quality of the data before discussing a licence.</p></li>
+      <li><h3 data-ru="Живые люди">Real people</h3><p data-ru="CORE сейчас работает в пилотном режиме. На запрос отвечаем в течение рабочего дня.">CORE is running as a pilot. We reply to requests within one working day.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec sec-alt mk-sec" id="request" aria-labelledby="request-title">
+  <div class="wrap mk-request">
+    <div>
+      <h2 id="request-title" data-ru="Не нашли — соберём">Not found? We’ll collect it</h2>
+      <p class="lead" data-ru="Опишите в комментарии тему, регион, для чего нужны данные и к какому сроку. Подберём из каталога или соберём под задачу вместе с учёными региона.">In the comment, describe the topic, region, what the data is for and your deadline. We’ll pick from the catalog or collect it for your task with researchers of the region.</p>
     </div>
-    <aside class="minimal-stats" aria-label="CORE in numbers">
-      <a class="minimal-chip" href="catalog.html"><span class="minimal-chip-value">412</span><span class="minimal-chip-label">datasets on Central Asia</span><span class="minimal-chip-arrow" aria-hidden="true">→</span></a>
-      <a class="minimal-chip" href="rankings.html"><span class="minimal-chip-value">292</span><span class="minimal-chip-label">universities in the ranking</span><span class="minimal-chip-arrow" aria-hidden="true">→</span></a>
-      <a class="minimal-chip" href="catalog.html?sort=new"><span class="minimal-chip-label">New arrivals</span><span class="minimal-chip-arrow" aria-hidden="true">→</span></a>
-    </aside>
+    <div class="mk-form" data-quick-contact data-request-type="buyer"></div>
+  </div>
+</section>
+
+<section class="mk-supply">
+  <div class="wrap mk-supply-in">
+    <p><b data-ru="Есть данные?">Have data?</b> <span data-ru="Разместите их в CORE, получите DOI и решайте, кто и на каких условиях получит доступ.">Publish them on CORE, get a DOI and decide who gets access and on what terms.</span></p>
+    <a href="app/index.html#register" class="btn btn-ghost" data-ru="Предложить данные">Offer data</a>
   </div>
 </section>
 </main>
@@ -103,11 +163,12 @@
 </footer>
 
 <script src="assets/config.js?v=7f1b7375"></script>
-<script src="assets/i18n-uz.js?v=574daf78"></script>
+<script src="assets/i18n-uz.js?v=bbaead8a"></script>
 <script src="assets/account-store.js?v=ed01f208"></script>
 <script src="assets/app.js?v=d16fb773"></script>
 <script src="assets/vendor/supabase-2.119.2.js?v=7d52b31d"></script>
 <script type="importmap" data-core-modules>{"imports":{"./assets/js/api/access.js":"./assets/js/api/access.js?v=30893330","./assets/js/api/auth.js":"./assets/js/api/auth.js?v=31ec254a","./assets/js/api/coin-balance.js":"./assets/js/api/coin-balance.js?v=96117f19","./assets/js/api/contact-requests.js":"./assets/js/api/contact-requests.js?v=0448a104","./assets/js/api/dataset-files.js":"./assets/js/api/dataset-files.js?v=4e51cd2a","./assets/js/api/dataset-metrics.js":"./assets/js/api/dataset-metrics.js?v=4e2ebade","./assets/js/api/datasets.js":"./assets/js/api/datasets.js?v=e7bce7d0","./assets/js/api/demo-auth.js":"./assets/js/api/demo-auth.js?v=57516109","./assets/js/api/demo-data.js":"./assets/js/api/demo-data.js?v=db364f88","./assets/js/api/doi.js":"./assets/js/api/doi.js?v=8e385b53","./assets/js/api/licenses.js":"./assets/js/api/licenses.js?v=0f4ae0da","./assets/js/api/organizations.js":"./assets/js/api/organizations.js?v=4b862e11","./assets/js/api/profiles.js":"./assets/js/api/profiles.js?v=dc6967ea","./assets/js/api/query.js":"./assets/js/api/query.js?v=931d47a5","./assets/js/api/ratings.js":"./assets/js/api/ratings.js?v=2160fb84","./assets/js/api/sql.js":"./assets/js/api/sql.js?v=a80adb52","./assets/js/api/supabase-client.js":"./assets/js/api/supabase-client.js?v=ab99ec9b","./assets/js/pages/access-requests.js":"./assets/js/pages/access-requests.js?v=0d1988d9","./assets/js/pages/access.js":"./assets/js/pages/access.js?v=2965045a","./assets/js/pages/account.js":"./assets/js/pages/account.js?v=a3a37056","./assets/js/pages/admin.js":"./assets/js/pages/admin.js?v=3b1314f3","./assets/js/pages/auth-account.js":"./assets/js/pages/auth-account.js?v=e1cc58ef","./assets/js/pages/cabinet.js":"./assets/js/pages/cabinet.js?v=e331e495","./assets/js/pages/catalog.js":"./assets/js/pages/catalog.js?v=0f5b3926","./assets/js/pages/dataset-api.js":"./assets/js/pages/dataset-api.js?v=1432d881","./assets/js/pages/dataset-records.js":"./assets/js/pages/dataset-records.js?v=5eb4b0f8","./assets/js/pages/dataset.js":"./assets/js/pages/dataset.js?v=dc35d1a7","./assets/js/pages/demo-cabinet.js":"./assets/js/pages/demo-cabinet.js?v=0460aadb","./assets/js/pages/legacy-auth.js":"./assets/js/pages/legacy-auth.js?v=563a8a4c","./assets/js/pages/operator.js":"./assets/js/pages/operator.js?v=17a62937","./assets/js/pages/organization.js":"./assets/js/pages/organization.js?v=eca20709","./assets/js/pages/submissions.js":"./assets/js/pages/submissions.js?v=95085eba","./assets/js/ui/access-request-form.js":"./assets/js/ui/access-request-form.js?v=8039046b","./assets/js/ui/account-ratings.js":"./assets/js/ui/account-ratings.js?v=23bc4fd4","./assets/js/ui/catalog-card.js":"./assets/js/ui/catalog-card.js?v=ac56e4d3","./assets/js/ui/contact-form.js":"./assets/js/ui/contact-form.js?v=55f001a3","./assets/js/ui/data-labels.js":"./assets/js/ui/data-labels.js?v=4a3d72b5","./assets/js/ui/dataset-doi.js":"./assets/js/ui/dataset-doi.js?v=a706d3ba","./assets/js/ui/dataset-files.js":"./assets/js/ui/dataset-files.js?v=86985ca9","./assets/js/ui/dataset-metric-mode.js":"./assets/js/ui/dataset-metric-mode.js?v=d9c8c746","./assets/js/ui/dataset-metrics.js":"./assets/js/ui/dataset-metrics.js?v=109f80e3","./assets/js/ui/dataset-release.js":"./assets/js/ui/dataset-release.js?v=23028402","./assets/js/ui/dataset-sheet.js":"./assets/js/ui/dataset-sheet.js?v=134b5f2f","./assets/js/ui/dataset-usage.js":"./assets/js/ui/dataset-usage.js?v=9159c015","./assets/js/ui/dataset-versions.js":"./assets/js/ui/dataset-versions.js?v=b5ca2fcb","./assets/js/ui/format.js":"./assets/js/ui/format.js?v=55785342","./assets/js/ui/like-button.js":"./assets/js/ui/like-button.js?v=30c41507","./assets/js/ui/navigation.js":"./assets/js/ui/navigation.js?v=364bdafb","./assets/js/ui/organization-fields.js":"./assets/js/ui/organization-fields.js?v=68e1d853","./assets/js/ui/prepared-dataset.js":"./assets/js/ui/prepared-dataset.js?v=5f1c0131","./assets/js/ui/scientist-ranking.js":"./assets/js/ui/scientist-ranking.js?v=21cc941f","./assets/js/ui/scientist-registration.js":"./assets/js/ui/scientist-registration.js?v=bc717171","./assets/js/ui/submission.js":"./assets/js/ui/submission.js?v=bd0f68b4","./assets/js/url.js":"./assets/js/url.js?v=f655ddcf"}}</script>
 <script type="module" src="assets/account-session.js?v=309d6364"></script>
+<script type="module" src="assets/contact-forms.js?v=e87866bd"></script>
 </body>
 </html>

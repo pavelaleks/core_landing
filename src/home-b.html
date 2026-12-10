@@ -29,6 +29,7 @@
     </a>
     <nav class="nav-links" aria-label="Main">
       <a href="catalog.html" data-ru="Каталог">Catalog</a>
+      <a href="pricing.html" data-ru="Цены">Pricing</a>
       <a href="about/" data-ru="О сервисе">About CORE</a>
       <a href="app/index.html#login" class="nav-account-mobile" data-account-link data-ru="Войти">Sign in</a>
     </nav>
@@ -43,33 +44,84 @@
 </header>
 
 <main>
-<section class="campus-hero minimal-hero">
-  <svg class="campus-hero-mark" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><circle cx="120" cy="120" r="106" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="120" cy="120" r="66" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="120" cy="120" r="25" fill="currentColor"/></svg>
-  <div class="wrap minimal-layout">
-    <div class="minimal-main">
-    <div class="minimal-head">
-      <p class="campus-label" data-ru="Маркетплейс научных данных">Research data marketplace</p>
-      <h1 data-ru="Данные университетов Центральной Азии — для исследований и бизнеса">Data from Central Asian universities, for research and business</h1>
-      <p class="lead" data-ru="Учёные размещают датасеты, статьи и программы. Исследователи, компании и международные проекты находят их и получают доступ — открыто или на условиях автора.">Researchers publish datasets, articles and software. Researchers, companies and international projects find them and get access, openly or on the author’s terms.</p>
+<section class="mk-hero">
+  <div class="wrap">
+    <p class="campus-label" data-ru="Маркетплейс научных данных">Research data marketplace</p>
+    <h1 data-ru="Данные по Центральной Азии — для исследований и бизнеса">Data on Central Asia, for research and business</h1>
+    <p class="lead" data-ru="Наборы данных учёных и университетов Казахстана, Узбекистана, Кыргызстана и Таджикистана. Найдите нужное, получите образец, договоритесь о доступе.">Datasets from researchers and universities of Kazakhstan, Uzbekistan, Kyrgyzstan and Tajikistan. Find what you need, get a sample, agree on access.</p>
+    <form class="mk-search" action="catalog.html" method="get" role="search">
+      <label class="mk-sr" for="mkQ" data-ru="Поиск по каталогу">Search the catalog</label>
+      <input id="mkQ" name="q" type="search" autocomplete="off" placeholder="Crop yield, Fergana valley" data-ru-ph="Урожайность, Ферганская долина">
+      <button class="btn btn-primary" type="submit" data-ru="Найти">Search</button>
+    </form>
+<!--CORE_MARKET_FILTERS-->
+    <p class="mk-missing"><span data-ru="Не нашли нужное?">Can’t find what you need?</span> <a href="#request" class="campus-text-link" data-ru="Опишите задачу — найдём или соберём">Describe your task, we’ll find or collect it</a></p>
+  </div>
+</section>
+
+<section class="sec mk-sec" id="ready" aria-labelledby="ready-title">
+  <div class="wrap">
+    <div class="campus-section-head">
+      <h2 id="ready-title" data-ru="Готовые наборы CORE">Ready-made CORE datasets</h2>
+      <a href="catalog.html?g=core" class="campus-text-link" data-ru="Все наборы CORE →">All CORE datasets →</a>
     </div>
-    <div class="minimal-sides">
-      <div class="minimal-side">
-        <p class="minimal-side-tag" data-ru="Нужны данные">Need data</p>
-        <h2 data-ru="Найдите данные по региону">Find data on the region</h2>
-        <p data-ru="Ищите по теме, стране и вузу. Открытые наборы скачиваются сразу, остальные — по запросу автору.">Search by topic, country and university. Open sets download at once; for the rest, send a request to the author.</p>
-        <a href="catalog.html" class="btn btn-primary" data-ru="Найти данные">Find data</a>
+    <p class="mk-sub" data-ru="Очищены, описаны и проверены командой CORE. По каждому можно получить бесплатный образец.">Cleaned, described and checked by the CORE team. A free sample is available for each.</p>
+<!--CORE_MARKET_SHOWCASE-->
+  </div>
+</section>
+
+<section class="sec sec-alt mk-sec" id="access" aria-labelledby="access-title">
+  <div class="wrap">
+    <h2 id="access-title" data-ru="Три способа получить данные">Three ways to get data</h2>
+    <div class="mk-ways">
+      <div class="mk-way">
+        <p class="mk-way-tag" data-ru="Открытые">Open</p>
+        <h3 data-ru="Скачать сразу">Download now</h3>
+        <p data-ru="Открытые наборы исследователей региона. У каждого указаны лицензия и ссылка на исходную публикацию — обычно CC BY или общественное достояние.">Open datasets by researchers of the region. Each shows its licence and a link to the original publication, usually CC BY or public domain.</p>
+        <a href="catalog.html?g=open" class="campus-text-link" data-ru="Открытые наборы →">Open datasets →</a>
       </div>
-      <div class="minimal-side">
-        <p class="minimal-side-tag" data-ru="Есть данные">Have data</p>
-        <h2 data-ru="Предложите свои данные">Offer your data</h2>
-        <p data-ru="Опишите набор, выберите условия доступа и получите DOI для цитирования. Кто и на каких условиях получит файлы, решаете вы.">Describe your set, choose the access terms and get a DOI for citation. You decide who gets the files and on what terms.</p>
-        <a href="app/index.html#register" class="btn btn-ghost" data-ru="Предложить данные">Offer data</a>
+      <div class="mk-way">
+        <p class="mk-way-tag" data-ru="По запросу">On request</p>
+        <h3 data-ru="Договориться с автором">Agree with the author</h3>
+        <p data-ru="Часть данных автор открывает по запросу. Вы описываете задачу в карточке набора, автор решает, на каких условиях дать доступ.">Some authors share data on request. You describe your task on the dataset page and the author decides on the terms.</p>
+        <a href="index.html#data-access-faq" class="campus-text-link" data-ru="Как устроен доступ →">How access works →</a>
+      </div>
+      <div class="mk-way">
+        <p class="mk-way-tag" data-ru="Наборы CORE">CORE datasets</p>
+        <h3 data-ru="Лицензия под задачу">A licence for your task</h3>
+        <p data-ru="Сначала бесплатный образец до 1 000 записей. Затем лицензия: цена зависит от объёма, срока и использования, для некоммерческих исследований — скидка.">First a free sample of up to 1,000 records. Then a licence priced by volume, term and use, with a discount for non-commercial research.</p>
+        <a href="pricing.html" class="campus-text-link" data-ru="Ориентиры по ценам →">Price guide →</a>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="sec mk-sec" id="trust" aria-labelledby="trust-title">
+  <div class="wrap">
+    <h2 id="trust-title" data-ru="Почему этим данным можно доверять">Why you can trust this data</h2>
+    <ul class="mk-trust">
+      <li><h3 data-ru="Известен источник">Known source</h3><p data-ru="У каждого набора указаны университет, авторы и исходная публикация или DOI.">Each dataset shows its university, authors and original publication or DOI.</p></li>
+      <li><h3 data-ru="Понятные права">Clear rights</h3><p data-ru="Открытые наборы — с лицензией источника. Для наборов CORE — &lt;a href=&#x27;documents/data-use-agreement.html&#x27;&gt;соглашение об использовании данных&lt;/a&gt;.">Open datasets carry their source licence. CORE datasets come with a <a href="documents/data-use-agreement.html">data use agreement</a>.</p></li>
+      <li><h3 data-ru="Образец до оплаты">A sample before you pay</h3><p data-ru="Посмотрите структуру и качество данных до того, как обсуждать лицензию.">Check the structure and quality of the data before discussing a licence.</p></li>
+      <li><h3 data-ru="Живые люди">Real people</h3><p data-ru="CORE сейчас работает в пилотном режиме. На запрос отвечаем в течение рабочего дня.">CORE is running as a pilot. We reply to requests within one working day.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec sec-alt mk-sec" id="request" aria-labelledby="request-title">
+  <div class="wrap mk-request">
+    <div>
+      <h2 id="request-title" data-ru="Не нашли — соберём">Not found? We’ll collect it</h2>
+      <p class="lead" data-ru="Опишите в комментарии тему, регион, для чего нужны данные и к какому сроку. Подберём из каталога или соберём под задачу вместе с учёными региона.">In the comment, describe the topic, region, what the data is for and your deadline. We’ll pick from the catalog or collect it for your task with researchers of the region.</p>
     </div>
-    <aside class="minimal-stats" aria-label="CORE in numbers">
-<!--CORE_HOMEB_STATS-->
-    </aside>
+    <div class="mk-form" data-quick-contact data-request-type="buyer"></div>
+  </div>
+</section>
+
+<section class="mk-supply">
+  <div class="wrap mk-supply-in">
+    <p><b data-ru="Есть данные?">Have data?</b> <span data-ru="Разместите их в CORE, получите DOI и решайте, кто и на каких условиях получит доступ.">Publish them on CORE, get a DOI and decide who gets access and on what terms.</span></p>
+    <a href="app/index.html#register" class="btn btn-ghost" data-ru="Предложить данные">Offer data</a>
   </div>
 </section>
 </main>

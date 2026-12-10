@@ -21,7 +21,9 @@ import re
 import shutil
 import sys
 import tempfile
+import urllib.parse
 from html.parser import HTMLParser
+from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import public_data
 import digests
@@ -116,7 +118,7 @@ META = {
 }
 META["home-b.html"] = {
     "title": {"en": "CORE — research data marketplace", "ru": "CORE — маркетплейс научных данных", "uz": "CORE — ilmiy maʼlumotlar marketpleysi"},
-    "desc": {"en": "A marketplace of research data from Central Asian universities: find data for research and business, or offer your own.", "ru": "Маркетплейс научных данных университетов Центральной Азии: найдите данные для исследований и бизнеса или предложите свои.", "uz": "Markaziy Osiyo universitetlarining ilmiy maʼlumotlar marketpleysi: tadqiqot va biznes uchun maʼlumot toping yoki oʻzingiznikini taklif qiling."}
+    "desc": {"en": "Data on Central Asia for research and business: datasets from researchers and universities, free samples and data collection on request.", "ru": "Данные по Центральной Азии для исследований и бизнеса: наборы учёных и университетов, бесплатные образцы и сбор данных под задачу.", "uz": "Tadqiqot va biznes uchun Markaziy Osiyo boʻyicha maʼlumotlar: olimlar va universitetlar toʻplamlari, bepul namunalar va buyurtma asosida maʼlumot yigʻish."}
 }
 META["digests.html"] = {
     "title": {"en": "CORE — research data digests", "ru": "CORE — дайджесты научных данных", "uz": "CORE — ilmiy maʼlumotlar sharhlari"},
@@ -159,15 +161,43 @@ def T(lang, en, ru):
 # ------------------------------------------------------------------ output collection
 OUT = {}  # relative path -> bytes
 
-def homeb_stats(lang, datasets, ranked):
-    """Small entry chips for the home-b variant: live counts from the catalog and the ranking."""
-    def number(value):
-        return format(value, ",").replace(",", "\u202f" if lang != "en" else ",")
-    chips = [("catalog.html", number(datasets), public_data.tr(lang, "datasets on Central Asia", "наборов данных по Центральной Азии", "Markaziy Osiyo boʻyicha maʼlumotlar toʻplami")),
-             ("rankings.html", number(ranked), public_data.tr(lang, "universities in the ranking", "вузов в рейтинге", "reytingdagi universitet")),
-             ("catalog.html?sort=new", "", public_data.tr(lang, "New arrivals", "Новые поступления", "Yangi qoʻshilganlar"))]
-    return "\n".join('      <a class="minimal-chip" href="%s">%s<span class="minimal-chip-label">%s</span><span class="minimal-chip-arrow" aria-hidden="true">→</span></a>'
-                     % (href, '<span class="minimal-chip-value">%s</span>' % value if value else "", esc(label)) for href, value, label in chips)
+MARKET_SHOWCASE = ["covid-almaty-cohort", "insurance-literacy-syrdarya", "uzbek-geography-terms", "regions", "CORE-DS-0002", "CORE-DS-0003"]
+MARKET_PAGES = {"CORE-DS-0001": "datasets/universities.html", "CORE-DS-0002": "datasets/uz_medical_facilities.html", "CORE-DS-0003": "datasets/ca_publications.html", "regions": "regions.html"}
+
+def market_number(value, lang):
+    return format(value, ",").replace(",", "\u202f" if lang != "en" else ",")
+
+def market_filters(lang):
+    """Topic and country entry points for the home-b marketplace page, with live counts."""
+    rows = [r for r in public_data.SNAPSHOT["datasets"] if r.get("publication_status") == "published"]
+    topics = Counter(r["category"] for r in rows if r.get("category"))
+    countries = Counter(c for r in rows for c in (r.get("countries") or []))
+    def chip(href, label, count):
+        return '<a class="mk-chip" href="%s">%s <span>%s</span></a>' % (href, esc(label), market_number(count, lang))
+    topic_chips = "".join(chip("catalog.html?f=" + urllib.parse.quote(k), rankings.field_label(k, lang, UZ), n) for k, n in topics.most_common(6))
+    country_chips = "".join(chip("catalog.html?c=" + code, public_data.tr(lang, *rankings.COUNTRIES[code]), countries[code]) for code in ("KZ", "UZ", "KG", "TJ") if countries[code])
+    return ('    <div class="mk-filters">\n      <p class="mk-filters-label">%s</p><div class="mk-chips">%s</div>\n'
+            '      <p class="mk-filters-label">%s</p><div class="mk-chips">%s</div>\n    </div>'
+            % (public_data.tr(lang, "Topics", "Темы", "Mavzular"), topic_chips, public_data.tr(lang, "Countries", "Страны", "Mamlakatlar"), country_chips))
+
+def market_showcase(lang):
+    """Cards for CORE's own ready-made datasets."""
+    rows = {r["id"]: r for r in public_data.SNAPSHOT["datasets"]}
+    cards = []
+    for key in MARKET_SHOWCASE:
+        r = rows.get(key)
+        if not r:
+            continue
+        title = r["title"].get(lang) or r["title"]["en"]
+        where = ", ".join(public_data.tr(lang, *rankings.COUNTRIES[c]) for c in (r.get("countries") or []) if c in rankings.COUNTRIES)
+        if len(r.get("countries") or []) == 4:
+            where = public_data.tr(lang, "Central Asia", "Центральная Азия", "Markaziy Osiyo")
+        size = r.get("record_count")
+        size = public_data.tr(lang, "{n} records", "Записей: {n}", "{n} ta yozuv").format(n=market_number(size, lang)) if isinstance(size, int) else ""
+        href = MARKET_PAGES.get(key) or "dataset.html?id=" + urllib.parse.quote(key)
+        cards.append('<a class="mk-card" href="%s"><span class="mk-card-where">%s</span><h3>%s</h3><span class="mk-card-size">%s</span><span class="mk-card-more">%s →</span></a>'
+                     % (href, esc(where), esc(title), esc(size), public_data.tr(lang, "Get a sample", "Получить образец", "Namuna olish")))
+    return '    <div class="mk-cards">\n' + "\n".join("      " + c for c in cards) + "\n    </div>"
 
 def emit(path, data):
     OUT[path] = data.encode("utf-8") if isinstance(data, str) else data
@@ -852,7 +882,7 @@ def build():
                 marker = "<!--CORE_RANKINGS-->" if full else "<!--CORE_RANKINGS_PREVIEW-->"
                 t = t.replace(marker, rankings.render(ranking_data, lang, UZ, full=full, explain_basis=path == "index.html"))
             if path == "home-b.html":
-                t = t.replace("<!--CORE_HOMEB_STATS-->", homeb_stats(lang, public_data.catalog_metrics()["datasets"], len(ranking_data["works"])))
+                t = t.replace("<!--CORE_MARKET_FILTERS-->", market_filters(lang)).replace("<!--CORE_MARKET_SHOWCASE-->", market_showcase(lang))
             t = t.replace("<!--CORE_DIGEST_PREVIEW-->", digests.render(lang, preview=True)).replace("<!--CORE_DIGESTS-->", digests.render(lang))
             t = relink(t, page_dir, 0 if lang == "en" else 1, source_dir="" if path == "about/index.html" else None)
             t = finalize(t, lang, path, META.get(path))
