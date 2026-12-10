@@ -272,7 +272,6 @@ window.CORE_UZ = {
 "Поставка в Hugging Face / S3 / Snowflake": "Hugging Face / S3 / Snowflake ga yetkazib berish",
 "MSA, DPA, SLA": "MSA, DPA, SLA",
 "Доступ к бенчмарку": "Benchmarkka kirish",
-"Связаться": "Bogʻlanish",
 "Цены без НДС. Для академических некоммерческих проектов — скидка до 50%. Оплата в USD или UZS.": "Narxlar QQS siz. Akademik notijorat loyihalar uchun — 50% gacha chegirma. Toʻlov USD yoki UZS da.",
 "Лицензированные данные — новая инфраструктура ИИ. ЦА — незанятый рынок.": "Litsenziyalangan maʼlumotlar — SI ning yangi infratuzilmasi. MO — egallanmagan bozor.",
 "выручка Wiley от лицензирования контента для ИИ за 2026 ф. г. (+23%)": "Wiley ning 2026 moliya yilida SI uchun kontentni litsenziyalashdan tushumi (+23%)",
@@ -1576,5 +1575,13 @@ window.CORE_UZ = {
 "Опишите в комментарии тему, регион, для чего нужны данные и к какому сроку. Подберём из каталога или соберём под задачу вместе с учёными региона.": "Izohda mavzu, hudud, maʼlumot nima uchun kerakligi va muddatni yozing. Katalogdan tanlaymiz yoki mintaqa olimlari bilan birga vazifangiz uchun yigʻamiz.",
 "Есть данные?": "Maʼlumotingiz bormi?",
 "Разместите их в CORE, получите DOI и решайте, кто и на каких условиях получит доступ.": "Ularni COREʼda joylashtiring, DOI oling va kim qanday shartlarda kirish olishini hal qiling.",
-"Для учёных": "Olimlar uchun"
+"Для учёных": "Olimlar uchun",
+"Наборы данных учёных и университетов Казахстана, Узбекистана, Кыргызстана и Таджикистана.": "Qozogʻiston, Oʻzbekiston, Qirgʻiziston va Tojikiston olimlari va universitetlarining maʼlumotlar toʻplamlari.",
+"скачать сразу, с лицензией источника": "darhol yuklab olish, manba litsenziyasi bilan",
+"автор решает, кому открыть доступ": "kirishni kimga berishni muallif hal qiladi",
+"бесплатный образец, затем лицензия": "bepul namuna, soʻng litsenziya",
+"Нужных данных нет?": "Kerakli maʼlumot yoʻqmi?",
+"Опишите задачу — найдём в каталоге или соберём вместе с учёными региона.": "Vazifani tasvirlab bering — katalogdan topamiz yoki mintaqa olimlari bilan yigʻamiz.",
+"Описать задачу": "Vazifani tasvirlash",
+"Разместите их в CORE и получите DOI. Доступ открываете вы.": "Ularni COREʼda joylashtiring va DOI oling. Kirishni siz berasiz."
 };

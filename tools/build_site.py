@@ -161,24 +161,19 @@ def T(lang, en, ru):
 # ------------------------------------------------------------------ output collection
 OUT = {}  # relative path -> bytes
 
-MARKET_SHOWCASE = ["covid-almaty-cohort", "insurance-literacy-syrdarya", "uzbek-geography-terms", "regions", "CORE-DS-0002", "CORE-DS-0003"]
+MARKET_SHOWCASE = ["covid-almaty-cohort", "insurance-literacy-syrdarya", "regions"]
 MARKET_PAGES = {"CORE-DS-0001": "datasets/universities.html", "CORE-DS-0002": "datasets/uz_medical_facilities.html", "CORE-DS-0003": "datasets/ca_publications.html", "regions": "regions.html"}
 
 def market_number(value, lang):
     return format(value, ",").replace(",", "\u202f" if lang != "en" else ",")
 
 def market_filters(lang):
-    """Topic and country entry points for the marketplace home page, with live counts."""
+    """Topic entry points for the marketplace home page, with live counts."""
     rows = [r for r in public_data.SNAPSHOT["datasets"] if r.get("publication_status") == "published"]
     topics = Counter(r["category"] for r in rows if r.get("category"))
-    countries = Counter(c for r in rows for c in (r.get("countries") or []))
-    def chip(href, label, count):
-        return '<a class="mk-chip" href="%s">%s <span>%s</span></a>' % (href, esc(label), market_number(count, lang))
-    topic_chips = "".join(chip("catalog.html?f=" + urllib.parse.quote(k), rankings.field_label(k, lang, UZ), n) for k, n in topics.most_common(6))
-    country_chips = "".join(chip("catalog.html?c=" + code, public_data.tr(lang, *rankings.COUNTRIES[code]), countries[code]) for code in ("KZ", "UZ", "KG", "TJ") if countries[code])
-    return ('    <div class="mk-filters">\n      <p class="mk-filters-label">%s</p><div class="mk-chips">%s</div>\n'
-            '      <p class="mk-filters-label">%s</p><div class="mk-chips">%s</div>\n    </div>'
-            % (public_data.tr(lang, "Topics", "Темы", "Mavzular"), topic_chips, public_data.tr(lang, "Countries", "Страны", "Mamlakatlar"), country_chips))
+    chips = "".join('<a class="mk-chip" href="%s">%s <span>%s</span></a>' % ("catalog.html?f=" + urllib.parse.quote(k), esc(rankings.field_label(k, lang, UZ)), market_number(n, lang))
+                    for k, n in topics.most_common(6))
+    return '    <div class="mk-chips mk-topics">%s</div>' % chips
 
 def market_showcase(lang):
     """Cards for CORE's own ready-made datasets."""

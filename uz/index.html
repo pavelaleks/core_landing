@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/styles.css?v=6b931e8a">
+<link rel="stylesheet" href="../assets/styles.css?v=98fa3bb5">
 <link rel="canonical" href="https://coredata.uz/uz/">
 <link rel="alternate" hreflang="en" href="https://coredata.uz/">
 <link rel="alternate" hreflang="ru" href="https://coredata.uz/ru/">
@@ -54,19 +54,22 @@
    <div class="mk-hero-text">
     <p class="campus-label" data-ru="Маркетплейс научных данных">Ilmiy maʼlumotlar marketpleysi</p>
     <h1 data-ru="Данные по Центральной Азии — для исследований и бизнеса">Markaziy Osiyo boʻyicha maʼlumotlar — tadqiqot va biznes uchun</h1>
-    <p class="lead" data-ru="Наборы данных учёных и университетов Казахстана, Узбекистана, Кыргызстана и Таджикистана. Найдите нужное, получите образец, договоритесь о доступе.">Qozogʻiston, Oʻzbekiston, Qirgʻiziston va Tojikiston olimlari va universitetlarining maʼlumotlar toʻplamlari. Keraklisini toping, namuna oling, kirish boʻyicha kelishib oling.</p>
+    <p class="lead" data-ru="Наборы данных учёных и университетов Казахстана, Узбекистана, Кыргызстана и Таджикистана.">Qozogʻiston, Oʻzbekiston, Qirgʻiziston va Tojikiston olimlari va universitetlarining maʼlumotlar toʻplamlari.</p>
     <form class="mk-search" action="catalog.html" method="get" role="search">
       <label class="mk-sr" for="mkQ" data-ru="Поиск по каталогу">Katalog boʻyicha qidiruv</label>
       <input id="mkQ" name="q" type="search" autocomplete="off" placeholder="Hosildorlik, Fargʻona vodiysi" data-ru-ph="Урожайность, Ферганская долина">
       <button class="btn btn-primary" type="submit" data-ru="Найти">Topish</button>
     </form>
-    <div class="mk-filters">
-      <p class="mk-filters-label">Mavzular</p><div class="mk-chips"><a class="mk-chip" href="catalog.html?f=Agricultural%20and%20Biological%20Sciences">Agro va biologiya <span>88</span></a><a class="mk-chip" href="catalog.html?f=Computer%20Science">Informatika <span>47</span></a><a class="mk-chip" href="catalog.html?f=Environmental%20Science">Ekologiya <span>46</span></a><a class="mk-chip" href="catalog.html?f=Social%20Sciences">Ijtimoiy fanlar <span>43</span></a><a class="mk-chip" href="catalog.html?f=Engineering">Muhandislik <span>27</span></a><a class="mk-chip" href="catalog.html?f=Medicine">Tibbiyot <span>24</span></a></div>
-      <p class="mk-filters-label">Mamlakatlar</p><div class="mk-chips"><a class="mk-chip" href="catalog.html?c=KZ">Qozogʻiston <span>208</span></a><a class="mk-chip" href="catalog.html?c=UZ">Oʻzbekiston <span>195</span></a><a class="mk-chip" href="catalog.html?c=KG">Qirgʻiziston <span>16</span></a><a class="mk-chip" href="catalog.html?c=TJ">Tojikiston <span>6</span></a></div>
-    </div>
-    <p class="mk-missing"><span data-ru="Не нашли нужное?">Keraklisini topmadingizmi?</span> <a href="#request" class="campus-text-link" data-ru="Опишите задачу — найдём или соберём">Vazifani yozing — topamiz yoki yigʻamiz</a></p>
+    <div class="mk-chips mk-topics"><a class="mk-chip" href="catalog.html?f=Agricultural%20and%20Biological%20Sciences">Agro va biologiya <span>88</span></a><a class="mk-chip" href="catalog.html?f=Computer%20Science">Informatika <span>47</span></a><a class="mk-chip" href="catalog.html?f=Environmental%20Science">Ekologiya <span>46</span></a><a class="mk-chip" href="catalog.html?f=Social%20Sciences">Ijtimoiy fanlar <span>43</span></a><a class="mk-chip" href="catalog.html?f=Engineering">Muhandislik <span>27</span></a><a class="mk-chip" href="catalog.html?f=Medicine">Tibbiyot <span>24</span></a></div>
    </div>
    <figure class="mk-hero-art" aria-hidden="true"><img src="../assets/illustrations/core-3d.webp" width="900" height="900" alt="" decoding="async" fetchpriority="high"></figure>
+  </div>
+  <div class="wrap">
+    <ul class="mk-steps">
+      <li><a href="catalog.html?g=open"><b data-ru="Открытые">Ochiq</b><span data-ru="скачать сразу, с лицензией источника">darhol yuklab olish, manba litsenziyasi bilan</span></a></li>
+      <li><a href="researchers.html#data-access-faq"><b data-ru="По запросу">Soʻrov boʻyicha</b><span data-ru="автор решает, кому открыть доступ">kirishni kimga berishni muallif hal qiladi</span></a></li>
+      <li><a href="pricing.html"><b data-ru="Наборы CORE">CORE toʻplamlari</b><span data-ru="бесплатный образец, затем лицензия">bepul namuna, soʻng litsenziya</span></a></li>
+    </ul>
   </div>
 </section>
 
@@ -76,70 +79,29 @@
       <h2 id="ready-title" data-ru="Готовые наборы CORE">CORE tayyor toʻplamlari</h2>
       <a href="catalog.html?g=core" class="campus-text-link" data-ru="Все наборы CORE →">Barcha CORE toʻplamlari →</a>
     </div>
-    <p class="mk-sub" data-ru="Очищены, описаны и проверены командой CORE. По каждому можно получить бесплатный образец.">CORE jamoasi tomonidan tozalangan, tavsiflangan va tekshirilgan. Har biri boʻyicha bepul namuna olish mumkin.</p>
     <div class="mk-cards">
       <a class="mk-card" href="dataset.html?id=covid-almaty-cohort"><span class="mk-card-where">Qozogʻiston</span><h3>Olmaotada COVID-19 bilan kasalxonaga yotqizilgan bemorlar, 2020–2021</h3><span class="mk-card-size">2 395 ta yozuv</span><span class="mk-card-more">Namuna olish →</span></a>
       <a class="mk-card" href="dataset.html?id=insurance-literacy-syrdarya"><span class="mk-card-where">Oʻzbekiston</span><h3>Sirdaryo viloyatida sugʻurta savodxonligi va qamrovi boʻyicha soʻrov</h3><span class="mk-card-size">353 ta yozuv</span><span class="mk-card-more">Namuna olish →</span></a>
-      <a class="mk-card" href="dataset.html?id=uzbek-geography-terms"><span class="mk-card-where">Oʻzbekiston</span><h3>Oʻzbekcha geografiya atamalari, izohlangan</h3><span class="mk-card-size">1 196 ta yozuv</span><span class="mk-card-more">Namuna olish →</span></a>
       <a class="mk-card" href="regions.html"><span class="mk-card-where">Markaziy Osiyo</span><h3>Markaziy Osiyoning 48 hududi: demografiya, muassasalar, soʻrovlar</h3><span class="mk-card-size">48 ta yozuv</span><span class="mk-card-more">Namuna olish →</span></a>
-      <a class="mk-card" href="datasets/uz_medical_facilities.html"><span class="mk-card-where">Oʻzbekiston</span><h3>Oʻzbekiston tibbiyot muassasalari</h3><span class="mk-card-size">2 982 ta yozuv</span><span class="mk-card-more">Namuna olish →</span></a>
-      <a class="mk-card" href="datasets/ca_publications.html"><span class="mk-card-where">Markaziy Osiyo</span><h3>Markaziy Osiyo universitetlari nashrlari (OpenAlex)</h3><span class="mk-card-size">482 572 ta yozuv</span><span class="mk-card-more">Namuna olish →</span></a>
     </div>
   </div>
 </section>
 
-<section class="sec sec-alt mk-sec" id="access" aria-labelledby="access-title">
-  <div class="wrap">
-    <h2 id="access-title" data-ru="Три способа получить данные">Maʼlumot olishning uch yoʻli</h2>
-    <div class="mk-ways">
-      <div class="mk-way">
-        <p class="mk-way-tag" data-ru="Открытые">Ochiq</p>
-        <h3 data-ru="Скачать сразу">Darhol yuklab olish</h3>
-        <p data-ru="Открытые наборы исследователей региона. У каждого указаны лицензия и ссылка на исходную публикацию — обычно CC BY или общественное достояние.">Mintaqa tadqiqotchilarining ochiq toʻplamlari. Har birida litsenziya va asl nashrga havola koʻrsatilgan — odatda CC BY yoki jamoat mulki.</p>
-        <a href="catalog.html?g=open" class="campus-text-link" data-ru="Открытые наборы →">Ochiq toʻplamlar →</a>
-      </div>
-      <div class="mk-way">
-        <p class="mk-way-tag" data-ru="По запросу">Soʻrov boʻyicha</p>
-        <h3 data-ru="Договориться с автором">Muallif bilan kelishish</h3>
-        <p data-ru="Часть данных автор открывает по запросу. Вы описываете задачу в карточке набора, автор решает, на каких условиях дать доступ.">Baʼzi maʼlumotlarni muallif soʻrov boʻyicha ochadi. Siz toʻplam sahifasida vazifani yozasiz, muallif qanday shartlarda kirish berishni hal qiladi.</p>
-        <a href="researchers.html#data-access-faq" class="campus-text-link" data-ru="Как устроен доступ →">Kirish qanday ishlaydi →</a>
-      </div>
-      <div class="mk-way">
-        <p class="mk-way-tag" data-ru="Наборы CORE">CORE toʻplamlari</p>
-        <h3 data-ru="Лицензия под задачу">Vazifaga mos litsenziya</h3>
-        <p data-ru="Сначала бесплатный образец до 1 000 записей. Затем лицензия: цена зависит от объёма, срока и использования, для некоммерческих исследований — скидка.">Avval 1 000 tagacha yozuvdan iborat bepul namuna. Soʻng litsenziya: narx hajm, muddat va foydalanishga bogʻliq, notijorat tadqiqotlar uchun chegirma bor.</p>
-        <a href="pricing.html" class="campus-text-link" data-ru="Ориентиры по ценам →">Narxlar boʻyicha moʻljal →</a>
-      </div>
+<section class="mk-end" id="request">
+  <div class="wrap mk-end-in">
+    <div class="mk-end-col">
+      <h2 data-ru="Нужных данных нет?">Kerakli maʼlumot yoʻqmi?</h2>
+      <p data-ru="Опишите задачу — найдём в каталоге или соберём вместе с учёными региона.">Vazifani tasvirlab bering — katalogdan topamiz yoki mintaqa olimlari bilan yigʻamiz.</p>
+      <details class="mk-ask">
+        <summary class="btn" data-ru="Описать задачу">Vazifani tasvirlash</summary>
+        <div class="mk-form" data-quick-contact data-request-type="buyer"></div>
+      </details>
     </div>
-  </div>
-</section>
-
-<section class="sec mk-sec" id="trust" aria-labelledby="trust-title">
-  <div class="wrap">
-    <h2 id="trust-title" data-ru="Почему этим данным можно доверять">Nega bu maʼlumotlarga ishonish mumkin</h2>
-    <ul class="mk-trust">
-      <li><h3 data-ru="Известен источник">Manba maʼlum</h3><p data-ru="У каждого набора указаны университет, авторы и исходная публикация или DOI.">Har bir toʻplamda universitet, mualliflar va asl nashr yoki DOI koʻrsatilgan.</p></li>
-      <li><h3 data-ru="Понятные права">Tushunarli huquqlar</h3><p data-ru="Открытые наборы — с лицензией источника. Для наборов CORE — &lt;a href=&#x27;documents/data-use-agreement.html&#x27;&gt;соглашение об использовании данных&lt;/a&gt;.">Ochiq toʻplamlar — manba litsenziyasi bilan. CORE toʻplamlari uchun — <a href='../documents/data-use-agreement.html'>maʼlumotlardan foydalanish kelishuvi</a>.</p></li>
-      <li><h3 data-ru="Образец до оплаты">Toʻlovdan oldin namuna</h3><p data-ru="Посмотрите структуру и качество данных до того, как обсуждать лицензию.">Litsenziyani muhokama qilishdan oldin maʼlumotlar tuzilishi va sifatini koʻring.</p></li>
-      <li><h3 data-ru="Живые люди">Tirik odamlar</h3><p data-ru="CORE сейчас работает в пилотном режиме. На запрос отвечаем в течение рабочего дня.">CORE hozir sinov rejimida ishlaydi. Soʻrovga bir ish kuni ichida javob beramiz.</p></li>
-    </ul>
-  </div>
-</section>
-
-<section class="sec sec-alt mk-sec" id="request" aria-labelledby="request-title">
-  <div class="wrap mk-request">
-    <div>
-      <h2 id="request-title" data-ru="Не нашли — соберём">Topmadingizmi — yigʻamiz</h2>
-      <p class="lead" data-ru="Опишите в комментарии тему, регион, для чего нужны данные и к какому сроку. Подберём из каталога или соберём под задачу вместе с учёными региона.">Izohda mavzu, hudud, maʼlumot nima uchun kerakligi va muddatni yozing. Katalogdan tanlaymiz yoki mintaqa olimlari bilan birga vazifangiz uchun yigʻamiz.</p>
+    <div class="mk-end-col">
+      <h2 data-ru="Есть данные?">Maʼlumotingiz bormi?</h2>
+      <p data-ru="Разместите их в CORE и получите DOI. Доступ открываете вы.">Ularni COREʼda joylashtiring va DOI oling. Kirishni siz berasiz.</p>
+      <a href="../app/index.html#register" class="btn" data-ru="Предложить данные">Maʼlumot taklif qilish</a>
     </div>
-    <div class="mk-form" data-quick-contact data-request-type="buyer"></div>
-  </div>
-</section>
-
-<section class="mk-supply">
-  <div class="wrap mk-supply-in">
-    <p><b data-ru="Есть данные?">Maʼlumotingiz bormi?</b> <span data-ru="Разместите их в CORE, получите DOI и решайте, кто и на каких условиях получит доступ.">Ularni COREʼda joylashtiring, DOI oling va kim qanday shartlarda kirish olishini hal qiling.</span></p>
-    <a href="../app/index.html#register" class="btn btn-ghost" data-ru="Предложить данные">Maʼlumot taklif qilish</a>
   </div>
 </section>
 </main>
@@ -169,7 +131,7 @@
 </footer>
 
 <script src="../assets/config.js?v=7f1b7375"></script>
-<script src="../assets/i18n-uz.js?v=b9b134e7"></script>
+<script src="../assets/i18n-uz.js?v=bd46f663"></script>
 <script src="../assets/account-store.js?v=ed01f208"></script>
 <script src="../assets/app.js?v=d16fb773"></script>
 <script src="../assets/vendor/supabase-2.119.2.js?v=7d52b31d"></script>
