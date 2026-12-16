@@ -169,7 +169,7 @@ test("signing in from the research profile or the h-index block returns to the p
   assert.match(fs.readFileSync(path.join(root, "assets/hindex-widget.js"), "utf8"), /#register\/science/);
 });
 
-test("Scopus: author found by ORCID, metrics and documents paged, keys never in the URL", async () => {
+test("Scopus: documents by ORCID (no name or author search), by Author ID with metrics, keys never in the URL", async () => {
   const { createScopusService, scopusAuthorId } = await moduleAt(fn + "scopus.js");
   assert.equal(scopusAuthorId("AUTHOR_ID:57190000001"), "57190000001");
   assert.equal(scopusAuthorId("12"), null);
@@ -177,20 +177,23 @@ test("Scopus: author found by ORCID, metrics and documents paged, keys never in 
   const docs = Array.from({ length: 30 }, (_, i) => ({ eid: "2-s2.0-" + i, "prism:doi": i % 2 ? "10.1/D" + i : undefined, "dc:title": "T" + i, "prism:coverDate": "2024-01-01", "citedby-count": String(i) }));
   const get = async (p, params) => {
     calls.push(p + " " + JSON.stringify(params));
-    if (p === "content/search/author") return { "search-results": { entry: [{ "dc:identifier": "AUTHOR_ID:57190000001" }] } };
     if (p.startsWith("content/author/")) return { "author-retrieval-response": [{ "h-index": "6", coredata: { "document-count": "30", "citation-count": "435" } }] };
     const start = params.start; return { "search-results": { "opensearch:totalResults": "30", entry: docs.slice(start, start + params.count) } };
   };
-  const cache = new Map();
-  const service = createScopusService({ get, cached: async (who, key, load) => cache.get(key) ?? cache.set(key, await load()).get(key) });
-  const r = await service.profile("u1", { orcid: "0000-0003-3680-1785" });
-  assert.equal(JSON.stringify([r.author_id, r.h_index, r.documents_count, r.citations, r.documents.length, r.truncated]), JSON.stringify(["57190000001", 6, 30, 435, 30, false]));
-  assert.equal(r.documents[1].doi, "10.1/d1");
-  assert.match(calls[0], /ORCID\(0000-0003-3680-1785\)/);
-  assert.ok(calls.every(c => !/apikey|insttoken/i.test(c)));
+  const cached = (who, key, load) => load();
+  const service = createScopusService({ get, cached });
+  const byOrcid = await service.profile("u1", { orcid: "0000-0003-3680-1785" });
+  assert.equal(JSON.stringify([byOrcid.by, byOrcid.author_id, byOrcid.h_index, byOrcid.h_index_computed, byOrcid.documents.length, byOrcid.citations]), JSON.stringify(["orcid", null, 15, true, 30, 435]));
+  assert.equal(byOrcid.documents[1].doi, "10.1/d1");
+  assert.ok(calls.every(c => c.startsWith("content/search/scopus") && /ORCID\(0000-0003-3680-1785\)/.test(c)), "only document search by ORCID");
+  calls.length = 0;
+  const byId = await service.profile("u1", { orcid: "0000-0003-3680-1785", authorId: "57190000001" });
+  assert.equal(JSON.stringify([byId.by, byId.h_index, byId.h_index_computed]), JSON.stringify(["author_id", 6, false]));
+  assert.match(calls[1], /AU-ID\(57190000001\)/);
+  assert.ok(calls.every(c => !/apikey|insttoken|content\/search\/author/i.test(c)));
   await assert.rejects(service.profile("u1", {}), e => e.code === "scopus_needs_id");
-  const denied = createScopusService({ get: async () => { throw Object.assign(new Error("x"), { code: "scopus_unauthorized" }); }, cached: (w, k, load) => load() });
-  await assert.rejects(denied.profile("u2", { orcid: "0000-0003-3680-1785" }), e => e.code === "scopus_needs_id");
+  const empty = createScopusService({ get: async () => ({ "search-results": { "opensearch:totalResults": "0", entry: [{ error: "Result set was empty" }] } }), cached });
+  await assert.rejects(empty.profile("u2", { orcid: "0000-0003-3680-1785" }), e => e.code === "scopus_not_found");
 });
 
 test("Scopus marks works by DOI, stays in the cabinet and off the public page", async () => {

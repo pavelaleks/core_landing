@@ -69,11 +69,12 @@ export function scopusCard(state, confirmedInScopus = null) {
     '<div class="rating-metric"><dt>Документов в Scopus</dt><dd>' + nf(d.documents_count) + '</dd>' +
       (confirmedInScopus != null ? '<p class="small muted">Из ваших подтверждённых работ в Scopus: ' + nf(confirmedInScopus) + '</p>' : '') + '</div>' +
     '<div class="rating-metric"><dt>Цитирований в Scopus</dt><dd>' + nf(d.citations) + '</dd></div></dl>' +
-    '<p class="small muted">По данным Scopus (Elsevier), профиль <a href="https://www.scopus.com/authid/detail.uri?authorId=' + encodeURIComponent(d.author_id) + '" target="_blank" rel="noopener">' + esc(d.author_id) + ' ↗</a>. ' +
+    '<p class="small muted">По данным Scopus (Elsevier), ' + (d.author_id ? 'профиль <a href="https://www.scopus.com/authid/detail.uri?authorId=' + encodeURIComponent(d.author_id) + '" target="_blank" rel="noopener">' + esc(d.author_id) + ' ↗</a>. '
+      : 'документы, где у автора указан ваш ORCID ' + esc(d.orcid || '') + '. Если в Scopus к ORCID привязаны не все статьи, впишите Scopus Author ID ниже. ') +
       'Эти данные видите только вы: на публичной странице и в выгрузке их нет. Работы в Scopus отмечены в списке ниже по DOI.</p>' +
     (state.onlyInScopus?.length ? '<details class="dataset-editor-section"><summary>В Scopus, но не найдены в OpenAlex: ' + nf(state.onlyInScopus.length) + '</summary><div class="rating-details-body"><ul>' +
       state.onlyInScopus.slice(0, 100).map(x => '<li>' + esc(x.title || "Без названия") + ' <span class="small muted">' + [x.year, x.source_title].filter(Boolean).map(esc).join(' · ') + '</span></li>').join("") + '</ul></div></details>' : '') +
-    '<details class="dataset-editor-section"><summary>Не тот профиль Scopus?</summary><div class="rating-details-body">' + idForm(d.author_id) + '</div></details></section>';
+    '<details class="dataset-editor-section"><summary>' + (d.author_id ? 'Не тот профиль Scopus?' : 'Указать Scopus Author ID') + '</summary><div class="rating-details-body">' + idForm(d.author_id || '') + '</div></details></section>';
 }
 
 export function createSciencePage({ view, store }) {

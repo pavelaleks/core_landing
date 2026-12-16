@@ -35,42 +35,35 @@ export function scopusDocument(entry) {
 }
 
 export function createScopusService({ get, cached }) {
-  async function findAuthor({ orcid, authorId }) {
-    const direct = scopusAuthorId(authorId);
-    if (direct) return direct;
-    if (!orcid) throw Object.assign(new Error("scopus_needs_id"), { code: "scopus_needs_id", status: 400 });
-    let found;
-    // Author search needs an entitlement many keys lack; then the scientist enters their Scopus Author ID.
-    try { found = await get("content/search/author", { query: "ORCID(" + orcid + ")", field: "dc:identifier" }); }
-    catch (error) { if (error.code === "scopus_unauthorized") throw Object.assign(new Error("scopus_needs_id"), { code: "scopus_needs_id", status: 400 }); throw error; }
-    const entry = found?.["search-results"]?.entry?.find(e => e["dc:identifier"]);
-    const id = scopusAuthorId(entry?.["dc:identifier"]);
-    if (!id) throw Object.assign(new Error("scopus_not_found"), { code: "scopus_not_found", status: 404 });
-    return id;
-  }
-
   return {
+    /* By ORCID: Scopus documents whose author record carries this ORCID (no name search).
+       A saved Scopus Author ID, if any, is used instead and also gives Scopus's own h-index when the key allows it. */
     async profile(actor, { orcid, authorId }) {
-      const id = await cached(actor, "scopus-author:" + (scopusAuthorId(authorId) || orcid || ""), () => findAuthor({ orcid, authorId }));
-      return cached(actor, "scopus:" + id, async () => {
-        // Author metrics need an entitlement; without it h-index is counted from the Scopus citations of the documents.
+      const id = scopusAuthorId(authorId);
+      if (!id && !orcid) throw Object.assign(new Error("scopus_needs_id"), { code: "scopus_needs_id", status: 400 });
+      const query = id ? "AU-ID(" + id + ")" : "ORCID(" + orcid + ")";
+      return cached(actor, "scopus:" + query, async () => {
         let metrics = null;
-        try { metrics = await get("content/author/author_id/" + id, { view: "METRICS" }); }
-        catch (error) { if (error.code !== "scopus_unauthorized") throw error; }
+        if (id) {
+          // Author metrics need an entitlement; without it h-index is counted from the documents' Scopus citations.
+          try { metrics = await get("content/author/author_id/" + id, { view: "METRICS" }); }
+          catch (error) { if (error.code !== "scopus_unauthorized") throw error; }
+        }
         const record = metrics?.["author-retrieval-response"]?.[0] || {};
         const core = record.coredata || {};
         const documents = [];
         let total = Infinity;
         for (let start = 0; start < Math.min(total, SCOPUS_MAX_DOCS); start += SCOPUS_PAGE) {
-          const page = await get("content/search/scopus", { query: "AU-ID(" + id + ")", field: "eid,prism:doi,dc:title,prism:coverDate,prism:publicationName,citedby-count", count: SCOPUS_PAGE, start });
+          const page = await get("content/search/scopus", { query, field: "eid,prism:doi,dc:title,prism:coverDate,prism:publicationName,citedby-count", count: SCOPUS_PAGE, start });
           const results = page?.["search-results"] || {};
           total = Number(results["opensearch:totalResults"] || 0);
           const entries = (results.entry || []).filter(e => e.eid);
           documents.push(...entries.map(scopusDocument));
           if (entries.length < SCOPUS_PAGE) break;
         }
+        if (!documents.length) throw Object.assign(new Error("scopus_not_found"), { code: "scopus_not_found", status: 404 });
         return {
-          author_id: id,
+          author_id: id, by: id ? "author_id" : "orcid", orcid: id ? null : orcid,
           h_index: record["h-index"] != null ? Number(record["h-index"]) : hIndex(documents.map(d => d.cited_by_count)),
           h_index_computed: record["h-index"] == null,
           documents_count: Number(core["document-count"] ?? documents.length),
