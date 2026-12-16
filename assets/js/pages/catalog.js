@@ -7,6 +7,7 @@ import { hydrateDatasetStats, bindDatasetMetricEvents } from "../ui/dataset-metr
 import { releaseTimestamp } from "../ui/dataset-release.js";
 import { fetchDatasetStats, invalidateDatasetStats } from "../api/dataset-metrics.js";
 import { semanticScores, semanticCutoff } from "../api/semantic.js";
+import { expandQuery } from "../lib/search-terms.js";
 
 const SITE_ROOT = new URL("../../../", import.meta.url);
 
@@ -118,7 +119,8 @@ export async function initCatalog({ symbolsUrl }) {
     var q = state.q;
     if (!q || semanticFor(q) || semanticPending === q) return;
     semanticPending = q;
-    semanticScores(q, SITE_ROOT).then(function (scores) {
+    // Russian and Uzbek words go to the model in English (search-terms.js).
+    semanticScores(expandQuery(q).semantic || q, SITE_ROOT).then(function (scores) {
       if (semanticPending === q) semanticPending = "";
       if (disposed || !scores || state.q !== q) return;
       semantic = { q: q, scores: scores, cut: semanticCutoff(scores) };
@@ -128,25 +130,14 @@ export async function initCatalog({ symbolsUrl }) {
   function wordMatch(it) {
     {
       var hay = (L(it.title) + " " + (it.title.en || "") + " " + L(it.desc) + " " + (it.org.en || "") + " " + (it.org.ru || "") + " " + (ALT[it.org.en] || "") + " " + it.f + " " + fieldName(it.f) + " " + (it.fm || "")).toLowerCase();
-      var words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
-      for (var i = 0; i < words.length; i++) {
-        var alts = [words[i]].concat(SYN.filter(function (s) { return words[i].indexOf(s[0]) === 0 || s[0].indexOf(words[i]) === 0 && words[i].length >= 4; }).map(function (s) { return s[1]; }));
-        if (!alts.some(function (a) { return hay.indexOf(a) >= 0; })) return false;
+      var groups = expandQuery(state.q).groups;
+      for (var i = 0; i < groups.length; i++) {
+        if (!groups[i].alts.some(function (a) { return hay.indexOf(a) >= 0; })) return false;
       }
     }
     return true;
   }
   var rank = { base: 0, layer: 1, prep: 2, dataset: 3, open: 4 };
-  /* Russian and Uzbek stems -> English words, so a search in RU/UZ finds English titles */
-  var SYN = [["пшениц", "wheat"], ["bugʻdoy", "wheat"], ["хлопок", "cotton"], ["хлопч", "cotton"], ["paxta", "cotton"], ["вод", "water"], ["suv", "water"], ["почв", "soil"], ["tuproq", "soil"],
-    ["климат", "climat"], ["iqlim", "climat"], ["засух", "drought"], ["арал", "aral"], ["orol", "aral"], ["урож", "yield"], ["сельск", "agricult"], ["qishloq", "agricult"], ["растен", "plant"], ["флор", "flora"],
-    ["животн", "animal"], ["птиц", "bird"], ["рыб", "fish"], ["лес", "forest"], ["речь", "speech"], ["речев", "speech"], ["nutq", "speech"], ["голос", "voice"], ["корпус", "corpus"], ["korpus", "corpus"],
-    ["текст", "text"], ["matn", "text"], ["язык", "language"], ["til", "language"], ["узбек", "uzbek"], ["oʻzbek", "uzbek"], ["казах", "kazakh"], ["qozoq", "kazakh"], ["кыргыз", "kyrgyz"], ["таджик", "tajik"],
-    ["перевод", "translat"], ["опрос", "survey"], ["soʻrov", "survey"], ["анкет", "questionnaire"], ["студент", "student"], ["talaba", "student"], ["образован", "educat"], ["taʼlim", "educat"],
-    ["медицин", "medic"], ["tibbiy", "medic"], ["клиник", "clinic"], ["больниц", "hospital"], ["пациент", "patient"], ["bemor", "patient"], ["рак", "cancer"], ["ген", "gene"], ["днк", "dna"], ["covid", "covid"],
-    ["экономик", "econom"], ["iqtisod", "econom"], ["финанс", "financ"], ["банк", "bank"], ["страхов", "insur"], ["sugʻurta", "insur"], ["право", "law"], ["закон", "law"], ["huquq", "law"],
-    ["истор", "histor"], ["tarix", "histor"], ["археолог", "archaeolog"], ["наслед", "heritage"], ["туризм", "touris"], ["город", "urban"], ["транспорт", "transport"], ["энерг", "energ"],
-    ["изображен", "image"], ["снимк", "image"], ["спутник", "satellite"], ["модел", "model"], ["нейросет", "neural"], ["машинн", "machine learning"], ["землетряс", "earthquake"], ["геолог", "geolog"]];
   function sortedRows(items = ALL) {
     var sem = state.q ? semanticFor(state.q) : null;
     var score = sem ? function (it) { return (sem.scores.get(it.id) || 0) + (wordMatch(it) ? 0.1 : 0); } : null;
