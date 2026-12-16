@@ -26,7 +26,15 @@ async function openAlex(path: string, params: Record<string, unknown> = {}) {
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
   const headers: Record<string, string> = { Accept: "application/json", "User-Agent": "core-profile/0.1 (+https://coredata.uz)" };
   if (env("OPENALEX_API_KEY")) headers.Authorization = "Bearer " + env("OPENALEX_API_KEY");
-  const response = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
+  // OpenAlex sometimes answers 5xx or times out once; one retry after a short pause.
+  let response: Response | null = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try { response = await fetch(url, { headers, signal: AbortSignal.timeout(15000) }); }
+    catch { response = null; }
+    if (response && response.status < 500) break;
+    if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 800));
+  }
+  if (!response) throw Object.assign(new Error("openalex_unavailable"), { code: "openalex_unavailable", status: 502 });
   if (response.status === 404) return null;
   if (!response.ok) throw Object.assign(new Error("openalex_unavailable"), { code: "openalex_unavailable", status: 502 });
   return response.json();
