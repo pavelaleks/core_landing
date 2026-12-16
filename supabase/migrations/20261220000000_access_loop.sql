@@ -111,7 +111,7 @@ begin
   from (select 1) x
   left join public.profiles p on p.user_id = new.requester_id
   left join public.organizations o on o.id = p.organization_id;
-  body := 'Запрос доступа к набору «' || coalesce(ds.title, new.dataset_id) || '»'
+  body := 'Запрос доступа к набору «' || coalesce(ds.title->>'ru', ds.title->>'en', ds.title->>'uz', new.dataset_id) || '»'
     || E'\n\nКто: ' || coalesce(nullif(requester, ''), new.name, '—')
     || E'\nОрганизация: ' || coalesce(org, '—')
     || E'\nКонтакт: ' || new.contact
