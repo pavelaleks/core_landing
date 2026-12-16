@@ -10,7 +10,7 @@ const orcidLike = value => /^(https?:\/\/orcid\.org\/)?\d{4}-?\d{4}-?\d{4}-?\d{3
 
 for (const form of document.querySelectorAll("[data-hindex-form]")) {
   const result = form.parentElement.querySelector("[data-hindex-result]");
-  const register = new URL("app/index.html#register", new URL("./", document.baseURI).href.replace(/\/(ru|uz)\/$/, "/")).href;
+  const register = new URL("app/index.html#register/science", new URL("./", document.baseURI).href.replace(/\/(ru|uz)\/$/, "/")).href;
   form.addEventListener("submit", async event => {
     event.preventDefault();
     const q = form.q.value.trim(), button = form.querySelector("button");

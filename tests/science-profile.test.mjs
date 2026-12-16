@@ -138,6 +138,9 @@ test("cabinet summary counts only confirmed works and filters works without the 
   const html = page.workItem({ id: "W9", title: "<b>x</b>", has_my_org: false, affiliations: ["<i>lab</i>"] }, { status: "confirmed" });
   assert.match(html, /&lt;b&gt;x/); assert.match(html, /Вуз не указан/); assert.match(html, /&lt;i&gt;lab/);
   assert.match(page.candidateCard({ id: "A1", name: "<s>", works_count: 3, h_index: 2 }), /&lt;s&gt;/);
+  const named = page.workItem({ id: "W8", title: "t", has_my_org: false, institutions: ["Gorno-Altaisk State University"] }, null, "СамГУ");
+  assert.match(named, /Не указан ваш вуз: СамГУ/); assert.match(named, /в статье: Gorno-Altaisk State University/);
+  assert.match(page.workItem({ id: "W7", title: "t", has_my_org: false }, null, "СамГУ"), /в статье аффилиация не указана/);
 });
 
 test("the works CSV quotes fields and links DOIs", async () => {
@@ -157,4 +160,11 @@ test("public surfaces carry the OpenAlex note and the profile is private by defa
   const sql = fs.readFileSync(path.join(root, "supabase/migrations/20261218000000_scientist_profile.sql"), "utf8");
   assert.match(sql, /is_public boolean not null default false/);
   assert.doesNotMatch(sql, /raw_affiliation strings|affiliations text/);
+});
+
+test("signing in from the research profile or the h-index block returns to the profile", () => {
+  const cabinet = fs.readFileSync(path.join(root, "assets/js/pages/cabinet.js"), "utf8");
+  assert.match(cabinet, /hash === "#profile\/science" \|\| hash === "#register\/science"/);
+  assert.match(cabinet, /pendingGrant === "#profile\/science"/);
+  assert.match(fs.readFileSync(path.join(root, "assets/hindex-widget.js"), "utf8"), /#register\/science/);
 });

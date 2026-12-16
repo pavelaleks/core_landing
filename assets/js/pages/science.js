@@ -1,5 +1,6 @@
 import { searchAuthor, fetchAuthorWorks, getScientistProfile, saveScientistProfile, listScientistWorks, decideWorks, profileErrorMessage, worksCsv } from "../api/science.js";
 import { databaseMessage } from "../api/query.js";
+import { getProfile } from "../api/profiles.js";
 import { hIndex, H_INDEX_NOTE } from "../lib/h-index.js";
 import { esc, nf } from "../ui/format.js";
 
@@ -34,14 +35,14 @@ export function candidateCard(c) {
     (c.example_title ? '<br><span class="small">Например: «' + esc(c.example_title) + '»</span>' : '') + '</span></label>';
 }
 
-export function workItem(w, decision) {
+export function workItem(w, decision, orgName = "") {
   const status = decision?.status;
   return '<li class="science-work' + (status ? ' is-' + status : '') + '" data-work="' + esc(w.id) + '">' +
     '<div><b>' + esc(w.title || "Без названия") + '</b><br><span class="small muted">' + [w.year, w.source_title, w.issn ? 'ISSN ' + w.issn : '']
       .filter(Boolean).map(esc).join(' · ') + ' · цитирований: ' + nf(w.cited_by_count || 0) +
     (w.doi ? ' · <a href="https://doi.org/' + esc(w.doi) + '" target="_blank" rel="noopener">DOI</a>' : '') + '</span>' +
-    (w.has_my_org === false ? '<br><span class="science-noorg">Вуз не указан</span>' +
-      (w.affiliations?.length ? ' <span class="small muted">в статье: ' + esc(w.affiliations.join("; ")) + '</span>' : '') : '') + '</div>' +
+    (w.has_my_org === false ? '<br><span class="science-noorg">' + esc(orgName ? "Не указан ваш вуз: " + orgName : "Вуз не указан") + '</span> <span class="small muted">' +
+      (w.institutions?.length || w.affiliations?.length ? 'в статье: ' + esc((w.institutions?.length ? w.institutions : w.affiliations).join("; ")) : 'в статье аффилиация не указана') + '</span>' : '') + '</div>' +
     '<div class="science-work-actions"><button type="button" class="btn btn-sm ' + (status === "confirmed" ? 'btn-primary' : 'btn-ghost') + '" data-decide="confirmed" aria-pressed="' + (status === "confirmed") + '">Моя</button>' +
     '<button type="button" class="btn btn-sm btn-ghost" data-decide="rejected" aria-pressed="' + (status === "rejected") + '">Не моя</button></div></li>';
 }
@@ -65,10 +66,12 @@ export function createSciencePage({ view, store }) {
     view.querySelector("#scienceRetry").onclick = vScience;
   }
 
-  function vFind(profile) {
+  async function vFind(profile) {
+    let orcid = profile?.orcid || "";
+    if (!orcid) { try { orcid = (await getProfile(userId()))?.orcid || ""; } catch { /* the field just stays empty */ } }
     view.innerHTML = '<span class="kicker">Научный профиль</span><h1>Ваш научный профиль: работы, h-index и статьи, где не указан ваш вуз</h1>' +
       '<p class="lead">Найдите себя в OpenAlex — открытой базе научных работ. Поиск по ORCID точнее; по ФИО покажем похожих авторов, отметьте все записи, которые ваши.</p>' +
-      '<form class="card auth-profile science-search" id="scienceSearch"><label class="f"><span>ORCID</span><input name="orcid" placeholder="0000-0002-1825-0097" value="' + esc(profile?.orcid || "") + '" autocomplete="off"></label>' +
+      '<form class="card auth-profile science-search" id="scienceSearch"><label class="f"><span>ORCID</span><input name="orcid" placeholder="0000-0002-1825-0097" value="' + esc(orcid) + '" autocomplete="off"></label>' +
       '<label class="f"><span>или ФИО, как в публикациях</span><input name="name" placeholder="Shukurov Bakhtiyor" autocomplete="name"></label>' +
       '<button class="btn btn-primary" type="submit">Найти</button><p class="auth-message" role="status" aria-live="polite" id="scienceSearchMessage"></p></form>' +
       '<div id="scienceCandidates"></div>';
@@ -117,6 +120,7 @@ export function createSciencePage({ view, store }) {
     const decisions = new Map(saved.map(row => [row.openalex_work_id, row]));
     const works = live.works.sort((a, b) => (b.year || 0) - (a.year || 0) || (b.cited_by_count || 0) - (a.cited_by_count || 0));
     let filter = decisions.size ? "all" : "undecided", shown = PAGE;
+    const orgName = store.load().user?.org || "";
 
     const draw = () => {
       const s = summaryOf(works, decisions), list = filterWorks(works, decisions, filter);
@@ -128,7 +132,8 @@ export function createSciencePage({ view, store }) {
         '<div class="rating-metric"><dt>Работ</dt><dd>' + nf(s.count) + '</dd>' + (s.undecided ? '<p class="small muted">Ещё не разобрано: ' + nf(s.undecided) + '</p>' : '') + '</div>' +
         '<div class="rating-metric"><dt>Цитирований</dt><dd>' + nf(s.citations) + '</dd></div>' +
         '<div class="rating-metric"><dt>Вуз не указан</dt><dd>' + (live.organization_known ? nf(s.noOrg) : '—') + '</dd>' +
-          (live.organization_known ? '' : '<p class="small muted">У вашей организации в CORE нет идентификатора OpenAlex — проверить вуз в статьях пока нельзя.</p>') + '</div></dl>' +
+          (live.organization_known ? '<p class="small muted">Сравниваем с вузом из вашего профиля CORE' + (orgName ? ': ' + esc(orgName) : '') + '.</p>'
+            : '<p class="small muted">У вашей организации в CORE нет идентификатора OpenAlex — проверить вуз в статьях пока нельзя.</p>') + '</div></dl>' +
         '<div class="saved-actions"><button type="button" class="btn btn-ghost btn-sm" id="scienceCsv"' + (s.count ? '' : ' disabled') + '>Скачать список работ (CSV)</button>' +
         '<button type="button" class="mvp-link" id="scienceChange">Сменить записи OpenAlex</button></div>' +
         '<label class="check science-public"><input type="checkbox" id="sciencePublic"' + (profile.is_public ? ' checked' : '') + '> Показывать мой профиль публично</label>' +
@@ -143,7 +148,7 @@ export function createSciencePage({ view, store }) {
           .map(([key, label]) => '<button type="button" class="btn btn-sm ' + (filter === key ? 'btn-primary' : 'btn-ghost') + '" data-filter="' + key + '" aria-pressed="' + (filter === key) + '">' + label + '</button>').join("") +
         (filter !== "rejected" && filter !== "confirmed" && list.some(w => !decisions.has(w.id)) ? '<button type="button" class="btn btn-sm btn-ghost" id="scienceAll">Все показанные без решения — мои</button>' : '') + '</div>' +
         (live.truncated ? '<p class="small muted">Показаны первые 2000 работ.</p>' : '') +
-        (list.length ? '<ul class="science-works">' + list.slice(0, shown).map(w => workItem(w, decisions.get(w.id))).join("") + '</ul>' : '<p class="small muted">В этом списке пусто.</p>') +
+        (list.length ? '<ul class="science-works">' + list.slice(0, shown).map(w => workItem(w, decisions.get(w.id), orgName)).join("") + '</ul>' : '<p class="small muted">В этом списке пусто.</p>') +
         (list.length > shown ? '<button type="button" class="btn btn-ghost" id="scienceMore">Показать ещё</button>' : '');
       bind(list);
     };
@@ -156,7 +161,10 @@ export function createSciencePage({ view, store }) {
     function bind(list) {
       view.querySelectorAll("[data-filter]").forEach(b => { b.onclick = () => { filter = b.dataset.filter; shown = PAGE; draw(); }; });
       view.querySelector("#scienceMore")?.addEventListener("click", () => { shown += PAGE; draw(); });
-      view.querySelector("#scienceAll")?.addEventListener("click", () => decide(list.filter(w => !decisions.has(w.id)), "confirmed"));
+      view.querySelector("#scienceAll")?.addEventListener("click", async () => {
+        await decide(list.filter(w => !decisions.has(w.id)), "confirmed");
+        if (filter === "undecided" && !filterWorks(works, decisions, filter).length) { filter = "confirmed"; draw(); }
+      });
       view.querySelector("#scienceChange").onclick = () => vFind(profile);
       view.querySelector("#scienceCsv").onclick = () => {
         const rows = works.filter(w => decisions.get(w.id)?.status === "confirmed");

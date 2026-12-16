@@ -43,7 +43,7 @@ export function initCabinet() {
       pendingRequest ||= requestLoginDestination(sessionStorage.getItem("core-request-after-login"));
       sessionStorage.removeItem("core-request-after-login");
     } catch {}
-    const destination = favorite ? "#favorites" : /^#grant\//.test(pendingGrant) ? pendingGrant : "#account";
+    const destination = favorite ? "#favorites" : /^#grant\//.test(pendingGrant) || pendingGrant === "#profile/science" ? pendingGrant : "#account";
     const returnToRequest = !favorite && pendingRequest;
     favorite = "";
     if (returnToRequest) location.href = returnToRequest;
@@ -124,6 +124,8 @@ export function initCabinet() {
       if (profile.userId) { profileRevision++; profile = { userId: null, status: "idle", data: null }; }
       if (hash === "#reset-password") { pages.vResetPassword(); return; }
       if (hash.startsWith("#grant/")) { try { sessionStorage.setItem("core-grant-after-login", hash); } catch {} }
+      // The research profile (and the h-index block's sign-up link #register/science) continues there after login.
+      if (hash === "#profile/science" || hash === "#register/science") { try { sessionStorage.setItem("core-grant-after-login", "#profile/science"); } catch {} }
       if (requestLoginDestination(hash)) { try { sessionStorage.setItem("core-request-after-login", hash); } catch {} }
       if (/^#(?:login|register)(?:\/|$)/.test(hash)) pages.vLogin(hash.startsWith("#register"));
       else go("#login");
