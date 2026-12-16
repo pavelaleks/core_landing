@@ -1,6 +1,7 @@
 // Scopus (Elsevier) for the signed-in scientist only: their Scopus h-index and which of their works are in Scopus.
 // Team decision of 16.12.2026 (changes ТЗ part 2, item 1). To stay within the Elsevier API terms as far as we can:
 // shown only to the scientist about themselves, never to visitors, never on the public profile, not stored beyond a 24-hour cache.
+import { hIndex } from "./h-index.js";
 // Secrets: SCOPUS_API_KEY (X-ELS-APIKey), optional SCOPUS_INSTTOKEN (X-ELS-Insttoken). Never in a URL or log.
 
 export const SCOPUS_PAGE = 25;
@@ -38,7 +39,10 @@ export function createScopusService({ get, cached }) {
     const direct = scopusAuthorId(authorId);
     if (direct) return direct;
     if (!orcid) throw Object.assign(new Error("scopus_needs_id"), { code: "scopus_needs_id", status: 400 });
-    const found = await get("content/search/author", { query: "ORCID(" + orcid + ")", field: "dc:identifier" });
+    let found;
+    // Author search needs an entitlement many keys lack; then the scientist enters their Scopus Author ID.
+    try { found = await get("content/search/author", { query: "ORCID(" + orcid + ")", field: "dc:identifier" }); }
+    catch (error) { if (error.code === "scopus_unauthorized") throw Object.assign(new Error("scopus_needs_id"), { code: "scopus_needs_id", status: 400 }); throw error; }
     const entry = found?.["search-results"]?.entry?.find(e => e["dc:identifier"]);
     const id = scopusAuthorId(entry?.["dc:identifier"]);
     if (!id) throw Object.assign(new Error("scopus_not_found"), { code: "scopus_not_found", status: 404 });
@@ -49,7 +53,10 @@ export function createScopusService({ get, cached }) {
     async profile(actor, { orcid, authorId }) {
       const id = await cached(actor, "scopus-author:" + (scopusAuthorId(authorId) || orcid || ""), () => findAuthor({ orcid, authorId }));
       return cached(actor, "scopus:" + id, async () => {
-        const metrics = await get("content/author/author_id/" + id, { view: "METRICS" });
+        // Author metrics need an entitlement; without it h-index is counted from the Scopus citations of the documents.
+        let metrics = null;
+        try { metrics = await get("content/author/author_id/" + id, { view: "METRICS" }); }
+        catch (error) { if (error.code !== "scopus_unauthorized") throw error; }
         const record = metrics?.["author-retrieval-response"]?.[0] || {};
         const core = record.coredata || {};
         const documents = [];
@@ -64,7 +71,8 @@ export function createScopusService({ get, cached }) {
         }
         return {
           author_id: id,
-          h_index: record["h-index"] != null ? Number(record["h-index"]) : null,
+          h_index: record["h-index"] != null ? Number(record["h-index"]) : hIndex(documents.map(d => d.cited_by_count)),
+          h_index_computed: record["h-index"] == null,
           documents_count: Number(core["document-count"] ?? documents.length),
           citations: Number(core["citation-count"] ?? documents.reduce((s, d) => s + d.cited_by_count, 0)),
           documents, truncated: total > documents.length,

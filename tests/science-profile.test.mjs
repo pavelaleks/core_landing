@@ -189,6 +189,8 @@ test("Scopus: author found by ORCID, metrics and documents paged, keys never in 
   assert.match(calls[0], /ORCID\(0000-0003-3680-1785\)/);
   assert.ok(calls.every(c => !/apikey|insttoken/i.test(c)));
   await assert.rejects(service.profile("u1", {}), e => e.code === "scopus_needs_id");
+  const denied = createScopusService({ get: async () => { throw Object.assign(new Error("x"), { code: "scopus_unauthorized" }); }, cached: (w, k, load) => load() });
+  await assert.rejects(denied.profile("u2", { orcid: "0000-0003-3680-1785" }), e => e.code === "scopus_needs_id");
 });
 
 test("Scopus marks works by DOI, stays in the cabinet and off the public page", async () => {
@@ -204,6 +206,7 @@ test("Scopus marks works by DOI, stays in the cabinet and off the public page", 
   const card = page.scopusCard({ status: "ready", data: { author_id: "57190000001", h_index: 6, documents_count: 30, citations: 435 }, onlyInScopus: m.onlyInScopus }, 12);
   assert.match(card, /h-index в Scopus/); assert.match(card, /видите только вы/); assert.match(card, /Only in Scopus/);
   assert.match(page.scopusCard({ status: "error", error: { code: "scopus_not_found" } }), /scopusIdForm/);
+  assert.match(page.scopusCard({ status: "ready", data: { author_id: "1", h_index: 3, h_index_computed: true, documents_count: 3, citations: 9 } }), /Посчитан по цитированиям/);
   const publicSql = fs.readFileSync(path.join(root, "supabase/migrations/20261218000000_scientist_profile.sql"), "utf8");
   for (const file of ["assets/scientist-page.js", "assets/hindex-widget.js"]) assert.doesNotMatch(fs.readFileSync(path.join(root, file), "utf8"), /scopus/i, file);
   assert.doesNotMatch(publicSql.slice(publicSql.indexOf("core_science.public_profile")), /scopus/i);

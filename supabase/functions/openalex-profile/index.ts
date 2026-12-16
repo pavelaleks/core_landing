@@ -53,7 +53,12 @@ async function scopus(path: string, params: Record<string, unknown> = {}) {
   try { response = await fetch(url, { headers, signal: AbortSignal.timeout(20000) }); } catch { response = null; }
   if (!response) throw scopusError(0);
   if (response.status === 404) return null;
-  if (!response.ok) throw scopusError(response.status);
+  if (!response.ok) {
+    // Path and Elsevier's own status text only; the key is in a header and never logged.
+    const detail = await response.text().then(t => t.slice(0, 300)).catch(() => "");
+    console.log("scopus", path, response.status, response.headers.get("X-ELS-Status") || "", detail);
+    throw Object.assign(scopusError(response.status), { detail: (path.split("/").slice(0, 3).join("/") + " " + response.status + " " + (response.headers.get("X-ELS-Status") || "") + " " + detail).slice(0, 300) });
+  }
   return response.json();
 }
 
@@ -121,8 +126,9 @@ Deno.serve(async request => {
     }
     return json(request, 400, { error: "unknown_action" });
   } catch (error) {
-    const e = error as { code?: string; status?: number };
+    const e = error as { code?: string; status?: number; detail?: string };
     console.log("openalex-profile", input.action, e.code || "error");
-    return json(request, e.status || 500, { error: e.code || "profile_unavailable" });
+    // Elsevier's refusal text (no key in it) goes back only for the signed-in scientist's own Scopus call.
+    return json(request, e.status || 500, { error: e.code || "profile_unavailable", ...(user && e.detail ? { detail: e.detail } : {}) });
   }
 });

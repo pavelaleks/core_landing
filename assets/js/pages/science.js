@@ -64,7 +64,8 @@ export function scopusCard(state, confirmedInScopus = null) {
   }
   const d = state.data;
   return head + '<dl class="rating-metrics">' +
-    '<div class="rating-metric"><dt>h-index в Scopus</dt><dd>' + (d.h_index ?? '—') + '</dd></div>' +
+    '<div class="rating-metric"><dt>h-index в Scopus</dt><dd>' + (d.h_index ?? '—') + '</dd>' +
+      (d.h_index_computed ? '<p class="small muted">Посчитан по цитированиям ваших документов в Scopus; в профиле Scopus может отличаться на 1–2.</p>' : '') + '</div>' +
     '<div class="rating-metric"><dt>Документов в Scopus</dt><dd>' + nf(d.documents_count) + '</dd>' +
       (confirmedInScopus != null ? '<p class="small muted">Из ваших подтверждённых работ в Scopus: ' + nf(confirmedInScopus) + '</p>' : '') + '</div>' +
     '<div class="rating-metric"><dt>Цитирований в Scopus</dt><dd>' + nf(d.citations) + '</dd></div></dl>' +
