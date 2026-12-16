@@ -88,7 +88,7 @@ META = {
         "title": {"en": "How CORE works — from a university archive to an API", "ru": "Как работает CORE — от архива вуза до API", "uz": "CORE qanday ishlaydi — universitet arxividan API gacha"},
         "desc": {"en": "The data path in five stages, three ways CORE works (catalog, provider, processor of open scholar data) and updates — for universities, AI companies, government and business.",
                  "ru": "Путь данных в пять этапов, три модели работы CORE (каталог, поставщик, обработчик открытых данных учёных) и обновления — для вузов, ИИ-компаний, госорганов и бизнеса.",
-                 "uz": "Besh bosqichdagi maʼlumotlar yoʻli, CORE ning uchta ish modeli (marketpleys, yetkazib beruvchi, olimlarning ochiq maʼlumotlarini qayta ishlovchi) va yangilanishlar — universitetlar, SI kompaniyalari, davlat idoralari va biznes uchun."},
+                 "uz": "Besh bosqichdagi maʼlumotlar yoʻli, CORE ning uchta ish modeli (katalog, yetkazib beruvchi, olimlarning ochiq maʼlumotlarini qayta ishlovchi) va yangilanishlar — universitetlar, SI kompaniyalari, davlat idoralari va biznes uchun."},
     },
     "pricing.html": {
         "title": {"en": "CORE — pricing", "ru": "CORE — цены", "uz": "CORE — narxlar"},

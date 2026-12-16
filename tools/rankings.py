@@ -1,6 +1,7 @@
 """Build both university rankings from the public catalog and the current registry."""
 from collections import Counter, defaultdict
 import json
+import re
 from pathlib import Path
 from string import Template
 from urllib.parse import quote
@@ -22,6 +23,8 @@ COUNTRIES = {
     "KZ": ("Kazakhstan", "Казахстан", "Qozogʻiston"), "KG": ("Kyrgyzstan", "Кыргызстан", "Qirgʻiziston"),
     "TJ": ("Tajikistan", "Таджикистан", "Tojikiston"), "UZ": ("Uzbekistan", "Узбекистан", "Oʻzbekiston"),
 }
+# Supplements of an article and titles that name nothing are not datasets of their own (same rule as the harvest).
+SUPPLEMENT = re.compile(r"^(additional file|supplementary|supplemental|supporting information|appendix)\b|^(data|dataset|fd data|raw data)$", re.I)
 SHORT_NAMES = {"UNI-KZ-0098": "КазНУ", "UNI-KZ-0070": "ЕНУ", "UNI-UZ-0132": "НУУз", "UNI-UZ-0180": "УрГУ"}
 
 
@@ -44,6 +47,10 @@ def collect(universities, records, works_date):
     for row in {r["id"]: r for r in records}.values():
         uid = row.get("organization_id")
         if uid not in registry or row.get("publication_status") != "published" or row.get("kind") != "open":
+            continue
+        title = row.get("title")
+        title = (title.get("en") or next(iter(title.values()), "")) if isinstance(title, dict) else (title or "")
+        if SUPPLEMENT.search(title.strip()):
             continue
         total[uid] += 1
         if row.get("category"):
@@ -108,7 +115,8 @@ def render(snapshot, lang, uz, *, full, explain_basis=False):
     def source(label, date):
         return esc(label) + (f' · <time datetime="{esc(date)}">{esc(date)}</time>' if date else "")
 
-    back = (f'<a data-back class="rank-back" href="researchers.html#rankings">← {t("Home", "На главную", "Bosh sahifaga")}</a>' if full else "")
+    back = (f'<a data-back class="rank-back" href="researchers.html#rankings">← {t("For researchers", "Для учёных", "Olimlar uchun")}</a>' if full else "")
+    method = method_block(t, snapshot) if full else ""
     scope = t("Kazakhstan, Kyrgyzstan, Tajikistan and Uzbekistan", "Казахстан, Кыргызстан, Таджикистан и Узбекистан", "Qozogʻiston, Qirgʻiziston, Tojikiston va Oʻzbekiston")
     if explain_basis:
         scope += ". " + t("Two rankings: by the number of open datasets and by the number of research works.",
@@ -126,5 +134,43 @@ def render(snapshot, lang, uz, *, full, explain_basis=False):
         rows="".join(rows) or f'<tr><td colspan="3">{empty}</td></tr>',
         open_source=source(t("Source — CORE catalog", "Источник — каталог CORE", "Manba — CORE katalogi"), snapshot["open_date"]),
         works_source=source(t("Source — OpenAlex", "Источник — OpenAlex", "Manba — OpenAlex"), snapshot["works_date"]),
-        actions=actions, of=t("of", "из", "/"), payload=payload,
+        actions=actions, of=t("of", "из", "/"), payload=payload, method=method,
     )
+
+
+def method_block(t, snapshot):
+    """How both rankings are counted: what goes in, what is left out, the cut-off date, how to report an error."""
+    items = [
+        t("<b>Open data.</b> Published open datasets in the CORE catalog with at least one author affiliated with the university. "
+          "Affiliations come from the repository record (DataCite, matched by the university's ROR identifier) or from OpenAlex. "
+          "Data about the region by outside authors is not counted.",
+          "<b>Открытые данные.</b> Опубликованные открытые наборы в каталоге CORE, у которых хотя бы один автор указал этот вуз. "
+          "Аффилиация берётся из записи репозитория (DataCite, по идентификатору ROR вуза) или из OpenAlex. "
+          "Данные о регионе от авторов из других стран не засчитываются.",
+          "<b>Ochiq maʼlumotlar.</b> CORE katalogidagi eʼlon qilingan ochiq toʻplamlar, ularning kamida bitta muallifi shu universitetni koʻrsatgan. "
+          "Affiliatsiya repozitoriy yozuvidan (DataCite, universitetning ROR identifikatori boʻyicha) yoki OpenAlex dan olinadi. "
+          "Boshqa mamlakatlar mualliflarining mintaqa haqidagi maʼlumotlari hisobga olinmaydi."),
+        t("What is left out: supplements of an article (“Additional file…”, “Supplementary…”), records with no real title, older versions of the same dataset. "
+          "A dataset with authors from several universities is currently credited to one of them; crediting every university is planned.",
+          "Не засчитываются: приложения к статьям («Additional file…», «Supplementary…»), записи без осмысленного названия, старые версии того же набора. "
+          "Набор с авторами из нескольких вузов сейчас засчитывается одному из них; засчитывать всем вузам мы планируем.",
+          "Hisobga olinmaydi: maqolalarga ilovalar («Additional file…», «Supplementary…»), mazmunli nomi yoʻq yozuvlar, shu toʻplamning eski versiyalari. "
+          "Bir necha universitet mualliflari boʻlgan toʻplam hozircha ulardan biriga hisoblanadi; barchasiga hisoblash rejalashtirilgan."),
+        t("<b>Research works.</b> The number of works of the institution in OpenAlex, all years and all types (articles, books, theses, datasets). "
+          "This is OpenAlex coverage, not an official count; Scopus and Web of Science give other numbers.",
+          "<b>Научные работы.</b> Число работ организации в OpenAlex за все годы, всех типов (статьи, книги, диссертации, наборы данных). "
+          "Это охват OpenAlex, а не официальный учёт; в Scopus и Web of Science числа другие.",
+          "<b>Ilmiy ishlar.</b> Tashkilotning OpenAlex dagi ishlari soni, barcha yillar va barcha turlar (maqolalar, kitoblar, dissertatsiyalar, maʼlumotlar toʻplamlari). "
+          "Bu OpenAlex qamrovi, rasmiy hisob emas; Scopus va Web of Science da raqamlar boshqacha."),
+        t("Equal values share a place. Universities with no open datasets are not listed in the open-data ranking. "
+          "Cut-off dates are shown under each table.",
+          "Одинаковые значения делят одно место. Вузы без открытых наборов в рейтинг открытых данных не попадают. "
+          "Дата среза указана под каждой таблицей.",
+          "Bir xil qiymatlar bitta oʻrinni boʻlishadi. Ochiq toʻplamlari yoʻq universitetlar ochiq maʼlumotlar reytingiga kirmaydi. "
+          "Maʼlumotlar sanasi har bir jadval ostida koʻrsatilgan."),
+        t('Wrong name, a missing dataset or a dataset credited to the wrong university? <a href="researchers.html#contact">Tell us</a> and we will correct it.',
+          'Неверное название, пропущен набор или он засчитан не тому вузу? <a href="researchers.html#contact">Напишите нам</a>, исправим.',
+          'Nomi notoʻgʻri, toʻplam tushib qolgan yoki boshqa universitetga hisoblangan? <a href="researchers.html#contact">Bizga yozing</a>, tuzatamiz.'),
+    ]
+    return ('<details class="rank-method"><summary>' + t("How the rankings are counted", "Как считаются рейтинги", "Reytinglar qanday hisoblanadi")
+            + "</summary><ul>" + "".join("<li>" + item + "</li>" for item in items) + "</ul></details>")

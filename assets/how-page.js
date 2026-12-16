@@ -10,12 +10,12 @@
   /* ---------- three ways CORE works ---------- */
   var MODELS = {
     uni: {
-      tag: tr("Marketplace", "Маркетплейс", "Marketpleys"),
+      tag: tr("Catalog", "Каталог", "Katalog"),
       name: tr("A university's own data", "Данные вуза", "Universitet maʼlumotlari"),
-      line: tr("The university owns the data; CORE is the platform: catalog, contracts, payments, delivery.",
-               "Данные принадлежат вузу, CORE — площадка: каталог, договоры, оплата, доставка.",
-               "Maʼlumotlar universitetga tegishli, CORE — maydoncha: katalog, shartnomalar, toʻlov, yetkazib berish."),
-      money: tr("University: 70% if the data is ready · 40–50% if CORE prepares it", "Вузу: 70%, если данные готовы · 40–50%, если готовит CORE", "Universitetga: maʼlumotlar tayyor boʻlsa 70% · CORE tayyorlasa 40–50%"),
+      line: tr("The university owns the data; CORE keeps the catalog, the agreements and access requests.",
+               "Данные принадлежат вузу, CORE ведёт каталог, соглашения и запросы доступа.",
+               "Maʼlumotlar universitetga tegishli, CORE katalog, kelishuvlar va kirish soʻrovlarini yuritadi."),
+      money: tr("Set in the pilot agreement with the university; open datasets stay free", "Определяются в соглашении о пилоте с вузом; открытые наборы остаются бесплатными", "Universitet bilan pilot kelishuvida belgilanadi; ochiq toʻplamlar bepul qoladi"),
       owner: tr("University", "Вуз", "Universitet"), prep: tr("University or CORE", "Вуз или CORE", "Universitet yoki CORE"),
       ex: tr("A department's field observations, a speech archive, a clinic's records", "Полевые наблюдения кафедры, архив записей речи, записи клиники", "Kafedraning dala kuzatuvlari, nutq yozuvlari arxivi, klinika yozuvlari")
     },
@@ -35,7 +35,7 @@
       line: tr("Datasets scholars have already published openly; a partner university entrusts CORE with preparing them. The original stays free; we add the preparation.",
                "Наборы, которые учёные уже опубликовали открыто; вуз-партнёр поручает CORE их подготовку. Оригинал остаётся бесплатным — мы добавляем подготовку.",
                "Olimlar allaqachon ochiq eʼlon qilgan toʻplamlar; hamkor universitet ularni tayyorlashni CORE ga topshiradi. Asl nusxa bepul qoladi — biz tayyorlashni qoʻshamiz."),
-      money: tr("University: a share under the partner agreement (40–50%) · authors always credited", "Вузу: доля по договору партнёрства (40–50%) · авторы всегда указаны", "Universitetga: hamkorlik shartnomasi boʻyicha ulush (40–50%) · mualliflar doimo koʻrsatiladi"),
+      money: tr("The original stays free; preparation is set in the partner agreement · authors always credited", "Оригинал бесплатен; подготовка — по соглашению с вузом-партнёром · авторы всегда указаны", "Asl nusxa bepul; tayyorlash — hamkor universitet bilan kelishuv boʻyicha · mualliflar doimo koʻrsatiladi"),
       owner: tr("Authors and university; open licence", "Авторы и вуз; открытая лицензия", "Mualliflar va universitet; ochiq litsenziya"), prep: tr("CORE", "CORE", "CORE"),
       ex: tr("The KazNMU COVID-19 cohort, a Gulistan insurance survey, Uzbek geography terms", "Когорта COVID-19 КазНМУ, опрос о страховании из Гулистана, термины географии", "QMTU COVID-19 kogortasi, Gulistondagi sugʻurta soʻrovi, geografiya terminlari")
     }
@@ -64,16 +64,16 @@
       out: tr("A package: data, field descriptions, quality report, licence, Croissant metadata", "Пакет: данные, описание полей, отчёт о качестве, лицензия, метаданные Croissant", "Paket: maʼlumotlar, maydonlar tavsifi, sifat hisoboti, litsenziya, Croissant metamaʼlumotlari") },
     { key: "access", icon: "04", title: tr("Access", "Доступ", "Kirish"),
       what: {
-        uni: tr("The catalog shows only the datasheet. A buyer requests access; the university approves each buyer; a licence is signed.", "В каталоге виден только паспорт. Покупатель запрашивает доступ, вуз одобряет каждого покупателя, подписывается лицензия.", "Katalogda faqat pasport koʻrinadi. Xaridor kirishni soʻraydi, universitet har bir xaridorni tasdiqlaydi, litsenziya imzolanadi."),
-        core: tr("The client receives the data under the contract; CORE's own databases are sold by export or subscription.", "Заказчик получает данные по договору; собственные базы CORE продаются выгрузкой или подпиской.", "Buyurtmachi maʼlumotlarni shartnoma boʻyicha oladi; CORE ning oʻz bazalari eksport yoki obuna orqali sotiladi."),
+        uni: tr("The catalog shows only the datasheet. A user requests access; the university approves each request; an agreement is signed.", "В каталоге виден только паспорт. Пользователь запрашивает доступ, вуз одобряет каждый запрос, подписывается соглашение.", "Katalogda faqat pasport koʻrinadi. Foydalanuvchi kirishni soʻraydi, universitet har bir soʻrovni tasdiqlaydi, kelishuv imzolanadi."),
+        core: tr("The client receives the data under the contract; CORE's own databases are available as an export or subscription by agreement.", "Заказчик получает данные по договору; собственные базы CORE — выгрузкой или подпиской по договору.", "Buyurtmachi maʼlumotlarni shartnoma boʻyicha oladi; CORE ning oʻz bazalari — shartnoma boʻyicha eksport yoki obuna orqali."),
         open: tr("The prepared version is licensed with attribution; the original remains free where its authors published it.", "Подготовленная версия лицензируется с указанием авторов; оригинал остаётся бесплатным там, где его опубликовали авторы.", "Tayyorlangan versiya mualliflar koʻrsatilgan holda litsenziyalanadi; asl nusxa mualliflar eʼlon qilgan joyda bepul qoladi.")
       },
       out: tr("API key, files (CSV, Parquet, JSONL), a private Hugging Face repo or S3", "Ключ API, файлы (CSV, Parquet, JSONL), приватный репозиторий Hugging Face или S3", "API kaliti, fayllar (CSV, Parquet, JSONL), maxfiy Hugging Face repozitoriysi yoki S3") },
     { key: "update", icon: "05", title: tr("Updates", "Обновления", "Yangilanishlar"),
       what: {
-        all: tr("New records and corrections arrive as new versions with a change log. API addresses stay the same; subscribers get updates automatically. The university receives a report on who bought its data and what it earned.", "Новые записи и исправления выходят новыми версиями с журналом изменений. Адреса API не меняются, подписчики получают обновления автоматически. Вуз получает отчёт: кто купил его данные и сколько он заработал.", "Yangi yozuvlar va tuzatishlar oʻzgarishlar jurnali bilan yangi versiyalar sifatida chiqadi. API manzillari oʻzgarmaydi, obunachilar yangilanishlarni avtomatik oladi. Universitet hisobot oladi: maʼlumotlarini kim sotib oldi va qancha ishlab oldi.")
+        all: tr("New records and corrections arrive as new versions with a change log. API addresses stay the same; subscribers get updates automatically. The university receives a report on who used its data and for what.", "Новые записи и исправления выходят новыми версиями с журналом изменений. Адреса API не меняются, подписчики получают обновления автоматически. Вуз получает отчёт: кто и для чего получил доступ к его данным.", "Yangi yozuvlar va tuzatishlar oʻzgarishlar jurnali bilan yangi versiyalar sifatida chiqadi. API manzillari oʻzgarmaydi, obunachilar yangilanishlarni avtomatik oladi. Universitet hisobot oladi: maʼlumotlariga kim va nima uchun kirish olgan.")
       },
-      out: tr("Versions, change log, revenue report", "Версии, журнал изменений, отчёт о доходе", "Versiyalar, oʻzgarishlar jurnali, daromad hisoboti") }
+      out: tr("Versions, change log, usage report", "Версии, журнал изменений, отчёт об использовании", "Versiyalar, oʻzgarishlar jurnali, foydalanish hisoboti") }
   ];
 
   /* ---------- four viewpoints: one line per stage ---------- */
@@ -82,8 +82,8 @@
       tr("You choose what to offer; nothing leaves without your decision.", "Вы выбираете, что предлагать; без вашего решения ничего не уходит.", "Nimani taklif qilishni siz tanlaysiz; qaroringizsiz hech narsa chiqmaydi."),
       tr("You appoint one person and sign the rights confirmation. Uploading costs nothing.", "Вы назначаете одного сотрудника и подписываете подтверждение прав. Загрузка бесплатна.", "Siz bitta xodimni tayinlaysiz va huquqlar tasdigʻini imzolaysiz. Yuklash bepul."),
       tr("Your experts review the annotation and are named in the datasheet.", "Ваши эксперты проверяют разметку и указаны в паспорте набора.", "Ekspertlaringiz belgilashni tekshiradi va toʻplam pasportida koʻrsatiladi."),
-      tr("You approve every buyer and can stop new sales at any time.", "Вы одобряете каждого покупателя и можете в любой момент остановить новые продажи.", "Har bir xaridorni siz tasdiqlaysiz va istalgan vaqtda yangi sotuvlarni toʻxtata olasiz."),
-      tr("You get a revenue report and your share; updates bring repeat income.", "Вы получаете отчёт и свою долю дохода; обновления дают повторный доход.", "Hisobot va daromad ulushingizni olasiz; yangilanishlar takroriy daromad keltiradi.")] },
+      tr("You approve every access request and can close new access at any time.", "Вы одобряете каждый запрос доступа и можете в любой момент закрыть новый доступ.", "Har bir kirish soʻrovini siz tasdiqlaysiz va istalgan vaqtda yangi kirishni yopa olasiz."),
+      tr("You get a usage report; any payment terms are set in the pilot agreement.", "Вы получаете отчёт об использовании; условия оплаты, если они есть, — в соглашении о пилоте.", "Foydalanish hisobotini olasiz; toʻlov shartlari, agar boʻlsa, — pilot kelishuvida.")] },
     ai: { name: tr("AI company", "ИИ-компания", "SI kompaniyasi"), lines: [
       tr("Regional knowledge and local-language data that is not on the open web.", "Знания о регионе и данные на местных языках, которых нет в открытом интернете.", "Ochiq internetda yoʻq mintaqa haqidagi bilimlar va mahalliy tillardagi maʼlumotlar."),
       tr("Every dataset has a documented chain of rights from the university.", "У каждого набора — подтверждённая цепочка прав от вуза.", "Har bir toʻplamda universitetdan kelgan tasdiqlangan huquqlar zanjiri bor."),
@@ -97,7 +97,7 @@
       tr("Delivery under a contract or tender; aggregated data by region.", "Поставка по договору или тендеру; сводные данные по регионам.", "Shartnoma yoki tender boʻyicha yetkazib berish; hududlar boʻyicha umumlashtirilgan maʼlumotlar."),
       tr("Regular updates for monitoring programmes.", "Регулярные обновления для мониторинга программ.", "Dasturlarni monitoring qilish uchun muntazam yangilanishlar.")] },
     biz: { name: tr("Business", "Бизнес", "Biznes"), lines: [
-      tr("Registries, regional data and surveys you cannot buy elsewhere in the region.", "Справочники, данные по регионам и опросы, которые в регионе больше негде купить.", "Mintaqada boshqa joyda sotib olib boʻlmaydigan maʼlumotnomalar, hududlar boʻyicha maʼlumotlar va soʻrovlar."),
+      tr("Registries, regional data and surveys that are hard to find elsewhere in the region.", "Справочники, данные по регионам и опросы, которые в регионе трудно найти в другом месте.", "Mintaqada boshqa joyda topish qiyin boʻlgan maʼlumotnomalar, hududlar boʻyicha maʼlumotlar va soʻrovlar."),
       tr("A clear contract; for a survey — sample, regions and timing agreed up front.", "Понятный договор; для опроса — выборка, регионы и сроки согласуются заранее.", "Tushunarli shartnoma; soʻrov uchun — tanlanma, hududlar va muddatlar oldindan kelishiladi."),
       tr("Every record has a source and an update date; one region code across countries.", "У каждой записи — источник и дата обновления; один код региона во всех странах.", "Har bir yozuvda manba va yangilanish sanasi bor; barcha mamlakatlarda bitta hudud kodi."),
       tr("An Excel/CSV export, a subscription, an API or a ready report.", "Выгрузка в Excel/CSV, подписка, API или готовый отчёт.", "Excel/CSV eksporti, obuna, API yoki tayyor hisobot."),
@@ -112,7 +112,7 @@
     what: tr("What happens", "Что происходит", "Nima sodir boʻladi"),
     out: tr("Result", "Результат", "Natija"),
     you: tr("For you", "Для вас", "Siz uchun"),
-    owner: tr("Owner", "Владелец", "Egasi"), prep: tr("Who prepares", "Кто готовит", "Kim tayyorlaydi"), money: tr("Money", "Деньги", "Pul"), ex: tr("Examples", "Примеры", "Misollar")
+    owner: tr("Owner", "Владелец", "Egasi"), prep: tr("Who prepares", "Кто готовит", "Kim tayyorlaydi"), money: tr("Terms", "Условия", "Shartlar"), ex: tr("Examples", "Примеры", "Misollar")
   };
 
   var state = { model: "uni", role: "uni", stage: 0, timer: null };

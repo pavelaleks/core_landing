@@ -50,3 +50,7 @@
 @media (max-width: 760px) { .scientist-table { display: block; overflow-x: auto; table-layout: auto; } .scientist-table :is(th, td):nth-child(n+4) { width: auto; } }
 .scientist-table td:last-child { font-size: 14px; font-weight: 400; color: var(--muted); width: 120px; }
 .scientist-table td:nth-child(6) { font-weight: 600; color: var(--teal-d); }
+.rank-method { margin-top: 24px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 15px; line-height: 1.55; }
+.rank-method summary { cursor: pointer; font-weight: 600; color: var(--teal-d); }
+.rank-method ul { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+.rank-method a { color: var(--teal-d); text-decoration: underline; }
