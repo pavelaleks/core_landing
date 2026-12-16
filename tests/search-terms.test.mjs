@@ -32,6 +32,25 @@ test("Uzbek in any spelling and Russian go to the meaning search in English", as
   assert.equal(expandQuery("климат").semantic, "climate", "stems stay out of the model text");
 });
 
+test("short keys do not catch unrelated words (Kazakh, Russian, Uzbek)", async () => {
+  const { expandQuery } = await load("assets/js/lib/search-terms.js");
+  const same = ["картоп", "аралар", "водитель", "рекомендации", "морфология", "детектор", "фермент", "rasmiy", "қоры"];
+  for (const q of same) assert.equal(expandQuery(q).semantic, q, q);
+  assert.equal(expandQuery("картофель").semantic, "potato", "the longest key wins");
+  for (const [q, en] of [["карта", "map"], ["картах", "map"], ["вода", "water"], ["водные", "water"], ["река", "river"], ["море", "sea"],
+    ["Аральское море", "aral sea"], ["дети", "children"], ["фермеры", "farm"], ["rasmlar", "image"], ["qorli", "snow"]]) {
+    assert.equal(expandQuery(q).semantic, en, q);
+  }
+});
+
+test("phrases are translated as a whole", async () => {
+  const { expandQuery } = await load("assets/js/lib/search-terms.js");
+  for (const q of ["yomg'ir chuvalchanglari", "дождевые черви"]) assert.equal(expandQuery(q).semantic, "earthworm", q);
+  assert.equal(expandQuery("havo ifloslanishi").semantic, "air pollution");
+  assert.equal(expandQuery("havo sifati").semantic, "air quality");
+  assert.equal(expandQuery("ob-havo").semantic, "weather");
+});
+
 test("word search alternatives keep the typed word and add English stems", async () => {
   const { expandQuery } = await load("assets/js/lib/search-terms.js");
   const [group] = expandQuery("климат").groups;
