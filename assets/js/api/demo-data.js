@@ -2,11 +2,6 @@
 export var INVITE = "CORE-MVP";
 export var STEPS = ["Получен", "Проверка прав", "Проверка персональных данных", "Разметка и описание", "В каталоге"];
 export var DS_UNI = { "uzbek-geography-terms": "UNI-UZ-0180", "insurance-literacy-syrdarya": "UNI-UZ-0017", "covid-almaty-cohort": "UNI-KZ-0094" };
-export var PRICE = {
-  "uzbek-geography-terms": "от $3 000 за корпус в год",
-  "insurance-literacy-syrdarya": "от $1 500 за отчёт · от $3 000 за набор в год",
-  "covid-almaty-cohort": "от $3 000 за набор в год",
-};
 export var BA = {
   "uzbek-geography-terms": [
     ["oʻrmon / o'rmon / o‘rmon — три написания", "oʻrmon — одно стандартное"],

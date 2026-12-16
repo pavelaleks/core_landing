@@ -1,35 +1,26 @@
 import { TABLE, EXAMPLES } from "../api/demo-data.js";
-import { apiBase, fetchDatasetRows } from "../api/datasets.js";
+import { apiBase, fetchDatasetSample } from "../api/datasets.js";
 import { loadDuck, ensureTable, isDuckLoaded } from "../api/sql.js";
-import { esc, nf, toast } from "../ui/format.js";
-export function createDatasetApi({ store, myReq }) {
-  function apiKey(r) {
-    var s = r.id + "|" + r.org, h = 2166136261;
-    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return "core_demo_" + (h >>> 0).toString(16) + r.id.replace(/\D/g, "");
-  }
-
+import { esc, nf } from "../ui/format.js";
+export function createDatasetApi() {
   function apiSection(d) {
-    var S = store.s;
-    var r = S.user.role === "buyer" ? myReq(d.slug) : null;
-    if (!r || r.status !== "approved") return "";
-    var key = apiKey(r), base = apiBase(), t = TABLE[d.slug];
-    var curl = 'curl -H "X-Core-Key: ' + key + '" \\\n  ' + base + "datasets/" + d.slug + "/rows-1.json";
-    var py = 'import requests\n\nBASE = "' + base + '"\nH = {"X-Core-Key": "' + key + '"}\n\nmeta = requests.get(BASE + "datasets/' + d.slug + '/index.json", headers=H).json()\nrows = [row for page in meta["links"]["rows"]\n        for row in requests.get(BASE + "datasets/' + d.slug + '/" + page, headers=H).json()["rows"]]\nprint(len(rows), "rows")';
-    var js = 'const BASE = "' + base + '";\nconst H = { "X-Core-Key": "' + key + '" };\nconst meta = await fetch(BASE + "datasets/' + d.slug + '/index.json", { headers: H }).then(r => r.json());\nconst page1 = await fetch(BASE + "datasets/' + d.slug + '/rows-1.json", { headers: H }).then(r => r.json());';
+    if (d.withheld) return "";
+    var base = apiBase(), t = TABLE[d.slug];
+    var curl = "curl " + base + "datasets/" + d.slug + "/sample.json";
+    var py = 'import requests\n\nBASE = "' + base + '"\n\nmeta = requests.get(BASE + "datasets/' + d.slug + '/index.json").json()\nsample = requests.get(BASE + "datasets/' + d.slug + '/sample.json").json()\nprint(len(sample["rows"]), "of", meta["rows"], "rows; full data:", meta["source"])';
+    var js = 'const BASE = "' + base + '";\nconst meta = await fetch(BASE + "datasets/' + d.slug + '/index.json").then(r => r.json());\nconst sample = await fetch(BASE + "datasets/' + d.slug + '/sample.json").then(r => r.json());';
     var ex = EXAMPLES[d.slug] || [];
-    return '<section class="api card" id="api"><span class="kicker">Демо-API</span>' +
-      '<div class="api-key"><span class="muted small">Демонстрационный ключ</span><code id="apiKey">' + key + '</code><button class="btn btn-ghost btn-sm" data-copy="apiKey">Скопировать</button></div>' +
-      '<p class="small muted">Примеры показывают, как передать ключ в заголовке X-Core-Key. В демо запрос читает опубликованный JSON-файл, проверка ключа отключена.</p>' +
-      '<div class="api-eps"><div><span class="mono">GET</span> datasets/' + d.slug + '/index.json <span class="muted">— описание, число строк, ссылки</span></div>' +
+    return '<section class="api card" id="api"><span class="kicker">Открытый API</span>' +
+      '<p class="small muted">Ключ не нужен. API отдаёт описание, поля и образец до 50 строк. Полные данные опубликованы авторами: <a href="https://doi.org/' + esc(d.doi) + '" target="_blank" rel="noopener">первоисточник ↗</a>.</p>' +
+      '<div class="api-eps"><div><span class="mono">GET</span> datasets/' + d.slug + '/index.json <span class="muted">— описание, число строк, ссылка на первоисточник</span></div>' +
       '<div><span class="mono">GET</span> datasets/' + d.slug + '/fields.json <span class="muted">— поля, коды стандартов, подписи на 3 языках</span></div>' +
-      '<div><span class="mono">GET</span> datasets/' + d.slug + '/rows-{n}.json <span class="muted">— данные, по 500 строк</span></div></div>' +
+      '<div><span class="mono">GET</span> datasets/' + d.slug + '/sample.json <span class="muted">— образец, до 50 строк</span></div></div>' +
       '<div class="api-tabs" role="tablist"><button class="on" data-snip="s-curl">curl</button><button data-snip="s-py">Python</button><button data-snip="s-js">JavaScript</button><button data-snip="s-agent">ИИ-агент</button></div>' +
       '<pre class="snip" id="s-curl">' + esc(curl) + '</pre><pre class="snip" id="s-py" hidden>' + esc(py) + '</pre><pre class="snip" id="s-js" hidden>' + esc(js) + "</pre>" +
-      '<div class="snip" id="s-agent" hidden><p class="small">Дайте агенту описание API в формате OpenAPI — он сам найдёт наборы, поля и страницы с данными. Подходит для GPT Actions, LangChain, LlamaIndex и MCP-адаптеров OpenAPI.</p>' +
+      '<div class="snip" id="s-agent" hidden><p class="small">Дайте агенту описание API в формате OpenAPI — он сам найдёт наборы, поля и образцы. Подходит для GPT Actions, LangChain, LlamaIndex и MCP-адаптеров OpenAPI.</p>' +
       '<a class="mvp-link small" href="' + base + 'openapi.json" target="_blank" rel="noopener">' + esc(base) + "openapi.json</a></div>" +
       '<div class="api-try"><button class="btn btn-ghost btn-sm" id="tryApi">Выполнить запрос</button><span class="small muted" id="tryNote"></span></div><pre class="snip" id="tryOut" hidden></pre>' +
-      '<h3 style="margin-top:22px">Запросы SQL прямо в браузере</h3><p class="small muted" style="margin-bottom:10px">Таблица <code>' + t + "</code> — все " + nf(d.rows) + " строк. Запрос выполняется у вас в браузере (DuckDB), ничего не отправляется на сервер.</p>" +
+      '<h3 style="margin-top:22px">Запросы SQL прямо в браузере</h3><p class="small muted" style="margin-bottom:10px">Таблица <code>' + t + "</code> — образец: " + nf(d.sample_rows) + " из " + nf(d.rows) + " строк. Запрос выполняется у вас в браузере (DuckDB), ничего не отправляется на сервер.</p>" +
       '<div class="sql-ex">' + ex.map(function (e, i) { return '<button class="pill" data-ex="' + i + '">' + esc(e[0]) + "</button>"; }).join("") + "</div>" +
       '<textarea id="sql" class="sql" spellcheck="false">' + esc(ex.length ? ex[0][1] : "SELECT * FROM " + t + " LIMIT 10") + "</textarea>" +
       '<div class="api-try"><button class="btn btn-teal btn-sm" id="runSql">Выполнить SQL</button><span class="small muted" id="sqlNote"></span></div><div id="sqlOut"></div></section>';
@@ -50,18 +41,14 @@ export function createDatasetApi({ store, myReq }) {
         Array.prototype.forEach.call(sec.querySelectorAll("[data-snip]"), function (x) { x.classList.toggle("on", x === b); document.getElementById(x.getAttribute("data-snip")).hidden = x !== b; });
       };
     });
-    sec.querySelector("[data-copy]").onclick = function () {
-      var k = document.getElementById("apiKey").textContent;
-      (navigator.clipboard ? navigator.clipboard.writeText(k) : Promise.reject()).then(function () { toast("Ключ скопирован"); }, function () { toast(k); });
-    };
     document.getElementById("tryApi").onclick = function () {
       var out = document.getElementById("tryOut"), note = document.getElementById("tryNote"), t0 = performance.now();
-      var url = apiBase() + "datasets/" + d.slug + "/rows-1.json";
+      var url = apiBase() + "datasets/" + d.slug + "/sample.json";
       note.textContent = "GET " + url;
-      fetchDatasetRows(d.slug, apiKey(myReq(d.slug))).then(function (j) {
-        var shown = { dataset: j.dataset, page: j.page, pages: j.pages, rows_total: j.rows_total, rows: j.rows.slice(0, 2), "…": (j.rows.length - 2) + " more rows on this page" };
+      fetchDatasetSample(d.slug).then(function (j) {
+        var shown = { dataset: j.dataset, sample: j.sample, rows_total: j.rows_total, rows: j.rows.slice(0, 2), "…": (j.rows.length - 2) + " more sample rows" };
         out.textContent = JSON.stringify(shown, null, 2); out.hidden = false;
-        note.textContent = "200 OK · " + Math.round(performance.now() - t0) + " мс · " + j.rows.length + " строк на странице";
+        note.textContent = "200 OK · " + Math.round(performance.now() - t0) + " мс · образец " + j.rows.length + " строк";
       }).catch(function () { note.textContent = "Не удалось выполнить запрос"; });
     };
     var ex = EXAMPLES[d.slug] || [];

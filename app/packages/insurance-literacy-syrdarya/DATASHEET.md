@@ -41,7 +41,7 @@
 | missing | Incl4 | 1 missing value(s), left blank |
 
 ## Files
-- `data/insurance_survey_syrdarya.csv` — the data, UTF-8 CSV
+- `data/sample.csv` — the data, UTF-8 CSV
 - `codebook.csv` — every variable with type, values and labels in English, Russian and Uzbek
 - `croissant.json` — machine-readable metadata (MLCommons Croissant 1.0)
 - `LICENSE.txt` — licence and how to cite
@@ -54,3 +54,6 @@ Annotations marked "CORE draft" have not yet been reviewed by an expert of the u
 ## Cite
 Eshpulatov, Dostonbek; Xaydarova, Durdona; Ismoilova, Muyassar; Berdiyev, Gayrat; Sherbekova, Kamola (2026). Determinants of Insurance Inclusion in an Emerging Market — Survey Data from the Syrdarya Region, Uzbekistan (n = 353). Zenodo. https://doi.org/10.5281/zenodo.21217677
 Prepared by CORE (core_landing), 2026.
+
+## Sample only
+This package contains the first 50 of 353 rows. The full data are published by the authors: https://doi.org/10.5281/zenodo.21217677 (CC BY 4.0).

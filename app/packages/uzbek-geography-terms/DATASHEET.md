@@ -28,7 +28,7 @@
 | added | term_ru, term_en, category | Russian and English equivalents and a subject category for the 320 most frequent terms (they cover 95% of term occurrences); status: draft awaiting review by a geographer |
 
 ## Files
-- `data/uzbek_geography_terms.csv` — the data, UTF-8 CSV
+- `data/sample.csv` — the data, UTF-8 CSV
 - `codebook.csv` — every variable with type, values and labels in English, Russian and Uzbek
 - `croissant.json` — machine-readable metadata (MLCommons Croissant 1.0)
 - `LICENSE.txt` — licence and how to cite
@@ -41,3 +41,6 @@ Annotations marked "CORE draft" have not yet been reviewed by an expert of the u
 ## Cite
 Matsaidova, Sayyora; Sattarova, Sapura; Ortiqova, Iqbol; Khamraeva, Nargiza; Tajibayeva, Xurshida; Jurayev, Erali; Kurbanazarov, Baxtibek (2026). Dataset of Uzbek Educational Geography Terminology from School and University Corpora. Zenodo. https://doi.org/10.5281/zenodo.22892341
 Prepared by CORE (core_landing), 2026.
+
+## Sample only
+This package contains the first 50 of 1,196 rows. The full data are published by the authors: https://doi.org/10.5281/zenodo.22892341 (CC BY 4.0).

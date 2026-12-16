@@ -65,7 +65,7 @@ function table(headers, rows) {
 export function preparedApiExample(d, lang = "ru") {
   const endpoint = new URL("datasets/" + encodeURIComponent(d.slug) + "/index.json", apiBase());
   const caption = { en: "Response excerpt", ru: "Фрагмент ответа", uz: "Javobdan parcha" }[lang];
-  const excerpt = { slug: d.slug, rows: d.rows, fields: d.columns };
+  const excerpt = { slug: d.slug, rows: d.rows, sample_rows: d.sample_rows, fields: d.columns, source: "https://doi.org/" + d.doi };
   return '<pre class="sheet-code">GET ' + esc(endpoint.pathname) + '</pre><p class="sheet-caption">' + caption +
     '</p><pre class="sheet-code">' + esc(JSON.stringify(excerpt, null, 2)) + '</pre>';
 }

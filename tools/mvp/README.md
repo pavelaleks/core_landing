@@ -14,8 +14,9 @@ python3 -I tools/mvp/terms_stage1.py $R/21704211 out/terms_stage1.json          
 python3 -I tools/mvp/terms_build.py out/terms_stage1.json data-src/mvp/terms_gloss.tsv out/terms
 python3 -I tools/mvp/insurance.py $R/21217676/Smart_data_Cleaned2.xlsx out/insurance
 python3 -I tools/mvp/covid.py $R/23608061 out/covid
-python3 -I tools/mvp/package.py out $R app/packages                              # zip + datasheet + Croissant
-python3 -I tools/mvp/build_api.py app                                            # static API v1 + OpenAPI
+python3 -I tools/mvp/package.py out $R out/packages                              # full packages: zip + datasheet + Croissant (private)
+python3 -I tools/mvp/samples.py out/packages app/packages data-src/samples       # publish samples only (50 rows), no medical rows
+python3 -I tools/mvp/build_api.py app                                            # static API v1 (samples) + OpenAPI
 ```
 
 `data-src/mvp/terms_gloss.tsv` — Russian/English equivalents and categories for the 320 most frequent
@@ -24,5 +25,6 @@ terms (CORE draft, awaiting review by a geographer).
 The cabinet (`app/`) keeps requests and uploads in the browser (localStorage); `store` in
 `app/app.js` is the single place to switch to a shared backend. Invite code: see `INVITE` in `app/app.js`.
 
-Buyers with an approved request see an API key, curl/Python/JS examples, a live request and a SQL console
-(DuckDB-WASM 1.29.0 from jsDelivr, runs in the browser). The static demo does not check the key.
+Only samples are published (task 009): full rows stay with the authors on Zenodo, every package links there.
+`covid-almaty-cohort` is description-only (medical data). Anyone sees open API examples (no key), a live
+request and a SQL console over the sample (DuckDB-WASM 1.29.0 from jsDelivr, runs in the browser).

@@ -20,7 +20,7 @@
  "@type": "sc:Dataset",
  "conformsTo": "http://mlcommons.org/croissant/1.0",
  "name": "uzbek-geography-terms",
- "description": "Uzbek geography terminology, annotated. Spelling normalised to the standard Uzbek Latin alphabet; duplicates removed Frequency in school (grades 5–11) and university textbooks, and the grade where each term first appears Context example from the corpus for every term found Russian and English equivalents and a subject category for the 320 most frequent terms Spelling variants and terms absent from the corpus flagged for the authors",
+ "description": "Sample (50 rows). Uzbek geography terminology, annotated. Spelling normalised to the standard Uzbek Latin alphabet; duplicates removed Frequency in school (grades 5–11) and university textbooks, and the grade where each term first appears Context example from the corpus for every term found Russian and English equivalents and a subject category for the 320 most frequent terms Spelling variants and terms absent from the corpus flagged for the authors",
  "license": "https://creativecommons.org/licenses/by/4.0/",
  "url": "https://coredata.uz/app/",
  "citeAs": "Matsaidova, Sayyora; Sattarova, Sapura; Ortiqova, Iqbol; Khamraeva, Nargiza; Tajibayeva, Xurshida; Jurayev, Erali; Kurbanazarov, Baxtibek (2026). Dataset of Uzbek Educational Geography Terminology from School and University Corpora. Zenodo. https://doi.org/10.5281/zenodo.22892341",
@@ -63,10 +63,10 @@
   {
    "@type": "cr:FileObject",
    "@id": "data",
-   "name": "uzbek_geography_terms.csv",
-   "contentUrl": "data/uzbek_geography_terms.csv",
+   "name": "sample.csv",
+   "contentUrl": "data/sample.csv",
    "encodingFormat": "text/csv",
-   "sha256": "085b8b97514d5f8ef0975499542d48e724fa9967ade789e61d384ceb1dbd44fa"
+   "sha256": "2675af81014d157ee80ceded48bbe0ef461901eb332acae172ec0f695bf8e689"
   }
  ],
  "recordSet": [

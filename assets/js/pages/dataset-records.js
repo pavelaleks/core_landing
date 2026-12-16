@@ -386,13 +386,15 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
       // Products of CORE users: requests go to the author. Imported records keep the CORE contact form.
       const ownerRequest = Boolean(record.owner_id) && !owner && record.license_id === "by-agreement";
       const request = ownerRequest || record.license_id === "by-agreement" || !dataLink && !prepared && !original && !datasetFiles.length && record.license_id !== "metadata-only";
-      const primary = prepared ? '<a class="sheet-primary" href="' + esc(new URL("app/packages/" + prepared.zip, root).href) + '" download' + metricAction("download") + '>' + tr("Download package (ZIP)", "Скачать пакет (ZIP)", "Paketni yuklab olish (ZIP)") + '</a>' :
+      const sampleOnly = prepared && !prepared.withheld;
+      const primary = prepared?.withheld ? '<a class="sheet-primary" href="' + esc(original) + '" target="_blank" rel="noopener"' + metricAction("source_open") + '>' + esc(sourceLabel(original, lang)) + ' ↗</a>' :
+        sampleOnly ? '<a class="sheet-primary" href="' + esc(new URL("app/packages/" + prepared.zip, root).href) + '" download' + metricAction("download") + '>' + tr("Download sample (ZIP)", "Скачать образец (ZIP)", "Namunani yuklab olish (ZIP)") + '</a>' :
         datasetFiles.length ? '<button type="button" class="sheet-primary" data-sheet-open="data">' + tr("Download files", "Скачать файлы", "Fayllarni yuklab olish") + '</button>' :
         dataLink ? '<a class="sheet-primary" href="' + esc(safeLink(dataLink.url)) + '" target="_blank" rel="noopener"' + metricAction(dataEvent) + '>' + tr("Open data files", "Открыть файлы данных", "Maʼlumot fayllarini ochish") + '</a>' :
         original && record.license_id !== "metadata-only" && record.license_id !== "by-agreement" ? '<a class="sheet-primary" href="' + esc(original) + '" target="_blank" rel="noopener"' + metricAction("source_open") + '>' + esc(sourceLabel(original, lang)) + ' ↗</a>' :
         '<button type="button" class="sheet-primary" data-sheet-open="access">' + (request && !owner ? tr("Request access", "Запросить доступ", "Kirish soʻrovi") : tr("Usage terms", "Условия использования", "Foydalanish shartlari")) + '</button>';
       const sourceInPrimary = original && !dataLink && !prepared && !datasetFiles.length && !restricted;
-      const sourceLink = original && !sourceInPrimary ? '<p class="sheet-by"><a href="' + esc(original) + '" target="_blank" rel="noopener"' + metricAction("source_open") + '>' + esc(sourceLabel(original, lang)) + ' ↗</a></p>' : '';
+      const sourceLink = original && !sourceInPrimary && !prepared?.withheld ? '<p class="sheet-by"><a href="' + esc(original) + '" target="_blank" rel="noopener"' + metricAction("source_open") + '>' + esc(sourceLabel(original, lang)) + ' ↗</a></p>' : '';
       const metricsMode = datasetMetricMode({ id, kind: record.kind, licenseId: record.license_id, links: record.links, sourceUrl: original, hasFiles: filesFailed ? null : datasetFiles.length > 0, prepared: Boolean(prepared) });
       const info = [
         [tr("Topic", "Тематика", "Mavzu"), topic], [tr("Countries", "Страны данных", "Mamlakatlar"), countries],
@@ -412,9 +414,11 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
       if (ownerRequest) access += '<div data-record-access-request>' +
         accessRequestForm(lang, id, Boolean(userId), { identity: requestIdentity, loginUrl: requestLoginUrl, loading: Boolean(userId) }) + '</div>';
       else if (request && !owner) access += '<p>' + tr("Describe your request. The CORE team will contact you about the terms.", "Оставьте обращение. Команда CORE свяжется с вами, чтобы обсудить условия.", "Murojaat qoldiring. CORE jamoasi shartlarni muhokama qilish uchun siz bilan bogʻlanadi.") + '</p>' + quickContactForm(lang, id, "buyer");
-      if (prepared) {
+      if (prepared?.withheld) access += '<p>' + tr("Medical data: CORE publishes neither rows nor a sample, only the description of the preparation. The data and their terms of use are with the authors.", "Медицинские данные: CORE не публикует ни строки, ни образец, только описание подготовки. Данные и условия их использования — у авторов.", "Tibbiy maʼlumotlar: CORE na qatorlarni, na namunani eʼlon qiladi, faqat tayyorlash tavsifini. Maʼlumotlar va ulardan foydalanish shartlari mualliflarda.") + '</p>';
+      if (sampleOnly) {
+        access += '<p>' + tr("Open data, prepared by CORE. Here is a sample of {n} rows; the full data are published by the authors (link above).", "Открытые данные, подготовлены CORE. Здесь образец из {n} строк, полные данные опубликованы авторами (ссылка выше).", "Ochiq maʼlumotlar, CORE tayyorlagan. Bu yerda {n} qatorlik namuna, toʻliq maʼlumotlarni mualliflar eʼlon qilgan (havola yuqorida).").replace("{n}", nf(prepared.sample_rows)) + '</p>';
         access += '<ul class="dataset-links">' + [
-          ["data/" + prepared.file, tr("Data (CSV)", "Данные (CSV)", "Maʼlumotlar (CSV)")],
+          ["data/" + prepared.file, tr("Sample (CSV)", "Образец (CSV)", "Namuna (CSV)")],
           ["codebook.csv", tr("Field descriptions (CSV)", "Описание полей (CSV)", "Maydonlar tavsifi (CSV)")],
           ["DATASHEET.md", tr("Datasheet and preparation notes", "Описание набора и подготовки", "Toʻplam va tayyorlash tavsifi")],
           ["LICENSE.txt", tr("License and citation", "Лицензия и цитирование", "Litsenziya va iqtibos")],
@@ -428,8 +432,8 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
       ]);
       const fileContent = (owner && restricted && datasetFiles.length ? '<p class="small muted">' + tr("Your files are shown here only to you. Visitors see the description.", "Ваши файлы здесь видны только вам. Посетители видят описание.", "Bu yerda fayllaringiz faqat sizga koʻrinadi. Tashrif buyuruvchilar tavsifni koʻradi.") + '</p>' : '') + renderDatasetFiles(datasetFiles, lang) +
         (filesFailed ? '<p class="small muted">' + tr("Files could not be loaded.", "Не удалось загрузить список файлов.", "Fayllar roʻyxatini yuklab boʻlmadi.") + ' <button type="button" class="mvp-link" id="retryDatasetFiles">' + tr("Retry", "Повторить", "Qayta urinish") + '</button></p>' : '');
-      const data = (prepared ? preparedData(prepared, lang) : '') + fileContent + tokens + list(materials.filter(link => link.type === "example"));
-      const api = prepared ? preparedApiExample(prepared, lang) + '<p><a href="' + esc(new URL("app/index.html#demo/" + id, root).href) + '">' + tr("Try API and SQL in the demo", "Попробовать API и SQL в демо", "Namoyishda API va SQLʼni sinash") + '</a></p>' : '';
+      const data = (sampleOnly ? preparedData(prepared, lang) : '') + fileContent + tokens + list(materials.filter(link => link.type === "example"));
+      const api = sampleOnly ? preparedApiExample(prepared, lang) + '<p><a href="' + esc(new URL("app/index.html#demo/" + id, root).href) + '">' + tr("Try API and SQL in the demo", "Попробовать API и SQL в демо", "Namoyishda API va SQLʼni sinash") + '</a></p>' : '';
       const kicker = [record.product_type && record.product_type !== "dataset" && productTypeName(record.product_type), prepared && tr("Preparation example", "Пример подготовки", "Tayyorlash misoli"), topic, countries, owner && statusName(record.publication_status)].filter(Boolean).map(esc).join(" · ");
       const editUrl = store.cabinetUrl("#datasets/edit/" + encodeURIComponent(id));
       const back = publicView ? datasetBackLink(lang, store.catalogUrl(lang)) : '<a class="back" href="#datasets">' + tr("My products", "Мои продукты", "Mening mahsulotlarim") + '</a>';

@@ -119,9 +119,9 @@ test("public data requests keep the repository prefix, headers and university la
   const cabinet = await data.loadCabinetData();
   assert.equal(cabinet.universities[0].label, "University (UZ)");
   assert.equal(cabinet.datasets[0].slug, "sample");
-  await data.fetchDatasetRows("sample", "core_demo_test");
-  assert.equal(calls[2].url, "https://example.test/core_landing/app/api/v1/datasets/sample/rows-1.json");
-  assert.equal(calls[2].options.headers["X-Core-Key"], "core_demo_test");
+  await data.fetchDatasetSample("sample");
+  assert.equal(calls[2].url, "https://example.test/core_landing/app/api/v1/datasets/sample/sample.json");
+  assert.equal(calls[2].options, undefined, "the open sample API needs no key header");
   assert.equal(await data.fetchDatasetCsv({ slug: "sample", file: "data.csv" }), "x,y\n1,2");
   assert.equal(calls[3].url, "https://example.test/core_landing/app/packages/sample/data/data.csv");
 });

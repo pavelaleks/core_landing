@@ -3,32 +3,18 @@
  "info": {
   "title": "CORE data API (MVP)",
   "version": "1.0.0",
-  "description": "Prepared research datasets from Central Asian universities. Static demo: the key header is accepted but not checked."
+  "description": "Prepared research datasets from Central Asian universities: metadata, fields and samples (up to 50 rows). Open, no key. Full data are published by the authors; each dataset links to the source."
  },
  "servers": [
   {
    "url": "https://coredata.uz/app/api/v1"
   }
  ],
- "components": {
-  "securitySchemes": {
-   "coreKey": {
-    "type": "apiKey",
-    "in": "header",
-    "name": "X-Core-Key"
-   }
-  }
- },
- "security": [
-  {
-   "coreKey": []
-  }
- ],
  "paths": {
   "/datasets.json": {
    "get": {
     "operationId": "listDatasets",
-    "summary": "List datasets you can access",
+    "summary": "List datasets",
     "responses": {
      "200": {
       "description": "Datasets"
@@ -39,7 +25,7 @@
   "/datasets/{slug}/index.json": {
    "get": {
     "operationId": "getDataset",
-    "summary": "Dataset metadata, row count and page links",
+    "summary": "Dataset metadata, row count, source and links",
     "parameters": [
      {
       "name": "slug",
@@ -49,8 +35,7 @@
        "type": "string",
        "enum": [
         "uzbek-geography-terms",
-        "insurance-literacy-syrdarya",
-        "covid-almaty-cohort"
+        "insurance-literacy-syrdarya"
        ]
       }
      }
@@ -75,8 +60,7 @@
        "type": "string",
        "enum": [
         "uzbek-geography-terms",
-        "insurance-literacy-syrdarya",
-        "covid-almaty-cohort"
+        "insurance-literacy-syrdarya"
        ]
       }
      }
@@ -88,10 +72,10 @@
     }
    }
   },
-  "/datasets/{slug}/rows-{page}.json": {
+  "/datasets/{slug}/sample.json": {
    "get": {
-    "operationId": "getRows",
-    "summary": "Rows, 500 per page",
+    "operationId": "getSample",
+    "summary": "Sample rows (up to 50)",
     "parameters": [
      {
       "name": "slug",
@@ -101,24 +85,14 @@
        "type": "string",
        "enum": [
         "uzbek-geography-terms",
-        "insurance-literacy-syrdarya",
-        "covid-almaty-cohort"
+        "insurance-literacy-syrdarya"
        ]
-      }
-     },
-     {
-      "name": "page",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "integer",
-       "minimum": 1
       }
      }
     ],
     "responses": {
      "200": {
-      "description": "A page of rows"
+      "description": "Sample rows"
      }
     }
    }

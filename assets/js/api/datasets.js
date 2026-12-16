@@ -146,8 +146,8 @@ export function loadCabinetData() {
   });
 }
 
-export function fetchDatasetRows(slug, key) {
-  return fetch(apiBase() + "datasets/" + slug + "/rows-1.json", { headers: { "X-Core-Key": key } }).then(function (r) { return r.json(); });
+export function fetchDatasetSample(slug) {
+  return fetch(apiBase() + "datasets/" + slug + "/sample.json").then(function (r) { return r.json(); });
 }
 
 export function fetchDatasetCsv(dataset) {

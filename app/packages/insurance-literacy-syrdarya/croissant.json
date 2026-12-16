@@ -20,7 +20,7 @@
  "@type": "sc:Dataset",
  "conformsTo": "http://mlcommons.org/croissant/1.0",
  "name": "insurance-literacy-syrdarya",
- "description": "Insurance literacy and inclusion survey, Syrdarya region (n = 353). Composite scores stored as Excel formulas evaluated into values Columns renamed to readable names; a respondent ID added Invalid values (age 0) cleared; blank language answers coded Codebook in English, Russian and Uzbek 8 construct indices (trust, benefit, intention to buy …) and a segment summary for business",
+ "description": "Sample (50 rows). Insurance literacy and inclusion survey, Syrdarya region (n = 353). Composite scores stored as Excel formulas evaluated into values Columns renamed to readable names; a respondent ID added Invalid values (age 0) cleared; blank language answers coded Codebook in English, Russian and Uzbek 8 construct indices (trust, benefit, intention to buy …) and a segment summary for business",
  "license": "https://creativecommons.org/licenses/by/4.0/",
  "url": "https://coredata.uz/app/",
  "citeAs": "Eshpulatov, Dostonbek; Xaydarova, Durdona; Ismoilova, Muyassar; Berdiyev, Gayrat; Sherbekova, Kamola (2026). Determinants of Insurance Inclusion in an Emerging Market — Survey Data from the Syrdarya Region, Uzbekistan (n = 353). Zenodo. https://doi.org/10.5281/zenodo.21217677",
@@ -55,10 +55,10 @@
   {
    "@type": "cr:FileObject",
    "@id": "data",
-   "name": "insurance_survey_syrdarya.csv",
-   "contentUrl": "data/insurance_survey_syrdarya.csv",
+   "name": "sample.csv",
+   "contentUrl": "data/sample.csv",
    "encodingFormat": "text/csv",
-   "sha256": "c3b74668cb8aaee95c86395d41203c3a287b6cf8309e11eba222dffcf10b2ac1"
+   "sha256": "0f2b476fce16553fdea87ab61bf48b170d1a480b23c5d2a2b800f05a7795310d"
   }
  ],
  "recordSet": [

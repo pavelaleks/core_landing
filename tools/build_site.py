@@ -168,7 +168,8 @@ def T(lang, en, ru):
 # ------------------------------------------------------------------ output collection
 OUT = {}  # relative path -> bytes
 
-MARKET_SHOWCASE = ["insurance-literacy-syrdarya", "covid-almaty-cohort", "regions"]
+# The medical COVID cohort is not shown here: its rows and sample are withheld (task 009).
+MARKET_SHOWCASE = ["insurance-literacy-syrdarya", "uzbek-geography-terms", "regions"]
 MARKET_PAGES = {"CORE-DS-0001": "datasets/universities.html", "CORE-DS-0002": "datasets/uz_medical_facilities.html", "CORE-DS-0003": "datasets/ca_publications.html", "regions": "regions.html"}
 
 def market_number(value, lang):
