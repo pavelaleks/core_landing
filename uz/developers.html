@@ -62,12 +62,12 @@
     <p class="sub" data-ru="Знания о регионе, научные наблюдения и измерения, тексты и речь на местных языках — из университетов Центральной Азии, с документами на права, описанием и проверкой экспертов. Ниже — живой каталог, формат данных, API и подключение к агентам.">Mintaqa haqidagi bilimlar, ilmiy kuzatuvlar va oʻlchovlar, mahalliy tillardagi matnlar va nutq — Markaziy Osiyo universitetlaridan, huquqiy hujjatlar, tavsif va ekspertlar tekshiruvi bilan. Quyida — jonli katalog, maʼlumotlar formati, API va agentlarga ulanish.</p>
     </div><img class="page-art" src="../assets/illustrations/hero-developers.webp" width="720" height="720" alt="" aria-hidden="true" decoding="async"></div>
     <div class="state-grid">
-      <div class="state ok"><span class="mono small" data-ru="Работает сейчас">Hozir ishlaydi</span><p data-ru="Каталог и описания наборов, бесплатные образцы, API v0, метаданные Croissant, демо-кабинет покупателя с ключом API и SQL-запросами">Katalog va toʻplamlar tavsifi, bepul namunalar, API v0, Croissant metamaʼlumotlari, API kaliti va SQL soʻrovlari bilan xaridorning demo-kabineti</p></div>
-      <div class="state wip"><span class="mono small" data-ru="В разработке">Ishlab chiqilmoqda</span><p data-ru="Проверка знаний моделей о регионе (бенчмарк), подключение к ИИ-агентам (MCP), общий сервер для кабинетов вузов и покупателей">Modellarning mintaqa haqidagi bilimini tekshirish (benchmark), SI-agentlarga ulanish (MCP), universitetlar va xaridorlar kabinetlari uchun umumiy server</p></div>
+      <div class="state ok"><span class="mono small" data-ru="Работает сейчас">Hozir ishlaydi</span><p data-ru="Каталог и описания наборов, бесплатные образцы, открытый API без ключа, метаданные Croissant, MCP-сервер для ИИ-агентов, SQL-запросы по образцам в браузере">Katalog va toʻplamlar tavsifi, bepul namunalar, kalitsiz ochiq API, Croissant metamaʼlumotlari, SI agentlari uchun MCP-server, brauzerda namunalar boʻyicha SQL soʻrovlari</p></div>
+      <div class="state wip"><span class="mono small" data-ru="В разработке">Ishlab chiqilmoqda</span><p data-ru="Наборы по соглашению с автором и лицензия по запросу, пилот на 4 недели под вашу задачу">Muallif bilan kelishuv asosidagi toʻplamlar va soʻrov boʻyicha litsenziya, vazifangiz uchun 4 haftalik pilot</p></div>
     </div>
     <div class="hero-ctas left">
       <a href="catalog.html" class="btn btn-primary" data-ru="Открыть каталог">Katalogni ochish</a>
-      <a href="../app/index.html#demo" class="btn btn-ghost" data-ru="Попробовать кабинет покупателя">Xaridor kabinetini sinab koʻrish</a>
+      <a href="../app/index.html#demo" class="btn btn-ghost" data-ru="Попробовать API и SQL">API va SQLʼni sinash</a>
       <a href="pricing.html" class="btn btn-ghost" data-ru="Цены и пилот">Narxlar va pilot</a>
     </div>
   </div>
@@ -236,7 +236,7 @@
     <div class="sec-head">
       <span class="eyebrow" data-ru="Для ИИ-команд и бизнеса">SI jamoalari va biznes uchun</span>
       <h2 data-ru="Данные с документами на права, которые ваш юрист может проверить">Yuristingiz tekshira oladigan huquqiy hujjatli maʼlumotlar</h2>
-      <p class="sub" data-ru="У каждого продукта указан статус: что есть сейчас, что можно заказать заранее и что мы делаем под вашу задачу.">Har bir mahsulotning holati koʻrsatilgan: hozir nima bor, nimani oldindan buyurtma qilish mumkin va nimani vazifangizga moslab qilamiz.</p>
+      <p class="sub" data-ru="У каждого продукта указан статус: что есть сейчас и что мы делаем под вашу задачу.">Har bir mahsulotning holati koʻrsatilgan: hozir nima bor va vazifangiz uchun nima qilamiz.</p>
     </div>
     <div class="uc-grid">
       <article class="card uc">
@@ -244,12 +244,6 @@
         <h3 data-ru="Дообучение моделей на языках ЦА">Modellarni MO tillarida qoʻshimcha oʻqitish</h3>
         <p data-ru="Собираем под ваш запрос параллельные корпуса, пары «инструкция–ответ» и экспертные вопросы-ответы на узбекском, казахском, кыргызском, таджикском и каракалпакском — из текстов вузов с проверенными правами. Готовых корпусов в каталоге пока нет: первый собираем вместе с пилотным заказчиком.">Soʻrovingiz boʻyicha oʻzbek, qozoq, qirgʻiz, tojik va qoraqalpoq tillarida parallel korpuslar, «koʻrsatma–javob» juftliklari va ekspert savol-javoblarini yigʻamiz — huquqlari tekshirilgan universitet matnlaridan. Katalogda tayyor korpuslar hozircha yoʻq: birinchisini pilot buyurtmachi bilan birga yigʻamiz.</p>
         <p class="who" data-ru="Для: ИИ-лабораторий, локальных LLM-команд, банков и телекома">Kimlar uchun: SI laboratoriyalari, mahalliy LLM jamoalari, banklar va telekom</p>
-      </article>
-      <article class="card uc">
-        <div class="uc-top"><span class="tag t-violet">EVAL</span><span class="mono small muted">CORE-CA Bench</span><span class="st st-pre" data-ru="Предзаказ">Oldindan buyurtma</span></div>
-        <h3 data-ru="Отчёт об оценке вашей модели">Modelingizni baholash hisoboti</h3>
-        <p data-ru="Прогоняем вашу модель на бенчмарке по истории, праву, наследию, географии и реалиям региона и показываем, где и почему она ошибается, — с примерами и рекомендациями, какие данные это исправят.">Modelingizni mintaqa tarixi, huquqi, merosi, geografiyasi va voqeliklari boʻyicha benchmarkda sinaymiz va u qayerda va nima uchun xato qilishini koʻrsatamiz — misollar va buni qanday maʼlumotlar tuzatishi haqida tavsiyalar bilan.</p>
-        <p class="who" data-ru="Для: разработчиков моделей, ассистентов и госпроектов">Kimlar uchun: model va assistent ishlab chiquvchilar, davlat loyihalari</p>
       </article>
       <article class="card uc">
         <div class="uc-top"><span class="tag t-teal">RAG</span><span class="mono small muted">API · MCP</span><span class="st st-api" data-ru="API работает · MCP в разработке">API ishlaydi · MCP ishlab chiqilmoqda</span></div>
@@ -435,32 +429,6 @@ curl …/api/v0/datasets/<span class="s">universities</span>/croissant.json</cod
   </div>
 </section>
 
-<!-- ============ BENCHMARK ============ -->
-<section class="sec sec-alt" id="benchmark">
-  <div class="wrap bench">
-    <div>
-      <span class="eyebrow" data-ru="Тест знаний модели">Model bilimlari testi</span>
-      <h2 data-ru="CORE-CA Bench: насколько ИИ знает Центральную Азию?">CORE-CA Bench: SI Markaziy Osiyoni qanchalik biladi?</h2>
-      <p class="sub" data-ru="300–500 вопросов с эталонными ответами экспертов вузов: история, право, наследие, география, экономика и реалии региона на узбекском, казахском, русском и английском. Мы не дублируем лингвистические тесты — мы проверяем знание контекста.">Universitet ekspertlarining namunaviy javoblari bilan 300–500 savol: mintaqa tarixi, huquqi, merosi, geografiyasi, iqtisodiyoti va voqeliklari oʻzbek, qozoq, rus va ingliz tillarida. Biz lingvistik testlarni takrorlamaymiz — kontekstni bilishni tekshiramiz.</p>
-      <ul class="checks">
-        <li data-ru="Прогон по ведущим мировым и локальным моделям">Yetakchi jahon va mahalliy modellarda sinov</li>
-        <li data-ru="Планируем открыть методику и выпустить препринт">Metodikani ochish va preprint chiqarishni rejalashtirmoqdamiz</li>
-        <li data-ru="Закрытый тестовый набор — защита от утечки в обучение">Yopiq test toʻplami — oʻqitishga sizib chiqishdan himoya</li>
-        <li data-ru="Ранний доступ к результатам для участников листа ожидания">Kutish roʻyxati ishtirokchilari uchun natijalarga erta kirish</li>
-      </ul>
-      <a href="#contact" class="btn btn-primary" data-form="bench" data-ru="В лист ожидания">Kutish roʻyxatiga</a>
-    </div>
-    <div class="card bench-card">
-      <div class="bench-top"><span class="mono small muted">CORE-CA-BENCH · SAMPLE ITEM · HERITAGE</span><span class="tag t-violet">uz · ru · en</span></div>
-      <p class="q" data-ru="«Какое учебное заведение XV века на площади Регистан в Самарканде связано с именем Улугбека, и чем оно было известно?»">«Samarqanddagi Registon maydonidagi qaysi XV asr oʻquv dargohi Ulugʻbek nomi bilan bogʻliq va u nimasi bilan mashhur boʻlgan?»</p>
-      <div class="ans">
-        <div class="ans-row"><span class="tag t-teal" data-ru="Эталон эксперта">Ekspert namunasi</span><span data-ru="Медресе Улугбека (1417–1420) — один из ведущих научных центров эпохи, где преподавали астрономию и математику.">Ulugʻbek madrasasi (1417–1420) — davrning yetakchi ilmiy markazlaridan biri, unda astronomiya va matematika oʻqitilgan.</span></div>
-        <div class="ans-row"><span class="tag t-amber" data-ru="Критерии">Mezonlar</span><span data-ru="Название · датировка · роль в науке · без смешения с обсерваторией Улугбека">Nomi · sanasi · ilmdagi roli · Ulugʻbek rasadxonasi bilan adashtirmaslik</span></div>
-      </div>
-      <p class="small muted" data-ru="Пример формата. Реальные вопросы тестового набора не публикуются.">Format namunasi. Test toʻplamining haqiqiy savollari eʼlon qilinmaydi.</p>
-    </div>
-  </div>
-</section>
 
 <!-- ============ CONTACT ============ -->
 <section class="sec contact-band" id="contact">
@@ -531,11 +499,12 @@ curl …/api/v0/datasets/<span class="s">universities</span>/croissant.json</cod
       <p class="small muted" role="status" aria-live="polite"></p>
     </form>
     <p class="small muted attr" data-ru="Данные: © участники OpenStreetMap (ODbL), OpenAlex, ROR, Wikidata (CC0). Границы: Natural Earth.">Maʼlumotlar: © OpenStreetMap ishtirokchilari (ODbL), OpenAlex, ROR, Wikidata (CC0). Chegaralar: Natural Earth.</p>
+    <p class="small muted attr" data-ru="CORE — пилотный проект команды из Самарканда. Цены ориентировочные и не являются офертой; для резидентов Узбекистана расчёты в сумах.">CORE — Samarqanddagi jamoaning pilot loyihasi. Narxlar taxminiy va oferta hisoblanmaydi; Oʻzbekiston rezidentlari bilan hisob-kitob soʻmda.</p>
   </div>
 </footer>
 
 <script src="../assets/config.js?v=8bd587c6"></script>
-<script src="../assets/i18n-uz.js?v=34edd94a"></script>
+<script src="../assets/i18n-uz.js?v=e0e00c96"></script>
 <script src="../assets/i18n-topics.js?v=7b9d473b"></script>
 <script src="../assets/geo.js?v=72b529c8"></script>
 <script src="../assets/data.js?v=37399a54"></script>

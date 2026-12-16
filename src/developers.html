@@ -37,13 +37,13 @@
     <p class="sub" data-ru="Знания о регионе, научные наблюдения и измерения, тексты и речь на местных языках — из университетов Центральной Азии, с документами на права, описанием и проверкой экспертов. Ниже — живой каталог, формат данных, API и подключение к агентам.">Regional knowledge, research observations and measurements, text and speech in local languages — from Central Asian universities, with rights documents, datasheets and expert review. Below: the live catalog, data format, API and agent access.</p>
     </div><img class="page-art" src="assets/illustrations/hero-developers.webp" width="720" height="720" alt="" aria-hidden="true" decoding="async"></div>
     <div class="state-grid">
-      <div class="state ok"><span class="mono small" data-ru="Работает сейчас">Live now</span><p data-ru="Каталог и описания наборов, бесплатные образцы, API v0, метаданные Croissant, демо-кабинет покупателя с ключом API и SQL-запросами">Catalog and dataset descriptions, free samples, API v0, Croissant metadata, a buyer demo cabinet with an API key and SQL queries</p></div>
-      <div class="state wip"><span class="mono small" data-ru="В разработке">In development</span><p data-ru="Проверка знаний моделей о регионе (бенчмарк), подключение к ИИ-агентам (MCP), общий сервер для кабинетов вузов и покупателей">Model knowledge test (benchmark), AI-agent access (MCP), a shared server for university and buyer cabinets</p></div>
+      <div class="state ok"><span class="mono small" data-ru="Работает сейчас">Live now</span><p data-ru="Каталог и описания наборов, бесплатные образцы, открытый API без ключа, метаданные Croissant, MCP-сервер для ИИ-агентов, SQL-запросы по образцам в браузере">Catalog and dataset descriptions, free samples, an open API without a key, Croissant metadata, an MCP server for AI agents, SQL queries over samples in the browser</p></div>
+      <div class="state wip"><span class="mono small" data-ru="В разработке">In development</span><p data-ru="Наборы по соглашению с автором и лицензия по запросу, пилот на 4 недели под вашу задачу">Datasets by agreement with the author and a licence on request, a 4-week pilot for your task</p></div>
     </div>
     <div class="hero-ctas left">
       <a href="catalog.html" class="btn btn-primary" data-ru="Открыть каталог">Open the catalog</a>
-      <a href="app/index.html#demo" class="btn btn-ghost" data-ru="Попробовать кабинет покупателя">Try the buyer cabinet</a>
-      <a href="pricing.html" class="btn btn-ghost" data-ru="Цены и пилот">Pricing &amp; pilot</a>
+      <a href="app/index.html#demo" class="btn btn-ghost" data-ru="Попробовать API и SQL">Try the API and SQL</a>
+      <a href="pricing.html" class="btn btn-ghost" data-ru="Цены и пилот">Pricing and pilot</a>
     </div>
   </div>
 </section>
@@ -211,7 +211,7 @@
     <div class="sec-head">
       <span class="eyebrow" data-ru="Для ИИ-команд и бизнеса">For AI teams &amp; business</span>
       <h2 data-ru="Данные с документами на права, которые ваш юрист может проверить">Data with rights paperwork your legal team can check</h2>
-      <p class="sub" data-ru="У каждого продукта указан статус: что есть сейчас, что можно заказать заранее и что мы делаем под вашу задачу.">Each product shows its status: what exists now, what you can pre-order, and what we build for your task.</p>
+      <p class="sub" data-ru="У каждого продукта указан статус: что есть сейчас и что мы делаем под вашу задачу.">Each product shows its status: what exists now and what we build for your task.</p>
     </div>
     <div class="uc-grid">
       <article class="card uc">
@@ -219,12 +219,6 @@
         <h3 data-ru="Дообучение моделей на языках ЦА">Fine-tune for Central Asian languages</h3>
         <p data-ru="Собираем под ваш запрос параллельные корпуса, пары «инструкция–ответ» и экспертные вопросы-ответы на узбекском, казахском, кыргызском, таджикском и каракалпакском — из текстов вузов с проверенными правами. Готовых корпусов в каталоге пока нет: первый собираем вместе с пилотным заказчиком.">Built to your request: parallel corpora, instruction–response pairs and expert Q&amp;A in Uzbek, Kazakh, Kyrgyz, Tajik and Karakalpak — from university texts with checked rights. There are no ready corpora in the catalog yet: we build the first one together with a pilot customer.</p>
         <p class="who" data-ru="Для: ИИ-лабораторий, локальных LLM-команд, банков и телекома">For: AI labs, local LLM teams, banks &amp; telcos</p>
-      </article>
-      <article class="card uc">
-        <div class="uc-top"><span class="tag t-violet">EVAL</span><span class="mono small muted">CORE-CA Bench</span><span class="st st-pre" data-ru="Предзаказ">Pre-order</span></div>
-        <h3 data-ru="Отчёт об оценке вашей модели">An evaluation report on your model</h3>
-        <p data-ru="Прогоняем вашу модель на бенчмарке по истории, праву, наследию, географии и реалиям региона и показываем, где и почему она ошибается, — с примерами и рекомендациями, какие данные это исправят.">We run your model on our benchmark of regional history, law, heritage, geography and realia and show where and why it fails — with examples and the data that would fix it.</p>
-        <p class="who" data-ru="Для: разработчиков моделей, ассистентов и госпроектов">For: model builders, assistant vendors, public-sector AI</p>
       </article>
       <article class="card uc">
         <div class="uc-top"><span class="tag t-teal">RAG</span><span class="mono small muted">API · MCP</span><span class="st st-api" data-ru="API работает · MCP в разработке">API live · MCP in development</span></div>
@@ -411,32 +405,6 @@ curl …/api/v0/datasets/<span class="s">universities</span>/croissant.json</cod
   </div>
 </section>
 
-<!-- ============ BENCHMARK ============ -->
-<section class="sec sec-alt" id="benchmark">
-  <div class="wrap bench">
-    <div>
-      <span class="eyebrow" data-ru="Тест знаний модели">Model knowledge test</span>
-      <h2 data-ru="CORE-CA Bench: насколько ИИ знает Центральную Азию?">CORE-CA Bench: how well does AI know Central Asia?</h2>
-      <p class="sub" data-ru="300–500 вопросов с эталонными ответами экспертов вузов: история, право, наследие, география, экономика и реалии региона на узбекском, казахском, русском и английском. Мы не дублируем лингвистические тесты — мы проверяем знание контекста.">300–500 questions with reference answers from university experts — regional history, law, heritage, geography, economy and realia, in Uzbek, Kazakh, Russian and English. Not another grammar test: a test of contextual knowledge.</p>
-      <ul class="checks">
-        <li data-ru="Прогон по ведущим мировым и локальным моделям">Runs across leading global and local models</li>
-        <li data-ru="Планируем открыть методику и выпустить препринт">We plan to publish the methodology and a preprint</li>
-        <li data-ru="Закрытый тестовый набор — защита от утечки в обучение">Held-out private test split — no training-set leakage</li>
-        <li data-ru="Ранний доступ к результатам для участников листа ожидания">Early access to results for waitlist members</li>
-      </ul>
-      <a href="#contact" class="btn btn-primary" data-form="bench" data-ru="В лист ожидания">Join the waitlist</a>
-    </div>
-    <div class="card bench-card">
-      <div class="bench-top"><span class="mono small muted">CORE-CA-BENCH · SAMPLE ITEM · HERITAGE</span><span class="tag t-violet">uz · ru · en</span></div>
-      <p class="q" data-ru="«Какое учебное заведение XV века на площади Регистан в Самарканде связано с именем Улугбека, и чем оно было известно?»">“Which 15th-century institution on Samarkand's Registan square is associated with Ulugh Beg, and what was it known for?”</p>
-      <div class="ans">
-        <div class="ans-row"><span class="tag t-teal" data-ru="Эталон эксперта">Expert reference</span><span data-ru="Медресе Улугбека (1417–1420) — один из ведущих научных центров эпохи, где преподавали астрономию и математику.">Ulugh Beg Madrasah (1417–1420) — a leading scholarly centre of its era where astronomy and mathematics were taught.</span></div>
-        <div class="ans-row"><span class="tag t-amber" data-ru="Критерии">Rubric</span><span data-ru="Название · датировка · роль в науке · без смешения с обсерваторией Улугбека">Name · dating · scholarly role · not confused with the Ulugh Beg Observatory</span></div>
-      </div>
-      <p class="small muted" data-ru="Пример формата. Реальные вопросы тестового набора не публикуются.">Format example. Real test-split questions are never published.</p>
-    </div>
-  </div>
-</section>
 
 <!-- ============ CONTACT ============ -->
 <section class="sec contact-band" id="contact">
@@ -507,6 +475,7 @@ curl …/api/v0/datasets/<span class="s">universities</span>/croissant.json</cod
       <p class="small muted" role="status" aria-live="polite"></p>
     </form>
     <p class="small muted attr" data-ru="Данные: © участники OpenStreetMap (ODbL), OpenAlex, ROR, Wikidata (CC0). Границы: Natural Earth.">Data: © OpenStreetMap contributors (ODbL), OpenAlex, ROR, Wikidata (CC0). Boundaries: Natural Earth.</p>
+    <p class="small muted attr" data-ru="CORE — пилотный проект команды из Самарканда. Цены ориентировочные и не являются офертой; для резидентов Узбекистана расчёты в сумах.">CORE is a pilot project by a team from Samarkand. Prices are indicative and are not a public offer; residents of Uzbekistan are invoiced in soums.</p>
   </div>
 </footer>
 

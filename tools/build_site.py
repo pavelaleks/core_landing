@@ -43,7 +43,7 @@ RD = json.load(open(os.path.join(ROOT, "data-src", "research_datasets.json"), en
 
 META = {
     "index.html": {
-        "title": {"en": "CORE — research data marketplace", "ru": "CORE — маркетплейс научных данных", "uz": "CORE — ilmiy maʼlumotlar marketpleysi"},
+        "title": {"en": "CORE — Central Asian data for AI and science", "ru": "CORE — данные Центральной Азии для ИИ и науки", "uz": "CORE — Markaziy Osiyo maʼlumotlari SI va ilm-fan uchun"},
         "desc": {"en": "Data on Central Asia for research and business: datasets from researchers and universities, free samples and data collection on request.", "ru": "Данные по Центральной Азии для исследований и бизнеса: наборы учёных и университетов, бесплатные образцы и сбор данных под задачу.", "uz": "Tadqiqot va biznes uchun Markaziy Osiyo boʻyicha maʼlumotlar: olimlar va universitetlar toʻplamlari, bepul namunalar va buyurtma asosida maʼlumot yigʻish."}
     },
     "about/index.html": {
@@ -86,15 +86,15 @@ META = {
     },
     "how.html": {
         "title": {"en": "How CORE works — from a university archive to an API", "ru": "Как работает CORE — от архива вуза до API", "uz": "CORE qanday ishlaydi — universitet arxividan API gacha"},
-        "desc": {"en": "The data path in five stages, three ways CORE works (marketplace, provider, processor of open scholar data) and updates — for universities, AI companies, government and business.",
-                 "ru": "Путь данных в пять этапов, три модели работы CORE (маркетплейс, поставщик, обработчик открытых данных учёных) и обновления — для вузов, ИИ-компаний, госорганов и бизнеса.",
+        "desc": {"en": "The data path in five stages, three ways CORE works (catalog, provider, processor of open scholar data) and updates — for universities, AI companies, government and business.",
+                 "ru": "Путь данных в пять этапов, три модели работы CORE (каталог, поставщик, обработчик открытых данных учёных) и обновления — для вузов, ИИ-компаний, госорганов и бизнеса.",
                  "uz": "Besh bosqichdagi maʼlumotlar yoʻli, CORE ning uchta ish modeli (marketpleys, yetkazib beruvchi, olimlarning ochiq maʼlumotlarini qayta ishlovchi) va yangilanishlar — universitetlar, SI kompaniyalari, davlat idoralari va biznes uchun."},
     },
     "pricing.html": {
-        "title": {"en": "CORE — pricing by kind of data", "ru": "CORE — цены по видам данных", "uz": "CORE — maʼlumot turlari boʻyicha narxlar"},
-        "desc": {"en": "Starting prices for registries, analytics, research data, texts, speech, model checks, a fixed-price pilot and custom data. Universities join for free.",
-                 "ru": "Ориентиры цен на справочники, аналитику, научные данные, тексты, речь, проверку моделей, пилот с фиксированной ценой и данные под заказ. Для вузов участие бесплатное.",
-                 "uz": "Maʼlumotnomalar, tahlil, ilmiy maʼlumotlar, matnlar, nutq, modellarni tekshirish, qatʼiy narxli pilot va buyurtma maʼlumotlari uchun boshlangʻich narxlar. Universitetlar uchun ishtirok bepul."},
+        "title": {"en": "CORE — pricing", "ru": "CORE — цены", "uz": "CORE — narxlar"},
+        "desc": {"en": "Free for researchers: publishing with a DOI, profile and h-index. Universities, companies and a 4-week pilot by agreement.",
+                 "ru": "Учёным бесплатно: публикация с DOI, профиль и h-index. Вузам, компаниям и пилот на 4 недели — по договору.",
+                 "uz": "Olimlarga bepul: DOI bilan eʼlon qilish, profil va h-indeks. OTMlar, kompaniyalar va 4 haftalik pilot — shartnoma asosida."}
     },
     "regions.html": {
         "title": {"en": "CORE — regional data for Central Asia", "ru": "CORE — данные по регионам Центральной Азии", "uz": "CORE — Markaziy Osiyo hududlari boʻyicha maʼlumotlar"},
@@ -176,7 +176,7 @@ def market_number(value, lang):
     return format(value, ",").replace(",", "\u202f" if lang != "en" else ",")
 
 def market_filters(lang):
-    """Topic entry points for the marketplace home page, with live counts."""
+    """Topic entry points for the home page, with live counts."""
     rows = [r for r in public_data.SNAPSHOT["datasets"] if r.get("publication_status") == "published"]
     topics = Counter(r["category"] for r in rows if r.get("category"))
     chips = "".join('<a class="mk-chip" href="%s" data-track="Home topic">%s <span>%s</span></a>' % ("catalog.html?f=" + urllib.parse.quote(k), esc(rankings.field_label(k, lang, UZ)), market_number(n, lang))
