@@ -6,7 +6,6 @@ import { accessStatusLabel } from "../ui/access-request-form.js";
 import { esc, nf } from "../ui/format.js";
 import { renderDatasetFiles, bindDatasetFileDownloads } from "../ui/dataset-files.js";
 import { datasetUrl } from "../url.js";
-import { getCoinSession, publishCoinBalance } from "../api/coin-balance.js";
 import { recordDatasetEvent } from "../api/dataset-metrics.js";
 
 const day = value => value ? new Date(value).toLocaleDateString("ru-RU") : "";
@@ -54,7 +53,7 @@ export function requestCard(request, grants = [], store) {
     '<p class="small access-inbox-contact">' + esc(request.contact || "") + '</p></div>' + badge(effective) + '</div>' +
     '<p class="access-inbox-product"><a href="' + esc(datasetUrl({ id: request.dataset_id }, "ru")) + '">' + esc(productTitle) + '</a><span class="small muted">' + esc(day(request.created_at)) + '</span></p>' +
     (request.message ? '<details class="access-inbox-message"><summary>Комментарий</summary><p class="dataset-description">' + esc(request.message) + '</p></details>' : '') +
-    (request.paid_file_count > 0 ? '<p class="small muted">Получено файлов: ' + nf(request.paid_file_count) + '</p>' : '') +
+    ((request.downloaded_file_count ?? request.paid_file_count) > 0 ? '<p class="small muted">Скачано файлов: ' + nf(request.downloaded_file_count ?? request.paid_file_count) + '</p>' : '') +
     (["approved", "expired"].includes(status) && own.length ? '<ul class="access-grants">' + own.map(grant => grantSummary(grant, store)).join("") + '</ul>' : '') + grantForm +
     '<p class="access-inbox-feedback" id="access-feedback-' + esc(request.id) + '" data-access-feedback role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p></article>';
 }
@@ -85,7 +84,7 @@ export function grantedCard(product) {
   return '<span class="kicker">' + esc(PRODUCT_TYPES[product.product_type] || "Продукт") + ' · доступ по выдаче</span><h1>' + esc(title(product.title)) + '</h1>' +
     '<p class="lead">' + esc(product.description?.ru || product.description?.en || product.description?.uz || "") + '</p>' +
     '<section class="card auth-profile access-granted"><div class="access-inbox-product"><p>' + esc(GRANT_LEVELS[product.level] || product.level) + ' · ' + esc(term(product)) + '</p>' +
-    (product.balance != null ? '<p class="access-inbox-balance">Баланс <strong data-coin-balance>' + nf(product.balance) + '</strong> коинов</p>' : '') + '</div>' +
+'</div>' +
     (orgName ? '<p class="small muted">' + esc(product.author || "Автор") + ' · ' + (organization.id ? '<a href="' + esc(organizationUrl(organization.id, "ru")) + '">' + esc(orgName) + '</a>' : esc(orgName)) + '</p>' : '') +
     '<p class="small muted">' + esc(content) + '</p>' +
     (product.license_id === "open-cc-by-4-0" ? '<p><a class="mvp-link" href="' + esc(datasetUrl({ id: product.id }, "ru")) + '">Открыть карточку и файлы</a></p>' : '') +
@@ -219,26 +218,16 @@ export function createAccessRequestPages({ view, store }) {
   async function vGrant(grantId) {
     const ticket = ++revision;
     view.innerHTML = '<p class="lead" role="status">Проверяем доступ…</p>';
-    let product, session;
-    try { session = await getCoinSession(); product = await getGrantedProduct(grantId); }
+    let product;
+    try { product = await getGrantedProduct(grantId); }
     catch (error) { if (ticket === revision) failed(error, () => vGrant(grantId)); return; }
     if (ticket !== revision) return;
     if (!product) {
       view.innerHTML = '<a class="back" href="#access">Мои запросы</a><h1>Доступ закончился</h1><p class="lead">Срок истёк, автор отозвал доступ или ссылка предназначена другому аккаунту.</p><a class="btn btn-ghost" href="#access">Посмотреть мои запросы</a>';
       return;
     }
-    let snapshot;
-    try { snapshot = await publishCoinBalance({ userId: product.user_id, balance: product.balance, revision: product.balance_revision }, { session }); }
-    catch (error) { if (ticket === revision) failed(error, () => vGrant(grantId)); return; }
-    if (ticket !== revision) return;
-    if (!snapshot) {
-      view.innerHTML = '<h1>Проверьте аккаунт</h1><p class="lead">Сессия изменилась. Откройте раздел «Доступ» в текущем аккаунте.</p><a class="btn btn-ghost" href="#access">Открыть доступ</a>';
-      return;
-    }
-    product.balance = snapshot.balance; product.balance_revision = snapshot.revision;
     view.innerHTML = '<a class="back" href="#access">Мои запросы</a>' + grantedCard(product);
     bindDatasetFileDownloads(view, product.level === "metadata" || product.license_id === "metadata-only" ? [] : product.files || [], "ru", {
-      balance: product.balance, userId: product.user_id, revision: product.balance_revision, session,
       onDownloaded: file => product.publication_status === "published" ? recordDatasetEvent(product.id, file.access_level === "partial" ? "sample_download" : "download") : undefined,
     });
   }

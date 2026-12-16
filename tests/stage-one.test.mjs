@@ -241,27 +241,9 @@ test("product type defaults to dataset, survives edits and rejects unknown value
   assert.throws(() => api.datasetFields({ title: "Название", description: "Описание", product_type: "video" }), /тип продукта/);
 });
 
-test("ranking participation: fee only without a paid period, paid period survives a zero balance", async () => {
+test("the ratings API keeps no coin, fee or participation helpers", async () => {
   const api = await moduleAt("assets/js/api/ratings.js");
-  const today = "2027-01-15";
-  const off = api.participationState({ coin_balance: 50, ranking_enabled: false }, today);
-  assert.equal(off.needsFee, true);
-  assert.equal(off.canEnable, true);
-  const poor = api.participationState({ coin_balance: 9, ranking_enabled: false, ranking_paid_until: "2027-01-15" }, today);
-  assert.equal(poor.needsFee, true);
-  assert.equal(poor.canEnable, false);
-  const paid = api.participationState({ coin_balance: 0, ranking_enabled: false, ranking_paid_until: "2027-02-01" }, today);
-  assert.equal(paid.needsFee, false);
-  assert.equal(paid.canEnable, true);
-  const on = api.participationState({ coin_balance: 0, ranking_enabled: true, ranking_paid_until: "2027-02-01" }, today);
-  assert.equal(on.enabled, true);
-  assert.equal(on.canEnable, true);
-  const unverified = api.participationState({ coin_balance: 50, ranking_enabled: false, is_verified: false }, today);
-  assert.equal(unverified.verified, false);
-  assert.equal(unverified.canEnable, false);
-  assert.equal(api.participationState({ coin_balance: 0, ranking_enabled: true, is_verified: false }, today).canEnable, true);
-  assert.equal(api.ratingErrorMessage({ code: "P0001", message: "Недостаточно коинов" }), "Недостаточно коинов");
-  assert.equal(api.ratingErrorMessage({ code: "23514", message: "internal" }), null);
+  for (const name of ["RANKING_FEE", "COIN_REASONS", "listCoinTransactions", "participationState", "setRankingParticipation"]) assert.equal(api[name], undefined, name);
 });
 
 test("cabinet journals name the metric, the change and the product, and escape titles", async () => {
@@ -271,9 +253,7 @@ test("cabinet journals name the metric, the change and the product, and escape t
   assert.match(events, /0 → 1/);
   assert.match(events, /Появление DOI · &lt;b&gt;Статья&lt;\/b&gt;/);
   assert.match(ui.ratingEventsTable([]), /Изменений пока нет/);
-  const coins = ui.coinTable([{ amount: -10, reason: "ranking_fee", balance_after: 90, created_at: "2027-01-15T10:00:00Z" }, { amount: 50, reason: "profile_bonus", balance_after: 100, created_at: "2027-01-14T10:00:00Z" }]);
-  assert.match(coins, /Участие в рейтинге учёных<\/td><td>−10<\/td><td>90/);
-  assert.match(coins, /\+50/);
+  assert.equal(ui.coinTable, undefined);
   const cards = ui.metricCards({ with_doi: 2, without_doi: 3, likes: 4 });
   assert.match(cards, /Нет данных/);
   assert.match(cards, /Коммуникативный<\/dt><dd><span class="muted">—/);

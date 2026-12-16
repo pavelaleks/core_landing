@@ -1,5 +1,5 @@
 import { esc, toast } from "./format.js";
-import { getDoiState, requestDoi, runDoi, doiUrl, DOI_BONUS, ZENODO_COMMUNITY_URL } from "../api/doi.js";
+import { getDoiState, requestDoi, runDoi, doiUrl, ZENODO_COMMUNITY_URL } from "../api/doi.js";
 import { databaseMessage } from "../api/query.js";
 
 const pick = lang => (en, ru, uz) => lang === "en" ? en : lang === "uz" ? uz : ru;
@@ -45,7 +45,6 @@ export function consentHtml(mode, tr, bonus) {
       : tr("The description and all files will be open to everyone on Zenodo, in the CORE community, under your name and ORCID.", "Описание и все файлы станут открыты всем на Zenodo, в сообществе CORE, под вашим именем и ORCID.", "Tavsif va barcha fayllar Zenodoʼda, CORE hamjamiyatida, ismingiz va ORCID bilan hammaga ochiq boʻladi.")) + '</li>' +
     (demo ? '<li>' + tr("The full data stay in CORE. The Zenodo record links to CORE, where colleagues request access from you.", "Полные данные останутся в CORE. В записи на Zenodo будет ссылка на CORE, где коллеги запросят у вас доступ.", "Toʻliq maʼlumotlar COREʼda qoladi. Zenodo yozuvida COREʼga havola boʻladi, hamkasblar sizdan kirish soʻraydi.") + '</li>' +
       '<li>' + tr("First the CORE team checks that the demo does not reveal the full data.", "Сначала команда CORE проверит, что демо не раскрывает полные данные.", "Avval CORE jamoasi demo toʻliq maʼlumotlarni ochmasligini tekshiradi.") + '</li>' : '') +
-    (bonus ? '<li>' + tr("You receive " + DOI_BONUS + " coins for the first DOI of this product.", "За первый DOI продукта вы получите " + DOI_BONUS + " коинов.", "Mahsulotning birinchi DOIʼsi uchun " + DOI_BONUS + " koin olasiz.") + '</li>' : '') +
     '</ul><p class="doi-warning"><b>' + tr("Important: a DOI is permanent.", "Важно: DOI выдаётся навсегда.", "Muhim: DOI doimiy beriladi.") + '</b> ' +
     tr("The Zenodo record cannot be deleted, even if you unpublish or delete the product in CORE.", "Запись на Zenodo нельзя удалить, даже если вы снимете или удалите продукт в CORE.", "Mahsulotni COREʼda nashrdan olsangiz yoki oʻchirsangiz ham, Zenodo yozuvini oʻchirib boʻlmaydi.") + '</p>' +
     '<label class="check doi-agree"><input type="checkbox" data-doi-agree> ' + tr("I understand that the DOI and the Zenodo record stay forever", "Понимаю, что DOI и запись на Zenodo останутся навсегда", "DOI va Zenodo yozuvi abadiy qolishini tushunaman") + '</label>' +
@@ -98,7 +97,7 @@ export function mountDoiPanel(slot, { datasetId, licenseId, lang = "ru", links, 
     const busy = current && ["moderation", "queued", "processing", "failed"].includes(current.status);
     if (!busy) {
       if (!published) body = '<p class="small">' + tr("Researchers publish on Zenodo for the DOI. Here it is one click, under your name and ORCID, in the CORE community", "Учёные публикуются на Zenodo ради DOI. Здесь это один клик: под вашим именем и ORCID, в сообществе CORE", "Olimlar DOI uchun Zenodoʼda nashr qiladi. Bu yerda bir bosish bilan: ismingiz va ORCID bilan, CORE hamjamiyatida") +
-        (bonus ? tr(" — and +" + DOI_BONUS + " coins.", " — и ещё +" + DOI_BONUS + " коинов.", " — va yana +" + DOI_BONUS + " koin.") : ".") + '</p>' + body;
+        "." + '</p>' + body;
       if (open.length) {
         body += '<p class="small"><b>' + tr("To get a DOI:", "Чтобы получить DOI:", "DOI olish uchun:") + '</b></p><ul class="doi-checklist">' + open.map(code => '<li>' + blockerText(code, tr, links) + '</li>').join("") + '</ul>';
       } else if (blockers.includes("version_unchanged")) {

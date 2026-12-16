@@ -28,7 +28,7 @@ test("consent says what becomes public, that the DOI is permanent, and starts di
   assert.match(open, /все файлы станут открыты всем на Zenodo/);
   assert.match(open, /DOI выдаётся навсегда/);
   assert.match(open, /нельзя удалить/);
-  assert.match(open, new RegExp(DOI_BONUS + " коинов"));
+  assert.doesNotMatch(open, /коин|coin|koin/i, "coins are frozen: no bonus line");
   assert.match(open, /data-doi-submit disabled/);
   assert.match(open, />Получить DOI</);
   const demo = consentHtml("demo", tr, false);
@@ -36,5 +36,4 @@ test("consent says what becomes public, that the DOI is permanent, and starts di
   assert.match(demo, /Полные данные останутся в CORE/);
   assert.match(demo, /проверит, что демо не раскрывает полные данные/);
   assert.match(demo, />Отправить на проверку</);
-  assert.doesNotMatch(demo, /коинов/, "no bonus line for a product that already had a DOI");
 });

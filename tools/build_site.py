@@ -997,7 +997,8 @@ def build():
     css_version = text_asset_hash(os.path.join(ROOT, "app", "app.css"))
     app_index = re.sub(r'href="app\.css(?:\?[^\"]*)?"', 'href="app.css?v=' + css_version + '"', app_index)
     emit("app/index.html", version_modules(app_index, "app"))
-    urls = [page_url(l, p) for p in pages for l in LANGS]
+    # scientists.html is frozen with coins (task 010): built, but not indexed.
+    urls = [page_url(l, p) for p in pages if p != "scientists.html" for l in LANGS]
     emit("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
          + "".join("  <url><loc>%s</loc></url>\n" % u for u in urls + [BASE + "privacy.html"] + [BASE + "documents/" + slug + ".html" for slug in LEGAL_DOCUMENTS]) + "</urlset>\n")
 

@@ -11,7 +11,7 @@ import { createDatasetRecords } from "./dataset-records.js";
 import { initDatasetNavigation } from "../ui/navigation.js";
 import { createAccessRequestPages } from "./access-requests.js";
 import { requestLoginDestination } from "../url.js";
-import { getCoinSession, coinSessionIsCurrent } from "../api/coin-balance.js";
+import { getAccountSession, accountSessionIsCurrent } from "../api/auth-session.js";
 
 export function initCabinet() {
   initDatasetNavigation();
@@ -93,7 +93,7 @@ export function initCabinet() {
     const sessionUser = store.load().user;
     lastAccountUser = sessionUser;
     if (sessionUser && store.auth.status === "ready") {
-      getCoinSession().then(session => { if (ticket === accountRevision) viewSession = session; }).catch(() => {});
+      getAccountSession().then(session => { if (ticket === accountRevision) viewSession = session; }).catch(() => {});
     } else viewSession = null;
     if (sessionUser && profile.userId === sessionUser.id && profile.data) {
       // Legacy UI labels only. Database policies always use the trusted profile.
@@ -172,7 +172,7 @@ export function initCabinet() {
     if (replacedUser && user && store.auth.event === "TOKEN_REFRESHED" && store.auth.status === "ready"
         && !store.auth.recovery && !store.auth.registrationPending && lastHash === location.hash && viewSession?.userId === user.id) {
       let sameSession = false;
-      try { sameSession = await coinSessionIsCurrent(viewSession); } catch { /* Re-render when the current session cannot be confirmed. */ }
+      try { sameSession = await accountSessionIsCurrent(viewSession); } catch { /* Re-render when the current session cannot be confirmed. */ }
       if (ticket !== accountRevision) return;
       if (sameSession) { header(); return; }
     }

@@ -37,8 +37,8 @@ async function cabinetEnvironment() {
     createDatasetRecords: () => ({ cancel() {}, vList: show("list"), vEditor: show("editor"), vDetails: show("details") }),
     initDatasetNavigation() {}, createAccessRequestPages: () => ({ cancel() {}, vAccess: show("access"), vGrant: show("grant") }),
     requestLoginDestination: () => "",
-    getCoinSession: async () => currentSession && { ...currentSession },
-    coinSessionIsCurrent: async previous => Boolean(currentSession && previous.userId === currentSession.userId && previous.sessionId === currentSession.sessionId),
+    getAccountSession: async () => currentSession && { ...currentSession },
+    accountSessionIsCurrent: async previous => Boolean(currentSession && previous.userId === currentSession.userId && previous.sessionId === currentSession.sessionId),
   };
   const context = vm.createContext({
     URL, URLSearchParams, location, document: { getElementById: node },

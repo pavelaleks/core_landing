@@ -1,5 +1,4 @@
 import { getSupabaseClient } from "./supabase-client.js";
-import { getCoinSession, coinSessionIsCurrent, publishCoinBalance } from "./coin-balance.js";
 
 export const MAX_DATASET_FILE_SIZE = 50 * 1024 * 1024;
 const bucket = "dataset-files";
@@ -50,35 +49,13 @@ export async function removeDatasetFile(file) {
   if (error) throw error;
 }
 
-export async function downloadDatasetFile(file, { session } = {}) {
+export async function downloadDatasetFile(file) {
   const client = await getSupabaseClient();
-  if (Number(file.download_price) > 0 || file.paid === true) {
-    const expectedSession = session;
-    session = await getCoinSession();
-    if (!session || !await coinSessionIsCurrent(expectedSession || session)) throw invalid("session_changed");
-    let prepared;
-    try {
-      // Pin the spend to the account that clicked, even if another tab changes Auth.
-      const { data, error } = await client.rpc("prepare_file_download", { p_file: file.id })
-        .setHeader("Authorization", "Bearer " + session.token);
-      if (error) throw error;
-      prepared = data;
-    } catch (error) {
-      // The server may have committed the receipt before the response was lost.
-      file.payment_unknown = true;
-      throw error;
-    }
-    const snapshot = await publishCoinBalance({ userId: prepared?.user_id, balance: prepared?.balance, revision: prepared?.balance_revision }, { session });
-    if (!snapshot) throw invalid("session_changed");
-    delete file.payment_unknown;
-    if (prepared?.status === "insufficient_coins") throw Object.assign(new Error("insufficient_coins"), {
-      code: "insufficient_coins", balance: snapshot.balance, required: prepared.price,
-      userId: snapshot.userId, revision: snapshot.revision,
-    });
+  // Files by agreement go through the server: it rechecks the grant and records the download.
+  if (file.track_download === true || file.paid === true) {
+    const { data: prepared, error } = await client.rpc("prepare_file_download", { p_file: file.id });
+    if (error) throw error;
     if (prepared?.status !== "ready" || !prepared.file) throw Object.assign(new Error("File access is unavailable"), { code: "file_unavailable", status: 403 });
-    Object.assign(file, prepared.file, { paid: prepared.paid === true, download_price: prepared.paid ? 0 : prepared.price });
-    // Keep the paid receipt in the UI even if the following transfer fails.
-    if (!await coinSessionIsCurrent(session)) throw invalid("session_changed");
   }
   // Authenticated Storage download rechecks the grant on every request.
   // Never create a reusable signed URL that could outlive a revoked grant.

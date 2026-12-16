@@ -234,8 +234,6 @@ textarea.sql:focus{outline:none;border-color:var(--teal)}
 }
 .account-ratings{max-width:none;margin-bottom:24px}
 .account-ratings h2{font-size:24px;margin:24px 0 8px}
-.coin-balance{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
-.coin-balance strong{font-size:28px;font-weight:600}
 .account-ratings .rating-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0}
 .rating-metric{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .rating-metric dt{color:var(--muted);font-size:14px}

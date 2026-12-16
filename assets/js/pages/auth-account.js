@@ -7,7 +7,7 @@ import { organizationFields, bindOrganizationFields } from "../ui/organization-f
 import { renderAccountRatings } from "../ui/account-ratings.js";
 import { universityRegistration, universityRegistrationContinuation } from "../ui/scientist-registration.js";
 import { requestLoginContinuation } from "../url.js";
-import { saveDoiIdentity, orcidValid, normalizeOrcid, DOI_BONUS } from "../api/doi.js";
+import { saveDoiIdentity, orcidValid, normalizeOrcid } from "../api/doi.js";
 
 export function createAuthAccountPages({ store, auth, view, go, onLogin, getProfileState, onProfileSaved }) {
   let email = "";
@@ -127,7 +127,7 @@ export function createAuthAccountPages({ store, auth, view, go, onLogin, getProf
       '<p class="small muted">' + (profile.is_verified ? "Можно создавать и публиковать собственные продукты: датасеты, статьи и программы." : "Можно создавать и сохранять собственные черновики. Публикация станет доступна после подтверждения CORE.") + '</p><button type="button" class="mvp-link" id="refreshProfile">Обновить статус</button></section>' +
       '<section class="card auth-profile"><span class="kicker">' + (organization.type === "university" ? "Университет" : "Компания") + '</span><h2>' + esc(organizationName(organization)) + '</h2><p class="profile-status ' + (organization.is_verified ? 'is-verified' : '') + '">' + (organization.is_verified ? "Организация подтверждена · демо" : "Организация не подтверждена") + '</p><p class="small muted">Подтверждение организации и вашего аккаунта показывается отдельно.</p><a class="mvp-link" href="' + esc(organizationUrl(organization.id, "ru")) + '">Страница организации →</a></section></div>' +
       '<section class="card auth-profile doi-identity" id="doiIdentity"><span class="kicker">DOI · Zenodo</span><h2>Автор для DOI</h2>' +
-      '<p class="small">Опубликованный продукт можно одной кнопкой отправить на Zenodo и получить DOI. За первый DOI каждого продукта — +' + DOI_BONUS + ' коинов. Автором записи будут ваше имя и ORCID.</p>' +
+      '<p class="small">Опубликованный продукт можно одной кнопкой отправить на Zenodo и получить DOI. Автором записи будут ваше имя и ORCID.</p>' +
       '<form id="doiIdentityForm" novalidate><label class="f"><span>Имя и фамилия, как в публикациях</span><input name="name" maxlength="120" autocomplete="name" required value="' + esc(profile.name || "") + '"></label>' +
       '<label class="f"><span>ORCID</span><input name="orcid" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="0000-0002-1825-0097" aria-describedby="orcidHint" value="' + esc(profile.orcid || "") + '">' +
       '<small id="orcidHint">16 цифр с дефисами или ссылка orcid.org. По ORCID мы связываем ваши работы, даже если фамилия пишется по-разному. Бесплатно получить — <a href="https://orcid.org/register" target="_blank" rel="noopener">orcid.org</a>.</small></label>' +

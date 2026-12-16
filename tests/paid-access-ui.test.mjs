@@ -61,8 +61,9 @@ test("a signed-in request has one optional comment and displays account identity
   assert.doesNotMatch(html, /<input|textarea[^>]*required/);
   assert.match(html, /&lt;img src=x&gt;/);
   assert.match(html, /person@example.test/);
-  assert.match(html, /30 коинов/);
-  assert.match(html, /Повторные скачивания бесплатны/);
+  assert.match(html, /Доступ для исследований бесплатный/);
+  assert.match(html, /Коммерческое использование — по договору с CORE, цена по запросу/);
+  assert.doesNotMatch(html, /коин/);
 });
 
 test("guests sign in with dataset return context and cannot submit an anonymous paid request", async () => {
@@ -95,8 +96,8 @@ test("declined, expired and revoked requests explain the state and allow a fresh
     assert.match(html, /Запросить снова/);
     assert.match(html, /<form/);
   }
-  assert.match(ui.accessRequestForm("en", "DS-1", true), /30 coins per file/);
-  assert.match(ui.accessRequestForm("uz", "DS-1", true), /30 koin/);
+  assert.match(ui.accessRequestForm("en", "DS-1", true), /price on request/);
+  assert.doesNotMatch(ui.accessRequestForm("uz", "DS-1", true), /koin/);
 });
 
 function formFixture() {
