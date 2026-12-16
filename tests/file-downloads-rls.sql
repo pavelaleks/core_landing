@@ -1,4 +1,5 @@
 -- Task 010: files by agreement are free once the author agrees; downloads go to file_downloads.
+-- Task 013: demo files (partial) of a published by-agreement product are open to everyone, not journaled.
 -- Coins stay frozen: no balance changes anywhere. All fixtures roll back.
 begin;
 select set_config('paid_test.owner', gen_random_uuid()::text, true);
@@ -64,18 +65,29 @@ do $$
 declare descriptor jsonb;
 begin
   select f into descriptor from jsonb_array_elements(public.list_dataset_files(current_setting('paid_test.private'))) f
-    where f->>'id' = current_setting('paid_test.partial');
-  if descriptor is not null then raise exception 'Unapproved reader sees a file by agreement: %', descriptor; end if;
-  if public.prepare_file_download(current_setting('paid_test.partial')::uuid)->>'status' <> 'unavailable' then raise exception 'Download without permission'; end if;
-  if exists (select 1 from storage.objects where bucket_id = 'dataset-files' and name = current_setting('paid_test.owner') || '/' || current_setting('paid_test.partial')) then
+    where f->>'id' = current_setting('paid_test.full');
+  if descriptor is not null then raise exception 'Unapproved reader sees a full file by agreement: %', descriptor; end if;
+  if public.prepare_file_download(current_setting('paid_test.full')::uuid)->>'status' <> 'unavailable' then raise exception 'Download without permission'; end if;
+  if exists (select 1 from storage.objects where bucket_id = 'dataset-files' and name = current_setting('paid_test.owner') || '/' || current_setting('paid_test.full')) then
     raise exception 'Storage bytes open without permission';
   end if;
+  -- 013: the demo file is public and not journaled.
+  select f into descriptor from jsonb_array_elements(public.list_dataset_files(current_setting('paid_test.private'))) f
+    where f->>'id' = current_setting('paid_test.partial');
+  if descriptor is null or not (descriptor->>'public_demo')::boolean or (descriptor->>'track_download')::boolean then
+    raise exception 'Demo descriptor is wrong: %', descriptor;
+  end if;
+  if not exists (select 1 from storage.objects where bucket_id = 'dataset-files' and name = current_setting('paid_test.owner') || '/' || current_setting('paid_test.partial')) then
+    raise exception 'Demo bytes are closed';
+  end if;
+  if public.prepare_file_download(current_setting('paid_test.partial')::uuid)->>'status' <> 'ready'
+      or exists (select 1 from public.file_downloads where user_id = auth.uid()) then raise exception 'Demo download is closed or journaled'; end if;
 end $$;
 
--- The author approves partial access.
+-- The author approves full access.
 select set_config('request.jwt.claims', jsonb_build_object('sub', current_setting('paid_test.owner'), 'role', 'authenticated')::text, true);
 do $$
-declare result jsonb := public.respond_access_request(current_setting('paid_test.request')::uuid, 'approve', 'partial', now() + interval '1 day');
+declare result jsonb := public.respond_access_request(current_setting('paid_test.request')::uuid, 'approve', 'full', now() + interval '1 day');
 begin
   if result->>'effective_status' <> 'approved' or (result->>'downloaded_file_count')::integer <> 0 then raise exception 'Approval result is wrong: %', result; end if;
   perform set_config('paid_test.grant', result->>'grant_id', true);
@@ -87,20 +99,19 @@ do $$
 declare descriptor jsonb; card jsonb; result jsonb;
 begin
   select f into descriptor from jsonb_array_elements(public.list_dataset_files(current_setting('paid_test.private'))) f
-    where f->>'id' = current_setting('paid_test.partial');
+    where f->>'id' = current_setting('paid_test.full');
   if descriptor is null or (descriptor->>'download_price')::integer <> 0 or not (descriptor->>'track_download')::boolean then raise exception 'Descriptor is wrong: %', descriptor; end if;
-  if not exists (select 1 from storage.objects where bucket_id = 'dataset-files' and name = current_setting('paid_test.owner') || '/' || current_setting('paid_test.partial')) then
+  if not exists (select 1 from storage.objects where bucket_id = 'dataset-files' and name = current_setting('paid_test.owner') || '/' || current_setting('paid_test.full')) then
     raise exception 'Approved reader cannot read bytes without a receipt';
   end if;
   card := public.get_granted_product(current_setting('paid_test.grant')::uuid);
-  -- Two partial files are ready: 'partial' and 'missing' (no bytes in Storage).
-  if card ? 'balance' or jsonb_array_length(card->'files') <> 2
+  -- Four files are ready under a full grant: partial, full, new_file and missing (no bytes in Storage).
+  if card ? 'balance' or jsonb_array_length(card->'files') <> 4
       or exists (select 1 from jsonb_array_elements(card->'files') f where (f->>'download_price')::integer <> 0) then raise exception 'Granted product is wrong: %', card; end if;
-  result := public.prepare_file_download(current_setting('paid_test.partial')::uuid);
+  result := public.prepare_file_download(current_setting('paid_test.full')::uuid);
   if result->>'status' <> 'ready' or (result->>'charged')::boolean or (result->>'price')::integer <> 0 then raise exception 'Download is not free: %', result; end if;
-  perform public.prepare_file_download(current_setting('paid_test.partial')::uuid);
+  perform public.prepare_file_download(current_setting('paid_test.full')::uuid);
   if (select count(*) from public.file_downloads where user_id = auth.uid()) <> 2 then raise exception 'Downloads were not recorded'; end if;
-  if public.prepare_file_download(current_setting('paid_test.full')::uuid)->>'status' <> 'unavailable' then raise exception 'Partial grant opened a full file'; end if;
   if public.prepare_file_download(current_setting('paid_test.missing')::uuid)->>'status' <> 'unavailable'
       or public.prepare_file_download(current_setting('paid_test.pending')::uuid)->>'status' <> 'unavailable' then raise exception 'Missing or pending file is ready'; end if;
 end $$;
@@ -119,13 +130,16 @@ end $$;
 select set_config('request.jwt.claims', jsonb_build_object('sub', current_setting('paid_test.stranger'), 'role', 'authenticated')::text, true);
 do $$ begin
   if exists (select 1 from public.file_downloads) then raise exception 'Stranger reads the journal'; end if;
-  if public.prepare_file_download(current_setting('paid_test.partial')::uuid)->>'status' <> 'unavailable' then raise exception 'Stranger downloads'; end if;
+  if public.prepare_file_download(current_setting('paid_test.full')::uuid)->>'status' <> 'unavailable' then raise exception 'Stranger downloads'; end if;
+  if public.prepare_file_download(current_setting('paid_test.partial')::uuid)->>'status' <> 'ready' then raise exception 'Stranger cannot get the demo'; end if;
   if public.prepare_file_download(current_setting('paid_test.open_file')::uuid)->>'status' <> 'ready' then raise exception 'Open file is closed'; end if;
 end $$;
 set local role anon;
 select set_config('request.jwt.claims', '', true);
 do $$ begin
   if not exists (select 1 from storage.objects where bucket_id = 'dataset-files' and name = current_setting('paid_test.owner') || '/' || current_setting('paid_test.open_file')) then raise exception 'Anonymous open download is closed'; end if;
+  if not exists (select 1 from storage.objects where bucket_id = 'dataset-files' and name = current_setting('paid_test.owner') || '/' || current_setting('paid_test.partial')) then raise exception 'Anonymous demo download is closed'; end if;
+  if exists (select 1 from storage.objects where bucket_id = 'dataset-files' and name = current_setting('paid_test.owner') || '/' || current_setting('paid_test.full')) then raise exception 'Anonymous reads a full file'; end if;
   begin
     perform public.prepare_file_download(current_setting('paid_test.partial')::uuid);
     raise exception 'Anonymous caller reached the download endpoint';
@@ -138,8 +152,8 @@ select set_config('request.jwt.claims', jsonb_build_object('sub', current_settin
 update public.access_grants set level = 'metadata' where id = current_setting('paid_test.grant')::uuid;
 select set_config('request.jwt.claims', jsonb_build_object('sub', current_setting('paid_test.reader'), 'role', 'authenticated')::text, true);
 do $$ begin
-  if public.prepare_file_download(current_setting('paid_test.partial')::uuid)->>'status' <> 'unavailable'
-      or exists (select 1 from storage.objects where bucket_id = 'dataset-files' and name = current_setting('paid_test.owner') || '/' || current_setting('paid_test.partial')) then
+  if public.prepare_file_download(current_setting('paid_test.full')::uuid)->>'status' <> 'unavailable'
+      or exists (select 1 from storage.objects where bucket_id = 'dataset-files' and name = current_setting('paid_test.owner') || '/' || current_setting('paid_test.full')) then
     raise exception 'A past download bypassed a metadata-only downgrade';
   end if;
 end $$;
@@ -147,7 +161,7 @@ select set_config('request.jwt.claims', jsonb_build_object('sub', current_settin
 select public.respond_access_request(current_setting('paid_test.request')::uuid, 'revoke');
 select set_config('request.jwt.claims', jsonb_build_object('sub', current_setting('paid_test.reader'), 'role', 'authenticated')::text, true);
 do $$ begin
-  if public.prepare_file_download(current_setting('paid_test.partial')::uuid)->>'status' <> 'unavailable' then raise exception 'Revoked access still works'; end if;
+  if public.prepare_file_download(current_setting('paid_test.full')::uuid)->>'status' <> 'unavailable' then raise exception 'Revoked access still works'; end if;
 end $$;
 
 -- Metadata-only publication never opens files.
@@ -170,5 +184,5 @@ do $$ begin
     raise exception 'Coins moved during free downloads';
   end if;
 end $$;
-select 'passed: free downloads by permission, download journal, no receipts, expiry/revoke, metadata-only, frozen coins' as result;
+select 'passed: public demo files, free downloads by permission, download journal, no receipts, expiry/revoke, metadata-only, frozen coins' as result;
 rollback;

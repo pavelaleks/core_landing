@@ -34,7 +34,7 @@ const SECTIONS = {
   datasets: {
     title: "Продукты", key: "id",
     columns: [["updated_at", "Обновлён", day], ["product_type", "Тип", v => PRODUCT_TYPE[v] || PRODUCT_TYPE.dataset], ["title", "Название", text], ["organization_name", "Организация"], ["owner_email", "Автор"], ["publication_status", "Статус", v => PUBLICATION[v] || v]],
-    fields: [["publication_status", "Статус публикации", "select", PUBLICATION], ["product_type", "Тип продукта", "select", PRODUCT_TYPE], ["title", "Название", "i18n"], ["description", "Описание", "i18n-long"], ["category", "Категория", "text"], ["access_type", "Доступ", "select", { request: "По запросу", buy: "Покупка", demo: "Демо", open: "Открытый" }], ["license_id", "Лицензия", "select", { "": "—", "metadata-only": "Только метаданные", "by-agreement": "По соглашению", "open-cc-by-4-0": "CC BY 4.0" }], ["organization_id", "ID организации", "text"]],
+    fields: [["publication_status", "Статус публикации", "select", PUBLICATION], ["product_type", "Тип продукта", "select", PRODUCT_TYPE], ["title", "Название", "i18n"], ["description", "Описание", "i18n-long"], ["category", "Категория", "text"], ["access_type", "Доступ", "select", { request: "По запросу", buy: "Покупка (не использовать)", demo: "Демо", open: "Открытый" }], ["license_id", "Лицензия", "select", { "": "—", "metadata-only": "Только метаданные", "by-agreement": "По соглашению", "open-cc-by-4-0": "CC BY 4.0" }], ["organization_id", "ID организации", "text"]],
   },
   doi: {
     title: "DOI", key: "id", load: adminListDoi,

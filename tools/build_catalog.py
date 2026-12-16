@@ -30,9 +30,9 @@ def jsvar(path):
 items = []
 CAT = json.load(open(os.path.join(ROOT, "data-src", "catalog.json"), encoding="utf-8"))["datasets"]
 BASE = {
-    "universities": ("UZ;KZ;KG;TJ", "Education", "buy", "Universities registry: persistent IDs, names in 7 languages, links to ROR, Wikidata and OpenAlex.", "Справочник вузов: постоянные ID, названия на 7 языках, связи с ROR, Wikidata и OpenAlex.", "Universitetlar maʼlumotnomasi: doimiy ID, 7 tildagi nomlar, ROR, Wikidata va OpenAlex bilan bogʻlanish."),
-    "uz_medical_facilities": ("UZ", "Medicine", "buy", "Hospitals, clinics, dental and labs in all 14 regions, with specialties, coordinates and website checks.", "Больницы, клиники, стоматологии и лаборатории всех 14 регионов: направления, координаты, проверка сайтов.", "Barcha 14 hududdagi shifoxonalar, klinikalar, stomatologiyalar va laboratoriyalar: yoʻnalishlar, koordinatalar, saytlar tekshiruvi."),
-    "ca_publications": ("UZ;KZ;KG;TJ", "Research", "buy", "482,572 research works by the region's universities, linked to CORE university IDs.", "482 572 научные работы вузов региона, связанные с ID вузов CORE.", "Mintaqa universitetlarining 482 572 ta ilmiy ishi, CORE universitet ID lari bilan bogʻlangan."),
+    "universities": ("UZ;KZ;KG;TJ", "Education", "request", "Universities registry: persistent IDs, names in 7 languages, links to ROR, Wikidata and OpenAlex.", "Справочник вузов: постоянные ID, названия на 7 языках, связи с ROR, Wikidata и OpenAlex.", "Universitetlar maʼlumotnomasi: doimiy ID, 7 tildagi nomlar, ROR, Wikidata va OpenAlex bilan bogʻlanish."),
+    "uz_medical_facilities": ("UZ", "Medicine", "request", "Hospitals, clinics, dental and labs in all 14 regions, with specialties, coordinates and website checks.", "Больницы, клиники, стоматологии и лаборатории всех 14 регионов: направления, координаты, проверка сайтов.", "Barcha 14 hududdagi shifoxonalar, klinikalar, stomatologiyalar va laboratoriyalar: yoʻnalishlar, koordinatalar, saytlar tekshiruvi."),
+    "ca_publications": ("UZ;KZ;KG;TJ", "Research", "request", "482,572 research works by the region's universities, linked to CORE university IDs.", "482 572 научные работы вузов региона, связанные с ID вузов CORE.", "Mintaqa universitetlarining 482 572 ta ilmiy ishi, CORE universitet ID lari bilan bogʻlangan."),
 }
 for d in CAT:
     c, f, st, en, ru, uz = BASE[d["slug"]]
@@ -49,7 +49,7 @@ for p in json.load(open(os.path.join(ROOT, "app", "packages", "index.json"), enc
 RG = json.load(open(os.path.join(ROOT, "data-src", "regions.json"), encoding="utf-8"))
 items.append({"t": "layer", "id": "regions", "title": {"en": "Central Asia's 48 regions: demographics, institutions, surveys", "ru": "48 регионов Центральной Азии: демография, учреждения, опросы", "uz": "Markaziy Osiyoning 48 hududi: demografiya, muassasalar, soʻrovlar"},
               "desc": {"en": "Official population structure joined with universities, research, clinics and survey results by ISO region code.", "ru": "Официальная структура населения, связанная с вузами, наукой, клиниками и опросами по коду региона ISO.", "uz": "Rasmiy aholi tarkibi universitetlar, ilm-fan, klinikalar va soʻrovlar bilan ISO hudud kodi orqali bogʻlangan."},
-              "org": {"en": "CORE", "ru": "CORE"}, "c": "UZ;KZ;KG;TJ", "f": "Demography", "lic": "CC-BY-IGO + CORE", "st": "buy", "n": len(RG["regions"]), "href": "regions.html"})
+              "org": {"en": "CORE", "ru": "CORE"}, "c": "UZ;KZ;KG;TJ", "f": "Demography", "lic": "CC-BY-IGO + CORE", "st": "request", "n": len(RG["regions"]), "href": "regions.html"})
 
 # Russian / national names and acronyms from the universities registry, so a search
 # for "Ургенч" or "НУУз" finds a university listed under its English name.

@@ -125,7 +125,7 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
             <p class="small muted" id="datasetFilesHint"></p>
             <div id="datasetStoredFiles"></div>
             <label class="f" id="fileAccessLevel"><span>${tr("File access", "Доступ к добавляемым файлам", "Qoʻshiladigan fayllarga kirish")}</span>
-              <select name="file_access_level"><option value="full">${tr("Full access", "При полном доступе", "Toʻliq kirishda")}</option><option value="partial">${tr("Partial and full access", "При частичном и полном доступе", "Qisman va toʻliq kirishda")}</option></select>
+              <select name="file_access_level"><option value="full">${tr("Full access", "При полном доступе", "Toʻliq kirishda")}</option><option value="partial">${tr("Demo: open to everyone (goes to Zenodo with the DOI)", "Демо: открыто всем (уходит в Zenodo с DOI)", "Namoyish: hammaga ochiq (DOI bilan Zenodoʻga yuboriladi)")}</option></select>
             </label>
             <label class="f"><span>${tr("Add files · up to 50 MB each", "Добавить файлы · до 50 МБ каждый", "Fayl qoʻshish · har biri 50 MB gacha")}</span><input name="dataset_files" type="file" multiple></label>
             <div id="datasetPendingFiles" aria-live="polite"></div>
@@ -218,7 +218,7 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         document.getElementById("licenseDescription").textContent = licenseDescription(selected, lang);
         document.getElementById("datasetFilesHint").textContent = ({
           "metadata-only": tr("Only the description is published. Your files stay private.", "Публикуется только описание. Ваши файлы остаются закрытыми.", "Faqat tavsif eʼlon qilinadi. Fayllaringiz yopiq qoladi."),
-          "by-agreement": tr("Files are available through a personal link after you grant access. You choose the level and term.", "Файлы доступны по персональной ссылке после вашего разрешения. Вы выбираете уровень и срок доступа.", "Ruxsatingizdan soʻng fayllar shaxsiy havola orqali ochiladi. Daraja va muddatni siz tanlaysiz."),
+          "by-agreement": tr("Demo files are open to everyone. Other files are available through a personal link after you grant access; you choose the level and term.", "Демо-файлы открыты всем. Остальные — по персональной ссылке после вашего разрешения; вы выбираете уровень и срок.", "Namoyish fayllari hammaga ochiq. Qolganlari ruxsatingizdan keyin shaxsiy havola orqali; daraja va muddatni oʻzingiz tanlaysiz."),
           "open-cc-by-4-0": tr("All uploaded files are published openly under CC BY 4.0.", "Все добавленные файлы публикуются открыто по CC BY 4.0.", "Barcha qoʻshilgan fayllar CC BY 4.0 boʻyicha ochiq eʼlon qilinadi.")
         })[form.elements.license_id.value] || tr("Choose a publication mode to set file access.", "Выберите режим публикации, чтобы определить доступ к файлам.", "Fayllarga kirishni belgilash uchun eʼlon qilish rejimini tanlang.");
         const link = document.getElementById("selectedLicenseDocument"), url = licenseUrl(selected);
@@ -342,7 +342,8 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         })
         : null;
       packagesRequest?.catch(() => {});
-      if (owner || record.license_id === "open-cc-by-4-0") {
+      // 013: published by-agreement products show their demo (partial) files to everyone.
+      if (owner || record.license_id === "open-cc-by-4-0" || (record.license_id === "by-agreement" && published)) {
         try { datasetFiles = (await listDatasetFiles(id)).filter(file => file.ready); }
         catch { filesFailed = true; }
         if (ticket !== revision) return;
@@ -389,6 +390,7 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
       const sampleOnly = prepared && !prepared.withheld;
       const primary = prepared?.withheld ? '<a class="sheet-primary" href="' + esc(original) + '" target="_blank" rel="noopener"' + metricAction("source_open") + '>' + esc(sourceLabel(original, lang)) + ' ↗</a>' :
         sampleOnly ? '<a class="sheet-primary" href="' + esc(new URL("app/packages/" + prepared.zip, root).href) + '" download' + metricAction("download") + '>' + tr("Download sample (ZIP)", "Скачать образец (ZIP)", "Namunani yuklab olish (ZIP)") + '</a>' :
+        record.license_id === "by-agreement" && !owner ? '<button type="button" class="sheet-primary" data-sheet-open="access">' + tr("Request access", "Запросить доступ", "Kirish soʻrovi") + '</button>' :
         datasetFiles.length ? '<button type="button" class="sheet-primary" data-sheet-open="data">' + tr("Download files", "Скачать файлы", "Fayllarni yuklab olish") + '</button>' :
         dataLink ? '<a class="sheet-primary" href="' + esc(safeLink(dataLink.url)) + '" target="_blank" rel="noopener"' + metricAction(dataEvent) + '>' + tr("Open data files", "Открыть файлы данных", "Maʼlumot fayllarini ochish") + '</a>' :
         original && record.license_id !== "metadata-only" && record.license_id !== "by-agreement" ? '<a class="sheet-primary" href="' + esc(original) + '" target="_blank" rel="noopener"' + metricAction("source_open") + '>' + esc(sourceLabel(original, lang)) + ' ↗</a>' :
@@ -406,6 +408,7 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         (prepared ? preparedPassport(prepared, lang, false) : '') +
         related.map(item => '<p><a href="' + esc(datasetUrl({ id: item.slug }, lang)) + '">' + tr("Version prepared by CORE", "Версия, подготовленная CORE", "CORE tayyorlagan versiya") + '</a></p>').join("");
       let access = '<p><b>' + esc(license) + '</b></p>' +
+        (record.license_id === "by-agreement" ? '<p class="small">' + tr("Commercial use is under an agreement with CORE; price on request.", "Коммерческое использование — по договору с CORE, цена по запросу.", "Tijoriy foydalanish — CORE bilan shartnoma asosida, narx soʻrov boʻyicha.") + '</p>' : '') +
         (selectedLicense || local(record.usage_terms) ? '<p class="dataset-description">' + esc(licenseDescription(selectedLicense, lang) || local(record.usage_terms)) + '</p>' : '') +
         (documentUrl ? '<p><a href="' + esc(documentUrl) + '" target="_blank" rel="noopener">' + tr("Read the license", "Полный текст лицензии", "Litsenziyaning toʻliq matni") + '</a></p>' : '') +
         list(materials.filter(link => ["license", "terms"].includes(link.type)));
@@ -430,7 +433,8 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         [tr("Counting method", "Метод подсчёта", "Hisoblash usuli"), tokenMethodName(record.token_method, lang)],
         [tr("Material counted", "Посчитанный материал", "Hisoblangan material"), record.token_material],
       ]);
-      const fileContent = (owner && restricted && datasetFiles.length ? '<p class="small muted">' + tr("Your files are shown here only to you. Visitors see the description.", "Ваши файлы здесь видны только вам. Посетители видят описание.", "Bu yerda fayllaringiz faqat sizga koʻrinadi. Tashrif buyuruvchilar tavsifni koʻradi.") + '</p>' : '') + renderDatasetFiles(datasetFiles, lang) +
+      const demoNote = !owner && record.license_id === "by-agreement" && datasetFiles.length ? '<p class="small muted">' + tr("The demo part is open to everyone. Full files are available after the author grants access.", "Демо-часть открыта всем. Полные файлы — после разрешения автора.", "Namoyish qismi hammaga ochiq. Toʻliq fayllar muallif ruxsatidan keyin.") + '</p>' : '';
+      const fileContent = demoNote + (owner && restricted && datasetFiles.length ? '<p class="small muted">' + (record.license_id === "by-agreement" ? tr("Demo files are visible to everyone; the rest only to you and to people you grant access.", "Демо-файлы видны всем; остальные — только вам и тем, кому вы выдали доступ.", "Namoyish fayllari hammaga koʻrinadi; qolganlari faqat sizga va ruxsat bergan kishilaringizga.") : tr("Your files are shown here only to you. Visitors see the description.", "Ваши файлы здесь видны только вам. Посетители видят описание.", "Bu yerda fayllaringiz faqat sizga koʻrinadi. Tashrif buyuruvchilar tavsifni koʻradi.")) + '</p>' : '') + renderDatasetFiles(datasetFiles, lang) +
         (filesFailed ? '<p class="small muted">' + tr("Files could not be loaded.", "Не удалось загрузить список файлов.", "Fayllar roʻyxatini yuklab boʻlmadi.") + ' <button type="button" class="mvp-link" id="retryDatasetFiles">' + tr("Retry", "Повторить", "Qayta urinish") + '</button></p>' : '');
       const data = (sampleOnly ? preparedData(prepared, lang) : '') + fileContent + tokens + list(materials.filter(link => link.type === "example"));
       const api = sampleOnly ? preparedApiExample(prepared, lang) + '<p><a href="' + esc(new URL("app/index.html#demo/" + id, root).href) + '">' + tr("Try API and SQL in the demo", "Попробовать API и SQL в демо", "Namoyishda API va SQLʼni sinash") + '</a></p>' : '';

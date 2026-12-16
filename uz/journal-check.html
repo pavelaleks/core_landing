@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="uz" data-static-lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CORE — maqola yuborishdan oldin jurnalni tekshiring</title>
+<meta name="description" content="Jurnalni bepul tekshirish: DOAJ, yillar boʻyicha ishlar soni, mualliflar toʻlovi va ogohlantiruvchi belgilar — OpenAlex ochiq maʼlumotlari asosida.">
+<meta property="og:title" content="CORE — check a journal">
+<meta property="og:description" content="Jurnalni bepul tekshirish: DOAJ, yillar boʻyicha ishlar soni, mualliflar toʻlovi va ogohlantiruvchi belgilar — OpenAlex ochiq maʼlumotlari asosida.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://coredata.uz/uz/journal-check.html">
+<meta property="og:image" content="https://coredata.uz/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://coredata.uz/assets/og.png">
+<meta name="theme-color" content="#faf7f2">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css?v=a4f165ca">
+<link rel="canonical" href="https://coredata.uz/uz/journal-check.html">
+<link rel="alternate" hreflang="en" href="https://coredata.uz/journal-check.html">
+<link rel="alternate" hreflang="ru" href="https://coredata.uz/ru/journal-check.html">
+<link rel="alternate" hreflang="uz" href="https://coredata.uz/uz/journal-check.html">
+<link rel="alternate" hreflang="x-default" href="https://coredata.uz/journal-check.html">
+</head>
+<body data-page="journal-check">
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="top">
+  <div class="wrap nav-in">
+    <a href="index.html" class="logo" aria-label="CORE home">
+      <svg class="logo-mark" viewBox="0 0 200 216" width="24" height="26" aria-hidden="true"><path fill="#0f5e4f" d="M33 0H200V53H53V163H200V216H33Q0 216 0 183V33Q0 0 33 0Z"/><rect fill="#c2dc2c" x="139" y="86" width="47" height="47" rx="4"/></svg>
+      <span>CORE</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="catalog.html" data-ru="Каталог">Katalog</a>
+      <a href="pricing.html" data-ru="Цены">Narxlar</a>
+      <a href="researchers.html" data-ru="Для учёных">Olimlar uchun</a>
+      <a href="rankings.html" data-ru="Рейтинги вузов">Universitetlar reytinglari</a>
+      <a href="about/" data-ru="О сервисе">Xizmat haqida</a>
+      <a href="../app/index.html#login" class="nav-account-mobile" data-account-link data-ru="Войти">Kirish</a>
+    </nav>
+    <div class="nav-cta">
+      <div class="lang" role="group" aria-label="Language"><a data-lang="en" href="../journal-check.html" hreflang="en">EN</a><a data-lang="ru" href="../ru/journal-check.html" hreflang="ru">RU</a><a data-lang="uz" href="journal-check.html" hreflang="uz" aria-current="true">UZ</a></div>
+      <a href="../app/index.html#login" class="btn btn-primary btn-sm" data-account-link data-ru="Войти">Kirish</a>
+      <button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ============ JOURNAL CHECK (task 015) ============ -->
+<section class="sec sec-first hindex-block" id="journal-check" aria-labelledby="jc-title">
+  <div class="wrap hindex-in">
+    <div class="hindex-text">
+      <p class="campus-label" data-ru="Бесплатно · OpenAlex">Bepul · OpenAlex</p>
+      <h1 id="jc-title" class="h1-page" data-ru="Проверьте журнал до подачи статьи">Maqola yuborishdan oldin jurnalni tekshiring</h1>
+      <p data-ru="Введите ISSN или название. Покажем, есть ли журнал в DOAJ, сколько работ он печатает по годам, берёт ли плату с авторов, и предупредим о подозрительных признаках — с причинами.">ISSN yoki nomni kiriting. Jurnal DOAJ da bormi, yiliga qancha ish chop etadi, mualliflardan toʻlov oladimi — koʻrsatamiz va shubhali belgilar haqida sabablari bilan ogohlantiramiz.</p>
+      <p class="small muted" data-ru="Инструмент не даёт гарантий и не выносит вердикт «хороший» или «плохой». Данные: OpenAlex (CC0). Данные Scopus не используются.">Vosita kafolat bermaydi va «yaxshi» yoki «yomon» degan xulosa chiqarmaydi. Maʼlumotlar: OpenAlex (CC0). Scopus maʼlumotlari ishlatilmaydi.</p>
+    </div>
+    <div class="hindex-tool">
+      <form class="hindex-form" data-journal-form>
+        <label><span data-ru="ISSN или название журнала">ISSN yoki jurnal nomi</span><input name="q" required autocomplete="off" placeholder="0000-0000 / Journal of …"></label>
+        <button class="btn btn-primary" type="submit" data-ru="Проверить">Tekshirish</button>
+      </form>
+      <div class="hindex-result jc-result" data-journal-result role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><a href="index.html" class="logo" aria-label="CORE home">
+      <svg class="logo-mark" viewBox="0 0 200 216" width="24" height="26" aria-hidden="true"><path fill="#0f5e4f" d="M33 0H200V53H53V163H200V216H33Q0 216 0 183V33Q0 0 33 0Z"/><rect fill="#c2dc2c" x="139" y="86" width="47" height="47" rx="4"/></svg>
+      <span>CORE</span>
+    </a><p class="small muted" data-ru="Научные данные университетов — для новых исследований и сотрудничества.">Universitetlarning ilmiy maʼlumotlari — yangi tadqiqotlar va hamkorlik uchun.</p></div>
+    <div class="foot-links">
+      <a href="catalog.html" data-ru="Каталог">Katalog</a>
+      <a href="researchers.html#how-it-works" data-ru="Как это работает">Bu qanday ishlaydi</a>
+      <a href="digests.html" data-ru="Дайджесты">Dayjestlar</a>
+      <a href="researchers.html#contact" data-ru="Сотрудничество">Hamkorlik</a>
+      <a href="../app/index.html#login" data-account-link data-ru="Личный кабинет">Shaxsiy kabinet</a>
+      <a href="documents.html" data-ru="Конфиденциальность">Maxfiylik</a>
+    </div>
+    <form class="news-form" data-newsletter-form>
+      <label for="newsEmail" data-ru="Новости CORE раз в месяц">CORE yangiliklari oyiga bir marta</label>
+      <div><input id="newsEmail" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"><button class="btn btn-primary btn-sm" type="submit" data-ru="Подписаться">Obuna boʻlish</button></div>
+      <p class="small muted" role="status" aria-live="polite"></p>
+    </form>
+    <p class="small muted attr" data-ru="Данные: © участники OpenStreetMap (ODbL), OpenAlex, ROR, Wikidata (CC0). Границы: Natural Earth.">Maʼlumotlar: © OpenStreetMap ishtirokchilari (ODbL), OpenAlex, ROR, Wikidata (CC0). Chegaralar: Natural Earth.</p>
+    <p class="small muted attr" data-ru="CORE — пилотный проект команды из Самарканда. Цены ориентировочные и не являются офертой; для резидентов Узбекистана расчёты в сумах.">CORE — Samarqanddagi jamoaning pilot loyihasi. Narxlar taxminiy va oferta hisoblanmaydi; Oʻzbekiston rezidentlari bilan hisob-kitob soʻmda.</p>
+  </div>
+</footer>
+<script src="../assets/config.js?v=8bd587c6"></script>
+<script src="../assets/i18n-uz.js?v=d42143b2"></script>
+<script src="../assets/account-store.js?v=ed01f208"></script>
+<script src="../assets/app.js?v=b5d3e4b3"></script>
+<script src="../assets/vendor/supabase-2.119.2.js?v=7d52b31d"></script>
+<script type="importmap" data-core-modules>{"imports":{"../assets/js/api/access.js":"../assets/js/api/access.js?v=30893330","../assets/js/api/auth-session.js":"../assets/js/api/auth-session.js?v=c3cbba0c","../assets/js/api/auth.js":"../assets/js/api/auth.js?v=31ec254a","../assets/js/api/contact-requests.js":"../assets/js/api/contact-requests.js?v=0448a104","../assets/js/api/dataset-files.js":"../assets/js/api/dataset-files.js?v=c0d0d64e","../assets/js/api/dataset-metrics.js":"../assets/js/api/dataset-metrics.js?v=4e2ebade","../assets/js/api/datasets.js":"../assets/js/api/datasets.js?v=03d91638","../assets/js/api/demo-auth.js":"../assets/js/api/demo-auth.js?v=57516109","../assets/js/api/demo-data.js":"../assets/js/api/demo-data.js?v=754fee63","../assets/js/api/doi.js":"../assets/js/api/doi.js?v=8e385b53","../assets/js/api/licenses.js":"../assets/js/api/licenses.js?v=0f4ae0da","../assets/js/api/organizations.js":"../assets/js/api/organizations.js?v=4b862e11","../assets/js/api/profiles.js":"../assets/js/api/profiles.js?v=dc6967ea","../assets/js/api/query.js":"../assets/js/api/query.js?v=aa435b7b","../assets/js/api/ratings.js":"../assets/js/api/ratings.js?v=c08885a4","../assets/js/api/science.js":"../assets/js/api/science.js?v=30136461","../assets/js/api/semantic.js":"../assets/js/api/semantic.js?v=e5c9bf4c","../assets/js/api/sql.js":"../assets/js/api/sql.js?v=a80adb52","../assets/js/api/supabase-client.js":"../assets/js/api/supabase-client.js?v=ab99ec9b","../assets/js/lib/h-index.js":"../assets/js/lib/h-index.js?v=b1ff20d7","../assets/js/lib/journal-check.js":"../assets/js/lib/journal-check.js?v=c6c2b8b1","../assets/js/lib/search-terms.js":"../assets/js/lib/search-terms.js?v=ba847965","../assets/js/lib/uz-normalize.js":"../assets/js/lib/uz-normalize.js?v=082a2b74","../assets/js/pages/access-requests.js":"../assets/js/pages/access-requests.js?v=12710db8","../assets/js/pages/access.js":"../assets/js/pages/access.js?v=2965045a","../assets/js/pages/account.js":"../assets/js/pages/account.js?v=a598f16d","../assets/js/pages/admin.js":"../assets/js/pages/admin.js?v=3e37530a","../assets/js/pages/auth-account.js":"../assets/js/pages/auth-account.js?v=d6671b5c","../assets/js/pages/cabinet.js":"../assets/js/pages/cabinet.js?v=f5fbb3d6","../assets/js/pages/catalog.js":"../assets/js/pages/catalog.js?v=d66ec402","../assets/js/pages/dataset-api.js":"../assets/js/pages/dataset-api.js?v=3634fa82","../assets/js/pages/dataset-records.js":"../assets/js/pages/dataset-records.js?v=53cbecab","../assets/js/pages/dataset.js":"../assets/js/pages/dataset.js?v=6ce45de0","../assets/js/pages/demo-cabinet.js":"../assets/js/pages/demo-cabinet.js?v=0460aadb","../assets/js/pages/legacy-auth.js":"../assets/js/pages/legacy-auth.js?v=563a8a4c","../assets/js/pages/operator.js":"../assets/js/pages/operator.js?v=17a62937","../assets/js/pages/organization.js":"../assets/js/pages/organization.js?v=eca20709","../assets/js/pages/science.js":"../assets/js/pages/science.js?v=2630817f","../assets/js/pages/submissions.js":"../assets/js/pages/submissions.js?v=95085eba","../assets/js/ui/access-request-form.js":"../assets/js/ui/access-request-form.js?v=37ca83aa","../assets/js/ui/account-ratings.js":"../assets/js/ui/account-ratings.js?v=e8d4cdb1","../assets/js/ui/catalog-card.js":"../assets/js/ui/catalog-card.js?v=f7752346","../assets/js/ui/contact-form.js":"../assets/js/ui/contact-form.js?v=04b82d14","../assets/js/ui/data-labels.js":"../assets/js/ui/data-labels.js?v=4a3d72b5","../assets/js/ui/dataset-doi.js":"../assets/js/ui/dataset-doi.js?v=1d0951db","../assets/js/ui/dataset-files.js":"../assets/js/ui/dataset-files.js?v=84368266","../assets/js/ui/dataset-metric-mode.js":"../assets/js/ui/dataset-metric-mode.js?v=d9c8c746","../assets/js/ui/dataset-metrics.js":"../assets/js/ui/dataset-metrics.js?v=109f80e3","../assets/js/ui/dataset-release.js":"../assets/js/ui/dataset-release.js?v=23028402","../assets/js/ui/dataset-sheet.js":"../assets/js/ui/dataset-sheet.js?v=134b5f2f","../assets/js/ui/dataset-similar.js":"../assets/js/ui/dataset-similar.js?v=f68a0a08","../assets/js/ui/dataset-usage.js":"../assets/js/ui/dataset-usage.js?v=9159c015","../assets/js/ui/dataset-versions.js":"../assets/js/ui/dataset-versions.js?v=b5ca2fcb","../assets/js/ui/format.js":"../assets/js/ui/format.js?v=55785342","../assets/js/ui/like-button.js":"../assets/js/ui/like-button.js?v=30c41507","../assets/js/ui/navigation.js":"../assets/js/ui/navigation.js?v=364bdafb","../assets/js/ui/organization-fields.js":"../assets/js/ui/organization-fields.js?v=68e1d853","../assets/js/ui/prepared-dataset.js":"../assets/js/ui/prepared-dataset.js?v=4b07ea65","../assets/js/ui/scientist-ranking.js":"../assets/js/ui/scientist-ranking.js?v=21cc941f","../assets/js/ui/scientist-registration.js":"../assets/js/ui/scientist-registration.js?v=bc717171","../assets/js/ui/submission.js":"../assets/js/ui/submission.js?v=bd0f68b4","../assets/js/url.js":"../assets/js/url.js?v=f655ddcf"}}</script>
+<link rel="modulepreload" href="../assets/js/api/auth.js?v=31ec254a">
+<link rel="modulepreload" href="../assets/js/ui/navigation.js?v=364bdafb">
+<link rel="modulepreload" href="../assets/js/ui/scientist-registration.js?v=bc717171">
+<link rel="modulepreload" href="../assets/js/api/supabase-client.js?v=ab99ec9b">
+<link rel="modulepreload" href="../assets/js/ui/format.js?v=55785342">
+<link rel="modulepreload" href="../assets/js/api/organizations.js?v=4b862e11">
+<link rel="modulepreload" href="../assets/js/api/query.js?v=aa435b7b">
+<link rel="modulepreload" href="../assets/js/lib/journal-check.js?v=c6c2b8b1">
+<script type="module" src="../assets/account-session.js?v=309d6364"></script>
+<script type="module" src="../assets/journal-check-page.js?v=7cfb40a1"></script>
+</body>
+</html>
