@@ -2,7 +2,7 @@ import { getSupabaseClient } from "./supabase-client.js";
 
 /* Research profile (task 012): OpenAlex via the openalex-profile function, choices in scientist_profiles/works. */
 const WORK_COLUMNS = "openalex_work_id,status,doi,title,year,source_title,issn,cited_by_count,has_my_org,decided_at";
-const PROFILE_COLUMNS = "user_id,orcid,openalex_author_ids,is_public,updated_at";
+const PROFILE_COLUMNS = "user_id,orcid,openalex_author_ids,is_public,updated_at,scopus_author_id";
 
 export async function callProfileFunction(body) {
   const client = await getSupabaseClient();
@@ -22,6 +22,27 @@ export async function callProfileFunction(body) {
 
 export const searchAuthor = ({ orcid, name }) => callProfileFunction({ action: "search_author", orcid: orcid || undefined, name: name || undefined });
 export const fetchAuthorWorks = authorIds => callProfileFunction({ action: "author_works", author_ids: authorIds });
+/* Scopus: the signed-in scientist's own metrics, by the ORCID or Scopus Author ID saved in their profile. */
+export const fetchScopusMetrics = () => callProfileFunction({ action: "scopus_metrics" });
+
+export const normalizeDoi = value => {
+  const doi = String(value || "").trim().toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//, "").replace(/^doi:/, "");
+  return doi.startsWith("10.") ? doi : null;
+};
+export const scopusAuthorId = value => {
+  const id = String(value || "").replace(/^.*authorId=/i, "").replace(/&.*$/, "").replace(/\D/g, "");
+  return /^\d{6,14}$/.test(id) ? id : null;
+};
+/* Which OpenAlex works are in Scopus (matched by DOI), and Scopus documents not found among them. */
+export function matchScopus(works, scopus) {
+  const byDoi = new Map((scopus?.documents || []).filter(d => d.doi).map(d => [d.doi, d]));
+  const matched = new Map(), used = new Set();
+  for (const w of works) {
+    const doc = byDoi.get(normalizeDoi(w.doi));
+    if (doc) { matched.set(w.id, doc); used.add(doc.eid); }
+  }
+  return { matched, onlyInScopus: (scopus?.documents || []).filter(d => !used.has(d.eid)) };
+}
 
 export async function getScientistProfile(userId) {
   const client = await getSupabaseClient();
@@ -68,6 +89,12 @@ const MESSAGES = {
   rate_limited: ["Too many searches in an hour. Try again later.", "Слишком много поисков за час. Попробуйте позже.", "Bir soatda juda koʻp qidiruv. Keyinroq urinib koʻring."],
   query_too_short: ["Enter at least 3 letters of the name or an ORCID iD.", "Введите хотя бы 3 буквы ФИО или ORCID.", "Kamida 3 harf yoki ORCID kiriting."],
   sign_in_required: ["Sign in to see the list of works.", "Войдите, чтобы увидеть список работ.", "Ishlar roʻyxatini koʻrish uchun tizimga kiring."],
+  scopus_not_configured: ["Scopus is not connected yet.", "Scopus пока не подключён.", "Scopus hali ulanmagan."],
+  scopus_needs_id: ["Add your ORCID or Scopus Author ID to see Scopus data.", "Укажите ORCID или Scopus Author ID, чтобы увидеть данные Scopus.", "Scopus maʼlumotlari uchun ORCID yoki Scopus Author ID kiriting."],
+  scopus_not_found: ["No Scopus profile is linked to this ORCID. Enter your Scopus Author ID.", "К этому ORCID не привязан профиль Scopus. Укажите Scopus Author ID.", "Bu ORCIDga Scopus profili bogʻlanmagan. Scopus Author ID kiriting."],
+  scopus_quota: ["The Scopus request limit is reached. Try again later.", "Исчерпан лимит запросов к Scopus. Попробуйте позже.", "Scopus soʻrovlar limiti tugadi. Keyinroq urinib koʻring."],
+  scopus_unauthorized: ["Scopus refused the request. We are checking the access.", "Scopus отклонил запрос. Проверяем доступ.", "Scopus soʻrovni rad etdi. Kirishni tekshiryapmiz."],
+  scopus_unavailable: ["Scopus is not responding. Try again in a minute.", "Scopus не отвечает. Попробуйте через минуту.", "Scopus javob bermayapti. Bir daqiqadan keyin urinib koʻring."],
   openalex_unavailable: ["OpenAlex is not responding. Try again in a minute.", "OpenAlex не отвечает. Попробуйте через минуту.", "OpenAlex javob bermayapti. Bir daqiqadan keyin urinib koʻring."],
 };
 const FALLBACK = ["Could not load the profile. Try again.", "Не удалось загрузить профиль. Попробуйте ещё раз.", "Profilni yuklab boʻlmadi. Qayta urinib koʻring."];

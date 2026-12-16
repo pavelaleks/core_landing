@@ -105,6 +105,8 @@ export function createProfileService({ get, store, now = () => Date.now() }) {
   }
 
   return {
+    /* Shared cache and hourly limit, also for the Scopus calls. */
+    fetchFresh,
     /* Anonymous visitors: only the count of works and h-index. */
     async searchPublic(actor, input) {
       return (await searchAuthors(actor, input)).slice(0, 5).map(publicCandidate);

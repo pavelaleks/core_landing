@@ -265,5 +265,7 @@ textarea.sql:focus{outline:none;border-color:var(--teal)}
 .science-work.is-confirmed{border-color:var(--teal)}
 .science-work.is-rejected{opacity:.55}
 .science-work-actions{display:flex;gap:6px;flex-shrink:0;align-items:flex-start}
+.science-scopus{display:inline-block;margin-top:4px;padding:1px 7px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:#e9711c}
+.science-scopus-card h2{margin:0 0 10px;font-size:20px}
 .science-noorg{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:var(--amber,#a8530a)}
 @media (max-width:700px){.science-work{flex-direction:column}}

@@ -1,4 +1,4 @@
-import { searchAuthor, fetchAuthorWorks, getScientistProfile, saveScientistProfile, listScientistWorks, decideWorks, profileErrorMessage, worksCsv } from "../api/science.js";
+import { searchAuthor, fetchAuthorWorks, fetchScopusMetrics, matchScopus, scopusAuthorId, getScientistProfile, saveScientistProfile, listScientistWorks, decideWorks, profileErrorMessage, worksCsv } from "../api/science.js";
 import { databaseMessage } from "../api/query.js";
 import { getProfile } from "../api/profiles.js";
 import { hIndex, H_INDEX_NOTE } from "../lib/h-index.js";
@@ -6,7 +6,8 @@ import { esc, nf } from "../ui/format.js";
 
 /* Cabinet screen #profile/science: find yourself in OpenAlex, confirm works, see h-index and works without your university. */
 const PAGE = 100;
-const FUNCTION_ERRORS = new Set(["rate_limited", "query_too_short", "sign_in_required", "openalex_unavailable", "profile_unavailable", "no_authors"]);
+const FUNCTION_ERRORS = new Set(["rate_limited", "query_too_short", "sign_in_required", "openalex_unavailable", "profile_unavailable", "no_authors",
+  "scopus_not_configured", "scopus_needs_id", "scopus_not_found", "scopus_quota", "scopus_unauthorized", "scopus_unavailable"]);
 const errorText = error => FUNCTION_ERRORS.has(error?.code) ? profileErrorMessage(error, "ru") : databaseMessage(error);
 
 export function summaryOf(works, decisions) {
@@ -20,7 +21,8 @@ export function summaryOf(works, decisions) {
   };
 }
 
-export function filterWorks(works, decisions, filter) {
+export function filterWorks(works, decisions, filter, inScopus = new Map()) {
+  if (filter === "scopus") return works.filter(w => inScopus.has(w.id) && decisions.get(w.id)?.status !== "rejected");
   if (filter === "undecided") return works.filter(w => !decisions.has(w.id));
   if (filter === "noorg") return works.filter(w => w.has_my_org === false && decisions.get(w.id)?.status !== "rejected");
   if (filter === "confirmed") return works.filter(w => decisions.get(w.id)?.status === "confirmed");
@@ -35,16 +37,42 @@ export function candidateCard(c) {
     (c.example_title ? '<br><span class="small">Например: «' + esc(c.example_title) + '»</span>' : '') + '</span></label>';
 }
 
-export function workItem(w, decision, orgName = "") {
+export function workItem(w, decision, orgName = "", scopusDoc = null) {
   const status = decision?.status;
   return '<li class="science-work' + (status ? ' is-' + status : '') + '" data-work="' + esc(w.id) + '">' +
     '<div><b>' + esc(w.title || "Без названия") + '</b><br><span class="small muted">' + [w.year, w.source_title, w.issn ? 'ISSN ' + w.issn : '']
       .filter(Boolean).map(esc).join(' · ') + ' · цитирований: ' + nf(w.cited_by_count || 0) +
     (w.doi ? ' · <a href="https://doi.org/' + esc(w.doi) + '" target="_blank" rel="noopener">DOI</a>' : '') + '</span>' +
+    (scopusDoc ? '<br><span class="science-scopus">Scopus</span> <span class="small muted">цитирований в Scopus: ' + nf(scopusDoc.cited_by_count || 0) + '</span>' : '') +
     (w.has_my_org === false ? '<br><span class="science-noorg">' + esc(orgName ? "Не указан ваш вуз: " + orgName : "Вуз не указан") + '</span> <span class="small muted">' +
       (w.institutions?.length || w.affiliations?.length ? 'в статье: ' + esc((w.institutions?.length ? w.institutions : w.affiliations).join("; ")) : 'в статье аффилиация не указана') + '</span>' : '') + '</div>' +
     '<div class="science-work-actions"><button type="button" class="btn btn-sm ' + (status === "confirmed" ? 'btn-primary' : 'btn-ghost') + '" data-decide="confirmed" aria-pressed="' + (status === "confirmed") + '">Моя</button>' +
     '<button type="button" class="btn btn-sm btn-ghost" data-decide="rejected" aria-pressed="' + (status === "rejected") + '">Не моя</button></div></li>';
+}
+
+/* Scopus card: only the scientist sees it; Scopus data never goes to the public page. */
+export function scopusCard(state, confirmedInScopus = null) {
+  const head = '<section class="card auth-profile science-scopus-card" id="scienceScopus"><h2>Scopus</h2>';
+  const idForm = (value = "") => '<form class="auth-form" id="scopusIdForm" novalidate><label class="f"><span>Scopus Author ID</span>' +
+    '<input name="scopus" inputmode="numeric" spellcheck="false" placeholder="57190000000" value="' + esc(value) + '">' +
+    '<small>Число из адреса вашей страницы в Scopus (…authorId=<b>57190000000</b>). Можно вставить ссылку целиком.</small></label>' +
+    '<button class="btn btn-ghost btn-sm" type="submit">Сохранить</button></form>';
+  if (!state || state.status === "loading") return head + '<p class="small muted" role="status">Загружаем данные Scopus…</p></section>';
+  if (state.status === "error") {
+    const needId = ["scopus_needs_id", "scopus_not_found"].includes(state.error?.code);
+    return head + '<p class="small muted">' + esc(profileErrorMessage(state.error, "ru")) + '</p>' + (needId ? idForm(state.authorId || "") : '') + '</section>';
+  }
+  const d = state.data;
+  return head + '<dl class="rating-metrics">' +
+    '<div class="rating-metric"><dt>h-index в Scopus</dt><dd>' + (d.h_index ?? '—') + '</dd></div>' +
+    '<div class="rating-metric"><dt>Документов в Scopus</dt><dd>' + nf(d.documents_count) + '</dd>' +
+      (confirmedInScopus != null ? '<p class="small muted">Из ваших подтверждённых работ в Scopus: ' + nf(confirmedInScopus) + '</p>' : '') + '</div>' +
+    '<div class="rating-metric"><dt>Цитирований в Scopus</dt><dd>' + nf(d.citations) + '</dd></div></dl>' +
+    '<p class="small muted">По данным Scopus (Elsevier), профиль <a href="https://www.scopus.com/authid/detail.uri?authorId=' + encodeURIComponent(d.author_id) + '" target="_blank" rel="noopener">' + esc(d.author_id) + ' ↗</a>. ' +
+      'Эти данные видите только вы: на публичной странице и в выгрузке их нет. Работы в Scopus отмечены в списке ниже по DOI.</p>' +
+    (state.onlyInScopus?.length ? '<details class="dataset-editor-section"><summary>В Scopus, но не найдены в OpenAlex: ' + nf(state.onlyInScopus.length) + '</summary><div class="rating-details-body"><ul>' +
+      state.onlyInScopus.slice(0, 100).map(x => '<li>' + esc(x.title || "Без названия") + ' <span class="small muted">' + [x.year, x.source_title].filter(Boolean).map(esc).join(' · ') + '</span></li>').join("") + '</ul></div></details>' : '') +
+    '<details class="dataset-editor-section"><summary>Не тот профиль Scopus?</summary><div class="rating-details-body">' + idForm(d.author_id) + '</div></details></section>';
 }
 
 export function createSciencePage({ view, store }) {
@@ -121,9 +149,20 @@ export function createSciencePage({ view, store }) {
     const works = live.works.sort((a, b) => (b.year || 0) - (a.year || 0) || (b.cited_by_count || 0) - (a.cited_by_count || 0));
     let filter = decisions.size ? "all" : "undecided", shown = PAGE;
     const orgName = store.load().user?.org || "";
+    let scopus = { status: "loading" }, inScopus = new Map();
+    const loadScopus = () => {
+      scopus = { status: "loading", authorId: profile.scopus_author_id || "" };
+      fetchScopusMetrics().then(data => {
+        if (ticket !== revision) return;
+        const m = matchScopus(works, data);
+        inScopus = m.matched; scopus = { status: "ready", data, onlyInScopus: m.onlyInScopus };
+        draw();
+      }).catch(error => { if (ticket !== revision) return; scopus = { status: "error", error, authorId: profile.scopus_author_id || "" }; draw(); });
+    };
 
     const draw = () => {
-      const s = summaryOf(works, decisions), list = filterWorks(works, decisions, filter);
+      const s = summaryOf(works, decisions), list = filterWorks(works, decisions, filter, inScopus);
+      const confirmedInScopus = scopus.status === "ready" ? works.filter(w => inScopus.has(w.id) && decisions.get(w.id)?.status === "confirmed").length : null;
       const openalexH = live.authors.map(a => a.h_index).filter(v => v != null);
       view.innerHTML = '<span class="kicker">Научный профиль</span><h1>Мои работы</h1>' +
         '<section class="card auth-profile science-summary"><dl class="rating-metrics">' +
@@ -139,16 +178,16 @@ export function createSciencePage({ view, store }) {
         '<label class="check science-public"><input type="checkbox" id="sciencePublic"' + (profile.is_public ? ' checked' : '') + '> Показывать мой профиль публично</label>' +
         '<p class="small muted">По умолчанию профиль виден только вам. Публично — имя, вуз, h-index и подтверждённые работы, без e-mail.' +
           (profile.is_public ? ' <a href="' + new URL("../../../scientist.html?id=" + encodeURIComponent(profile.user_id), import.meta.url).href + '" target="_blank" rel="noopener">Открыть публичную страницу ↗</a>' : '') + '</p>' +
-        '<p class="auth-message" role="status" aria-live="polite" id="scienceMessage"></p></section>' +
+        '<p class="auth-message" role="status" aria-live="polite" id="scienceMessage"></p></section>' + scopusCard(scopus, confirmedInScopus) +
         (s.noOrg ? '<details class="dataset-editor-section science-howto"><summary>Как вернуть вуз в статьи</summary><div class="rating-details-body"><ol>' +
           '<li>Добавьте вуз в ORCID: раздел Employment — так новые публикации будут связаны с ним.</li>' +
           '<li>Сообщите издателю журнала: аффилиацию можно исправить в опубликованной статье.</li>' +
           '<li>Попросите исправить аффилиацию в OpenAlex через их форму обратной связи на openalex.org.</li></ol></div></details>' : '') +
-        '<div class="science-filters" role="group" aria-label="Фильтр">' + [["undecided", "Не разобраны"], ["all", "Все"], ["confirmed", "Мои"], ["noorg", "Вуз не указан"], ["rejected", "Не мои"]]
+        '<div class="science-filters" role="group" aria-label="Фильтр">' + [["undecided", "Не разобраны"], ["all", "Все"], ["confirmed", "Мои"], ["noorg", "Вуз не указан"], ...(inScopus.size ? [["scopus", "В Scopus"]] : []), ["rejected", "Не мои"]]
           .map(([key, label]) => '<button type="button" class="btn btn-sm ' + (filter === key ? 'btn-primary' : 'btn-ghost') + '" data-filter="' + key + '" aria-pressed="' + (filter === key) + '">' + label + '</button>').join("") +
-        (filter !== "rejected" && filter !== "confirmed" && list.some(w => !decisions.has(w.id)) ? '<button type="button" class="btn btn-sm btn-ghost" id="scienceAll">Все показанные без решения — мои</button>' : '') + '</div>' +
+        (filter !== "rejected" && filter !== "confirmed" && filter !== "scopus" && list.some(w => !decisions.has(w.id)) ? '<button type="button" class="btn btn-sm btn-ghost" id="scienceAll">Все показанные без решения — мои</button>' : '') + '</div>' +
         (live.truncated ? '<p class="small muted">Показаны первые 2000 работ.</p>' : '') +
-        (list.length ? '<ul class="science-works">' + list.slice(0, shown).map(w => workItem(w, decisions.get(w.id), orgName)).join("") + '</ul>' : '<p class="small muted">В этом списке пусто.</p>') +
+        (list.length ? '<ul class="science-works">' + list.slice(0, shown).map(w => workItem(w, decisions.get(w.id), orgName, inScopus.get(w.id))).join("") + '</ul>' : '<p class="small muted">В этом списке пусто.</p>') +
         (list.length > shown ? '<button type="button" class="btn btn-ghost" id="scienceMore">Показать ещё</button>' : '');
       bind(list);
     };
@@ -166,6 +205,13 @@ export function createSciencePage({ view, store }) {
         if (filter === "undecided" && !filterWorks(works, decisions, filter).length) { filter = "confirmed"; draw(); }
       });
       view.querySelector("#scienceChange").onclick = () => vFind(profile);
+      view.querySelector("#scopusIdForm")?.addEventListener("submit", async event => {
+        event.preventDefault();
+        const id = scopusAuthorId(event.currentTarget.scopus.value);
+        if (!id) { message("Scopus Author ID — это число из 6–14 цифр."); return; }
+        try { profile = await saveScientistProfile(uid, { scopus_author_id: id }); loadScopus(); draw(); }
+        catch (error) { message(errorText(error)); }
+      });
       view.querySelector("#scienceCsv").onclick = () => {
         const rows = works.filter(w => decisions.get(w.id)?.status === "confirmed");
         const url = URL.createObjectURL(new Blob([worksCsv(rows)], { type: "text/csv;charset=utf-8" }));
@@ -184,6 +230,7 @@ export function createSciencePage({ view, store }) {
         };
       });
     }
+    loadScopus();
     draw();
   }
 

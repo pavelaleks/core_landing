@@ -1,9 +1,11 @@
 // openalex-profile: finds a scientist in OpenAlex (CC0) by ORCID or name and returns their works.
 // Actions: search_author (anyone; anonymous visitors get only works count and h-index), author_works (signed in).
-// Secret: OPENALEX_API_KEY (sent in the Authorization header, never in a URL or log).
+// Secrets: OPENALEX_API_KEY (Authorization header); SCOPUS_API_KEY and optional SCOPUS_INSTTOKEN for scopus_metrics
+// (signed-in scientist, own data only; see scopus.js). Never in a URL or log.
 // Deploy with --no-verify-jwt: anonymous visitors call it with the publishable key; the user is checked here.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { createProfileService } from "./profile.js";
+import { createScopusService, scopusError } from "./scopus.js";
 
 const env = (name: string, fallback = "") => Deno.env.get(name) || fallback;
 const origins = env("ALLOWED_ORIGINS", "https://coredata.uz,https://www.coredata.uz,http://localhost:8765").split(",").map(s => s.trim()).filter(Boolean);
@@ -37,6 +39,21 @@ async function openAlex(path: string, params: Record<string, unknown> = {}) {
   if (!response) throw Object.assign(new Error("openalex_unavailable"), { code: "openalex_unavailable", status: 502 });
   if (response.status === 404) return null;
   if (!response.ok) throw Object.assign(new Error("openalex_unavailable"), { code: "openalex_unavailable", status: 502 });
+  return response.json();
+}
+
+// Scopus (Elsevier): only for the signed-in scientist about themselves. Keys only in headers.
+async function scopus(path: string, params: Record<string, unknown> = {}) {
+  if (!env("SCOPUS_API_KEY")) throw Object.assign(new Error("scopus_not_configured"), { code: "scopus_not_configured", status: 503 });
+  const url = new URL(path, "https://api.elsevier.com/");
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
+  const headers: Record<string, string> = { Accept: "application/json", "X-ELS-APIKey": env("SCOPUS_API_KEY") };
+  if (env("SCOPUS_INSTTOKEN")) headers["X-ELS-Insttoken"] = env("SCOPUS_INSTTOKEN");
+  let response: Response | null = null;
+  try { response = await fetch(url, { headers, signal: AbortSignal.timeout(20000) }); } catch { response = null; }
+  if (!response) throw scopusError(0);
+  if (response.status === 404) return null;
+  if (!response.ok) throw scopusError(response.status);
   return response.json();
 }
 
@@ -93,6 +110,14 @@ Deno.serve(async request => {
     if (input.action === "author_works") {
       if (!user) return json(request, 401, { error: "sign_in_required" });
       return json(request, 200, await profile.works(actor, input, org));
+    }
+    if (input.action === "scopus_metrics") {
+      if (!user) return json(request, 401, { error: "sign_in_required" });
+      // Only the scientist's own identifiers, read here, never ones sent by the page.
+      const { data: own } = await service.from("scientist_profiles").select("orcid,scopus_author_id").eq("user_id", user.id).maybeSingle();
+      const { data: account } = await service.from("profiles").select("orcid").eq("user_id", user.id).maybeSingle();
+      const scopusService = createScopusService({ get: scopus, cached: (who: string, key: string, load: () => Promise<unknown>) => profile.fetchFresh(who, key, load) });
+      return json(request, 200, await scopusService.profile(actor, { orcid: own?.orcid || account?.orcid || null, authorId: own?.scopus_author_id || null }));
     }
     return json(request, 400, { error: "unknown_action" });
   } catch (error) {

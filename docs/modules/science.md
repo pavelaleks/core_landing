@@ -1,4 +1,4 @@
-# science — научный профиль учёного: работы и h-index по OpenAlex
+# science — научный профиль учёного: работы и h-index по OpenAlex (+ Scopus для самого учёного)
 
 ## Назначение
 
@@ -6,7 +6,8 @@
 
 ## Правила
 
-- Источник — только OpenAlex (CC0) и ORCID. Scopus, SciVal, Web of Science не используются.
+- Открытые данные — только OpenAlex (CC0) и ORCID: всё, что видят посетители и публичная страница.
+- Scopus (решение команды 16.12.2026, меняет п. 1 раздела 2 ТЗ): действие `scopus_metrics` только для вошедшего и только о нём самом — ORCID и `scientist_profiles.scopus_author_id` берутся из базы, не из запроса. Отдаёт h-index, число документов и цитирований Scopus и список документов (DOI, название, год, цитирования). В кабинете — карточка «Scopus» и отметка «Scopus» у работ (совпадение по DOI); на публичной странице, в блоке на главной и в CSV данных Scopus нет. Хранится только кэш на 24 часа в `openalex_cache`. Секреты `SCOPUS_API_KEY`, при необходимости `SCOPUS_INSTTOKEN` — только в заголовках.
 - h-index везде с подписью `H_INDEX_NOTE`: «По данным OpenAlex. В Scopus и Web of Science значение может отличаться.» Считается по работам со статусом `confirmed`: наибольшее h, при котором h работ имеют не меньше h цитирований. Одно правило в `assets/js/lib/h-index.js` и `core_science.h_index()`. Рядом в кабинете — `summary_stats.h_index` из OpenAlex.
 - Edge Function `openalex-profile` (разворачивать с `--no-verify-jwt`, пользователь проверяется внутри):
   - `search_author` — по ORCID (`/authors/orcid:`) или ФИО (`/authors?search=`, сначала с фильтром по вузу пользователя, без результатов — без фильтра). Кириллица транслитерируется, кандидаты ранжируются по `nameKey`. Аноним получает только имя, вуз, число работ и h-index; вошедший — ещё ORCID и пример статьи.
@@ -19,7 +20,7 @@
 ## Файлы
 
 - БД: миграция `scientist_profile`; проверка `tests/scientist-profile-rls.sql`.
-- Функция `supabase/functions/openalex-profile/` (`index.ts`, логика `profile.js`, копии `h-index.js` и `uz-normalize.js` — тест следит за совпадением).
+- Функция `supabase/functions/openalex-profile/` (`index.ts`, логика `profile.js` и `scopus.js`, копии `h-index.js` и `uz-normalize.js` — тест следит за совпадением).
 - API `assets/js/api/science.js`; общие `assets/js/lib/h-index.js`, `uz-normalize.js`.
 - Кабинет `#profile/science` — `assets/js/pages/science.js`; блок «Узнайте свой h-index» — `assets/hindex-widget.js` на главной и `researchers.html`; публичная страница `src/scientist.html`, `assets/scientist-page.js`.
 - Тесты `tests/science-profile.test.mjs`.

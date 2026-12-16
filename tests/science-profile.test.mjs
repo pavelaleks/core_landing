@@ -168,3 +168,46 @@ test("signing in from the research profile or the h-index block returns to the p
   assert.match(cabinet, /pendingGrant === "#profile\/science"/);
   assert.match(fs.readFileSync(path.join(root, "assets/hindex-widget.js"), "utf8"), /#register\/science/);
 });
+
+test("Scopus: author found by ORCID, metrics and documents paged, keys never in the URL", async () => {
+  const { createScopusService, scopusAuthorId } = await moduleAt(fn + "scopus.js");
+  assert.equal(scopusAuthorId("AUTHOR_ID:57190000001"), "57190000001");
+  assert.equal(scopusAuthorId("12"), null);
+  const calls = [];
+  const docs = Array.from({ length: 30 }, (_, i) => ({ eid: "2-s2.0-" + i, "prism:doi": i % 2 ? "10.1/D" + i : undefined, "dc:title": "T" + i, "prism:coverDate": "2024-01-01", "citedby-count": String(i) }));
+  const get = async (p, params) => {
+    calls.push(p + " " + JSON.stringify(params));
+    if (p === "content/search/author") return { "search-results": { entry: [{ "dc:identifier": "AUTHOR_ID:57190000001" }] } };
+    if (p.startsWith("content/author/")) return { "author-retrieval-response": [{ "h-index": "6", coredata: { "document-count": "30", "citation-count": "435" } }] };
+    const start = params.start; return { "search-results": { "opensearch:totalResults": "30", entry: docs.slice(start, start + params.count) } };
+  };
+  const cache = new Map();
+  const service = createScopusService({ get, cached: async (who, key, load) => cache.get(key) ?? cache.set(key, await load()).get(key) });
+  const r = await service.profile("u1", { orcid: "0000-0003-3680-1785" });
+  assert.equal(JSON.stringify([r.author_id, r.h_index, r.documents_count, r.citations, r.documents.length, r.truncated]), JSON.stringify(["57190000001", 6, 30, 435, 30, false]));
+  assert.equal(r.documents[1].doi, "10.1/d1");
+  assert.match(calls[0], /ORCID\(0000-0003-3680-1785\)/);
+  assert.ok(calls.every(c => !/apikey|insttoken/i.test(c)));
+  await assert.rejects(service.profile("u1", {}), e => e.code === "scopus_needs_id");
+});
+
+test("Scopus marks works by DOI, stays in the cabinet and off the public page", async () => {
+  const api = await moduleAt("assets/js/api/science.js");
+  const page = await moduleAt("assets/js/pages/science.js");
+  assert.equal(api.scopusAuthorId("https://www.scopus.com/authid/detail.uri?authorId=57190000001&origin=x"), "57190000001");
+  const works = [{ id: "W1", doi: "10.1/ABC" }, { id: "W2", doi: null }, { id: "W3", doi: "10.1/zzz" }];
+  const m = api.matchScopus(works, { documents: [{ eid: "e1", doi: "10.1/abc", cited_by_count: 9 }, { eid: "e2", doi: null, title: "Only in Scopus" }] });
+  assert.equal([...m.matched.keys()].join(), "W1");
+  assert.equal(m.onlyInScopus.map(d => d.eid).join(), "e2");
+  assert.equal(page.filterWorks(works, new Map(), "scopus", m.matched).map(w => w.id).join(), "W1");
+  assert.match(page.workItem(works[0], null, "", m.matched.get("W1")), /цитирований в Scopus: 9/);
+  const card = page.scopusCard({ status: "ready", data: { author_id: "57190000001", h_index: 6, documents_count: 30, citations: 435 }, onlyInScopus: m.onlyInScopus }, 12);
+  assert.match(card, /h-index в Scopus/); assert.match(card, /видите только вы/); assert.match(card, /Only in Scopus/);
+  assert.match(page.scopusCard({ status: "error", error: { code: "scopus_not_found" } }), /scopusIdForm/);
+  const publicSql = fs.readFileSync(path.join(root, "supabase/migrations/20261218000000_scientist_profile.sql"), "utf8");
+  for (const file of ["assets/scientist-page.js", "assets/hindex-widget.js"]) assert.doesNotMatch(fs.readFileSync(path.join(root, file), "utf8"), /scopus/i, file);
+  assert.doesNotMatch(publicSql.slice(publicSql.indexOf("core_science.public_profile")), /scopus/i);
+  const index = fs.readFileSync(path.join(root, fn + "index.ts"), "utf8");
+  assert.match(index, /scopus_metrics[\s\S]*if \(!user\) return json\(request, 401/);
+  assert.match(index, /"X-ELS-APIKey": env\("SCOPUS_API_KEY"\)/);
+});
