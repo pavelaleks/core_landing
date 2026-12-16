@@ -59,7 +59,7 @@ META = {
         }
     },
     "developers.html": {
-        "title": {"en": "CORE for AI developers — catalog, data format, API, agents", "ru": "CORE для разработчиков ИИ — каталог, формат данных, API, агенты", "uz": "SI ishlab chiquvchilari uchun CORE — katalog, maʼlumotlar formati, API, agentlar"},
+        "title": {"en": "CORE for companies and AI — data, API, a 4-week pilot", "ru": "CORE для компаний и ИИ — данные, API, пилот на 4 недели", "uz": "Kompaniyalar va SI uchun CORE — maʼlumotlar, API, 4 haftalik pilot"},
         "desc": {"en": "Regional knowledge, research data and text in Central Asian languages from the region's universities, with rights paperwork: live catalog, samples, static API, Croissant metadata and agent access.",
                  "ru": "Знания о регионе, научные данные и тексты на языках Центральной Азии из университетов региона с документами на права: каталог, образцы, API, метаданные Croissant и подключение к агентам.",
                  "uz": "Mintaqa universitetlaridan mintaqa haqidagi bilimlar, ilmiy maʼlumotlar va Markaziy Osiyo tillaridagi matnlar, huquqiy hujjatlari bilan: katalog, namunalar, API, Croissant metamaʼlumotlari va agentlarga ulanish."},

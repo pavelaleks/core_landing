@@ -101,7 +101,7 @@ export function createSciencePage({ view, store }) {
     if (!orcid) { try { orcid = (await getProfile(userId()))?.orcid || ""; } catch { /* the field just stays empty */ } }
     view.innerHTML = '<span class="kicker">Научный профиль</span><h1>Ваш научный профиль: работы, h-index и статьи, где не указан ваш вуз</h1>' +
       '<p class="lead">Найдите себя в OpenAlex — открытой базе научных работ. Поиск по ORCID точнее; по ФИО покажем похожих авторов, отметьте все записи, которые ваши.</p>' +
-      '<form class="card auth-profile science-search" id="scienceSearch"><label class="f"><span>ORCID</span><input name="orcid" placeholder="0000-0002-1825-0097" value="' + esc(orcid) + '" autocomplete="off"></label>' +
+      '<form class="card auth-profile science-search" id="scienceSearch"><label class="f"><span>ORCID</span><input name="orcid" placeholder="0000-0000-0000-0000" value="' + esc(orcid) + '" autocomplete="off"></label>' +
       '<label class="f"><span>или ФИО, как в публикациях</span><input name="name" placeholder="Shukurov Bakhtiyor" autocomplete="name"></label>' +
       '<button class="btn btn-primary" type="submit">Найти</button><p class="auth-message" role="status" aria-live="polite" id="scienceSearchMessage"></p></form>' +
       '<div id="scienceCandidates"></div>';

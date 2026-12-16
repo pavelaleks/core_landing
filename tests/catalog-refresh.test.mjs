@@ -12,10 +12,10 @@ async function environment(read) {
   const context = vm.createContext({ window, URL });
   const hooks = {
     getSupabaseClient: async () => ({}), safeLink: value => value, LICENSE_COLUMNS: "id,name",
-    allRows: async (table, columns, configure) => {
+    allRows: async (table, columns, configure, options) => {
       const filters = [], orders = [];
       const query = { eq: (field, value) => { filters.push([field, value]); return query; }, in: (field, value) => { filters.push([field, plain(value)]); return query; }, order: field => { orders.push(field); return query; } };
-      configure(query); const call = { table, columns, filters, orders }; calls.push(call);
+      configure(query); const call = { table, columns, filters, orders, options }; calls.push(call);
       return read(call);
     },
   };
@@ -60,4 +60,13 @@ test("a delayed earlier refresh cannot replace the shared catalog from a later r
   replies[1]([{ ...record("newer"), data_version: "2" }]); await second;
   replies[0]([{ ...record("older"), data_version: "1" }]); await first;
   assert.equal(env.window.CORE_CATALOG[0].id, "newer"); assert.equal(env.window.CORE_CATALOG[0].dataVersion, "2");
+});
+
+test("011: the live catalog asks for named columns without an exact row count", async () => {
+  const env = await environment(call => call.table === "datasets" ? [record("DS1")] : []);
+  await env.api.fetchCatalog();
+  const datasets = env.calls.find(call => call.table === "datasets");
+  assert.doesNotMatch(datasets.columns, /^\*|,\*/);
+  for (const column of ["id", "title", "license_id", "access_type", "organization:organizations(", "license_info:licenses("]) assert.ok(datasets.columns.includes(column), column);
+  for (const call of env.calls) assert.equal(call.options?.exact, false);
 });

@@ -32,8 +32,11 @@ export async function initCatalog({ symbolsUrl }) {
   var tr = function (en, ru, uz) { return lang === "en" ? en : lang === "uz" ? uz : ru; };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var nf = function (n) { return Number(n).toLocaleString(lang === "en" ? "en-US" : "ru-RU"); };
-  root.innerHTML = '<p class="lead" role="status">' + tr("Loading the catalog…", "Загружаем каталог…", "Katalog yuklanmoqda…") + '</p>';
-  try { ALL = await fetchCatalog(); }
+  /* 011: the build-time snapshot (assets/catalog-index.js) renders at once; the live catalog replaces it in the background. */
+  const snapshotFirst = previousItems.length > 0;
+  if (!snapshotFirst) root.innerHTML = '<p class="lead" role="status">' + tr("Loading the catalog…", "Загружаем каталог…", "Katalog yuklanmoqda…") + '</p>';
+  if (snapshotFirst) ALL = previousItems.slice();
+  else try { ALL = await fetchCatalog(); }
   catch (error) {
     if (disposed) return;
     root.innerHTML = '<div class="card"><p role="alert">' + tr("The catalog could not be loaded. Check your connection and try again.", "Не удалось загрузить каталог. Проверьте соединение и попробуйте снова.", "Katalogni yuklab boʻlmadi. Ulanishni tekshirib, qayta urinib koʻring.") + '</p><button type="button" class="btn btn-primary" id="retryCatalog">' + tr("Retry", "Повторить", "Qayta urinish") + '</button></div>';
@@ -283,6 +286,7 @@ export async function initCatalog({ symbolsUrl }) {
   document.getElementById("catF").value = state.f;
   document.getElementById("catS").value = state.sort;
   render();
+  if (snapshotFirst) scheduleRefresh();
   async function loadUsage() {
     const message = document.getElementById("usageStatus");
     message.textContent = tr("Loading information about use…", "Загружаем сведения об использовании…", "Foydalanish maʼlumoti yuklanmoqda…");
