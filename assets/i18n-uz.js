@@ -1660,5 +1660,11 @@ window.CORE_UZ = {
 "Работу можно цитировать": "Ishingizdan iqtibos keltirish mumkin",
 "DOI — постоянная ссылка: по ней коллеги цитируют набор в статьях, а вы указываете его в отчётах и заявках на гранты.": "DOI — doimiy havola: hamkasblar u orqali toʻplamdan maqolalarda iqtibos keltiradi, siz esa uni hisobotlar va grant arizalarida koʻrsatasiz.",
 "Результаты собираются в профиле с вашим университетом, а открытые наборы данных учитываются в рейтинге вузов.": "Natijalar universitetingiz bilan profilda jamlanadi, ochiq maʼlumotlar toʻplamlari esa OTMlar reytingida hisobga olinadi.",
-"Активность и востребованность пока не считаются. Участие бесплатное и пока закрыто: страница в разработке.": "Faollik va talab hozircha hisoblanmaydi. Ishtirok bepul va hozircha yopiq: sahifa ishlab chiqilmoqda."
+"Активность и востребованность пока не считаются. Участие бесплатное и пока закрыто: страница в разработке.": "Faollik va talab hozircha hisoblanmaydi. Ishtirok bepul va hozircha yopiq: sahifa ishlab chiqilmoqda.",
+"Бесплатно · OpenAlex": "Bepul · OpenAlex",
+"Узнайте свой h-index за минуту": "h-indeksingizni bir daqiqada bilib oling",
+"Ваш научный профиль: работы, h-index и статьи, где не указан ваш вуз. По открытым данным OpenAlex.": "Ilmiy profilingiz: ishlar, h-indeks va OTM koʻrsatilmagan maqolalar. OpenAlex ochiq maʼlumotlari asosida.",
+"ORCID или ФИО, как в статьях": "ORCID yoki maqolalardagidek F.I.Sh.",
+"Узнать": "Bilish",
+"Загружаем профиль…": "Profil yuklanmoqda…"
 };

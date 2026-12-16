@@ -10,6 +10,7 @@ import { databaseMessage } from "../api/query.js";
 import { createDatasetRecords } from "./dataset-records.js";
 import { initDatasetNavigation } from "../ui/navigation.js";
 import { createAccessRequestPages } from "./access-requests.js";
+import { createSciencePage } from "./science.js";
 import { requestLoginDestination } from "../url.js";
 import { getAccountSession, accountSessionIsCurrent } from "../api/auth-session.js";
 
@@ -71,13 +72,14 @@ export function initCabinet() {
   const pages = createAuthAccountPages({ store, auth, view, go, onLogin, getProfileState, onProfileSaved: refreshProfile });
   const records = createDatasetRecords({ store, view, go, getProfileState });
   const access = createAccessRequestPages({ view, store });
+  const science = createSciencePage({ view, store });
   const { vFavorites } = createAccountPages({ store, view, DS: [], UNIS: [], go, home: () => "#account" });
 
   function header() {
     const user = store.load().user, nav = document.getElementById("nav"), who = document.getElementById("who");
     nav.hidden = who.hidden = !user;
     if (!user) { nav.innerHTML = who.innerHTML = ""; return; }
-    nav.innerHTML = '<a href="#account"' + (location.hash === "#account" ? ' class="on"' : "") + '>Мой аккаунт</a><a href="#datasets">Мои продукты</a><a href="#access">Доступ</a>' +
+    nav.innerHTML = '<a href="#account"' + (location.hash === "#account" ? ' class="on"' : "") + '>Мой аккаунт</a><a href="#datasets">Мои продукты</a><a href="#access">Доступ</a><a href="#profile/science"' + (location.hash === "#profile/science" ? ' class="on"' : "") + '>Научный профиль</a>' +
       (user.role === "buyer" ? '<a href="#favorites">Избранное</a>' : "") + '<a href="' + esc(store.catalogUrl("ru")) + '">Общий каталог</a>';
     who.innerHTML = '<span class="lbl" title="' + esc(user.org || user.email) + '">' + esc(user.org || user.email) + '</span><button type="button" id="logout" class="mvp-link">Выйти</button>';
     document.getElementById("logout").onclick = async event => {
@@ -89,7 +91,7 @@ export function initCabinet() {
 
   function render() {
     const ticket = ++accountRevision;
-    if (lastHash !== location.hash) { records.cancel(); access.cancel(); lastHash = location.hash; }
+    if (lastHash !== location.hash) { records.cancel(); access.cancel(); science.cancel(); lastHash = location.hash; }
     const sessionUser = store.load().user;
     lastAccountUser = sessionUser;
     if (sessionUser && store.auth.status === "ready") {
@@ -140,6 +142,7 @@ export function initCabinet() {
     if (publicMatch) { try { records.vDetails(decodeURIComponent(publicMatch[1])); } catch { go("#datasets"); } }
     else if (hash === "#datasets") records.vList();
     else if (hash === "#access") access.vAccess();
+    else if (hash === "#profile/science") science.vScience();
     else if (hash.startsWith("#grant/")) {
       try { access.vGrant(decodeURIComponent(hash.slice(7))); } catch { go("#access"); }
     }

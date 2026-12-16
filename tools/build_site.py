@@ -149,6 +149,12 @@ META["scientists.html"] = {
              "ru": "Учёные университетов Центральной Азии по опубликованным продуктам с DOI и без DOI и по лайкам.",
              "uz": "Markaziy Osiyo universitetlari olimlari DOI bilan va DOI siz eʼlon qilingan mahsulotlar hamda layklar boʻyicha."},
 }
+META["scientist.html"] = {
+    "title": {"en": "Research profile — CORE", "ru": "Научный профиль — CORE", "uz": "Ilmiy profil — CORE"},
+    "desc": {"en": "A researcher profile from OpenAlex: confirmed works and h-index, shown with the researcher’s consent.",
+             "ru": "Профиль учёного по данным OpenAlex: подтверждённые работы и h-index, публикуется только с согласия учёного.",
+             "uz": "OpenAlex maʼlumotlari asosidagi olim profili: tasdiqlangan ishlar va h-indeks, faqat olim roziligi bilan koʻrsatiladi."},
+}
 META["agents.html"] = {
     "title": {"en": "CORE agents and services", "ru": "Агенты и сервисы CORE", "uz": "CORE agentlari va xizmatlari"},
     "desc": {"en": "Examples of MCP tools, CORE agents and data services. Tasks, connections, outputs and current readiness.",
@@ -629,7 +635,7 @@ def version_modules(text, page_dir):
     text = re.sub(r'<script type="importmap" data-core-modules>.*?</script>\n?', "", text, flags=re.S)
     text = re.sub(r'<link rel="modulepreload" href="[^"]*">\n?', "", text)
     pattern = r'<script type="module" src="([^"]+)"></script>'
-    maintained = ("assets/catalog-page.js", "assets/organization-page.js", "assets/account-session.js", "assets/dataset-page.js", "assets/contact-forms.js", "assets/scientists-page.js", "app/app.js")
+    maintained = ("assets/catalog-page.js", "assets/organization-page.js", "assets/account-session.js", "assets/dataset-page.js", "assets/contact-forms.js", "assets/scientists-page.js", "assets/scientist-page.js", "assets/hindex-widget.js", "app/app.js")
     def target_of(entry):
         return posixpath.normpath(posixpath.join(page_dir, entry.group(1).split("?", 1)[0]))
     entries = [entry for entry in re.finditer(pattern, text) if target_of(entry) in maintained]
@@ -715,7 +721,7 @@ def finalize(text, lang, page_path, meta):
     text = re.sub(r'<meta property="og:url" content="[^"]*">', '<meta property="og:url" content="%s">' % page_url(lang, page_path), text)
     if meta:
         t, d = meta["title"][lang], meta["desc"][lang]
-        if page_path in ("index.html", "researchers.html", "about/index.html", "catalog.html", "digests.html", "organization.html", "rankings.html", "scientists.html", "agents.html", "universities.html"):
+        if page_path in ("index.html", "researchers.html", "about/index.html", "catalog.html", "digests.html", "organization.html", "rankings.html", "scientists.html", "scientist.html", "agents.html", "universities.html"):
             text = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="%s">' % esc(t), text, count=1)
         text = re.sub(r"<title>.*?</title>", "<title>%s</title>" % esc(t), text, count=1, flags=re.S)
         text = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="%s">' % esc(d), text, count=1)
@@ -921,6 +927,7 @@ def build():
              "about/index.html": src_about,
              "rankings.html": open(os.path.join(ROOT, "src", "rankings.html"), encoding="utf-8").read(),
              "scientists.html": open(os.path.join(ROOT, "src", "scientists.html"), encoding="utf-8").read(),
+             "scientist.html": open(os.path.join(ROOT, "src", "scientist.html"), encoding="utf-8").read(),
              "agents.html": open(os.path.join(ROOT, "src", "agents.html"), encoding="utf-8").read(),
              "digests.html": open(os.path.join(ROOT, "src", "digests.html"), encoding="utf-8").read(),
              "universities.html": open(os.path.join(ROOT, "src", "universities.html"), encoding="utf-8").read(),
@@ -998,7 +1005,8 @@ def build():
     app_index = re.sub(r'href="app\.css(?:\?[^\"]*)?"', 'href="app.css?v=' + css_version + '"', app_index)
     emit("app/index.html", version_modules(app_index, "app"))
     # scientists.html is frozen with coins (task 010): built, but not indexed.
-    urls = [page_url(l, p) for p in pages if p != "scientists.html" for l in LANGS]
+    # scientist.html shows one consenting user by ?id: no mass pages, not in the sitemap (task 012).
+    urls = [page_url(l, p) for p in pages if p not in ("scientists.html", "scientist.html") for l in LANGS]
     emit("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
          + "".join("  <url><loc>%s</loc></url>\n" % u for u in urls + [BASE + "privacy.html"] + [BASE + "documents/" + slug + ".html" for slug in LEGAL_DOCUMENTS]) + "</urlset>\n")
 

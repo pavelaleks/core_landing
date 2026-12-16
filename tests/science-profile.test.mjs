@@ -1,0 +1,160 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import test from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+async function moduleAt(relative, client, globals = {}, cache = new Map()) {
+  const context = vm.createContext({ URL, AbortController, setTimeout, clearTimeout, atob,
+    window: { CORE_CONFIG: { supabase: { url: "https://example.test", publishableKey: "sb_publishable_test" } } },
+    supabase: { createClient: () => client }, ...globals,
+  });
+  function create(filename) {
+    if (!cache.has(filename)) cache.set(filename, new vm.SourceTextModule(fs.readFileSync(filename, "utf8"), {
+      context, identifier: filename, initializeImportMeta: meta => { meta.url = pathToFileURL(filename).href; },
+    }));
+    return cache.get(filename);
+  }
+  const entry = create(path.join(root, relative));
+  await entry.link((specifier, referencing) => create(fileURLToPath(new URL(specifier, pathToFileURL(referencing.identifier)))));
+  await entry.evaluate();
+  return entry.namespace;
+}
+
+const fn = "supabase/functions/openalex-profile/";
+
+test("h-index: empty, zero citations and classic examples", async () => {
+  const { hIndex } = await moduleAt("assets/js/lib/h-index.js");
+  assert.equal(hIndex([]), 0);
+  assert.equal(hIndex(undefined), 0);
+  assert.equal(hIndex([0, 0, 0]), 0);
+  assert.equal(hIndex([10, 8, 5, 4, 3]), 4);
+  assert.equal(hIndex([25, 8, 5, 3, 3]), 3);
+  assert.equal(hIndex([1, 1, 1]), 1);
+  assert.equal(hIndex([100]), 1);
+  assert.equal(hIndex([3, 0, 6, 1, 5]), 3);
+  assert.equal(hIndex([null, "4", 4, 4, 4]), 4);
+});
+
+test("Uzbek in new Latin, old Latin and Cyrillic compares equal", async () => {
+  const { uzNormalize, nameKey, searchLatin } = await moduleAt("assets/js/lib/uz-normalize.js");
+  for (const group of [["Şukurov", "Shukurov", "Шукуров"], ["Özbekiston", "Oʻzbekiston", "Ўзбекистон", "O'zbekiston"], ["boğ", "bogʻ", "боғ"], ["Çorvoq", "Chorvoq", "Чорвоқ"]]) {
+    assert.equal(new Set(group.map(uzNormalize)).size, 1, group.join(" / "));
+  }
+  assert.equal(nameKey("Khodjaev Bakhtiyor"), nameKey("Ходжаев Бахтиёр"));
+  assert.equal(nameKey("Xodjayev Baxtiyor"), nameKey("Bakhtiyor Khodjaev"));
+  assert.equal(searchLatin("Жураев Шухрат"), "Juraev Shukhrat");
+});
+
+test("the function bundles byte-identical copies of the shared modules", () => {
+  for (const name of ["h-index.js", "uz-normalize.js"]) {
+    assert.equal(fs.readFileSync(path.join(root, fn, name), "utf8"), fs.readFileSync(path.join(root, "assets/js/lib", name), "utf8"), name);
+  }
+});
+
+function fakeOpenAlex() {
+  const calls = [];
+  const author = (id, name, extra = {}) => ({ id: "https://openalex.org/" + id, display_name: name, orcid: "https://orcid.org/0000-0002-1825-0097",
+    works_count: 12, cited_by_count: 40, summary_stats: { h_index: 3 }, last_known_institutions: [{ id: "https://openalex.org/I10001", display_name: "SamSU", country_code: "UZ" }], ...extra });
+  const work = (id, cites, inst) => ({ id: "https://openalex.org/" + id, doi: "https://doi.org/10.1/" + id, title: "Work " + id, publication_year: 2024,
+    cited_by_count: cites, primary_location: { source: { display_name: "Journal", issn_l: "1234-5678" } },
+    authorships: [{ author: { id: "https://openalex.org/A11111" }, author_position: "first", institutions: inst ? [{ id: "https://openalex.org/" + inst, display_name: "Uni", ror: "https://ror.org/abc" }] : [], raw_affiliation_strings: ["Some institute"] },
+      { author: { id: "https://openalex.org/A99999" }, institutions: [{ id: "https://openalex.org/I10001" }], raw_affiliation_strings: ["Co-author lab"] }] });
+  async function get(pathName, params) {
+    calls.push({ pathName, params });
+    if (pathName.startsWith("authors/orcid:")) return author("A11111", "Bakhtiyor Khodjaev");
+    if (pathName === "authors" && params.filter?.startsWith("affiliations")) return { results: [] };
+    if (pathName === "authors" && params.filter?.startsWith("openalex:")) return { results: [author("A11111", "Bakhtiyor Khodjaev")] };
+    if (pathName === "authors") return { results: [author("A22222", "Other Person", { works_count: 99 }), author("A11111", "Bakhtiyor Khodjaev")] };
+    if (pathName === "works" && params.cursor === "*") return { results: [work("W10001", 5, "I10001"), work("W10002", 3, "I10002")], meta: { next_cursor: "next" } };
+    if (pathName === "works" && params.cursor === "next") return { results: [work("W10003", 0, null)], meta: { next_cursor: null } };
+    if (pathName === "works") return { results: [work("W10001", 5, "I10001")] };
+    throw new Error("unexpected " + pathName);
+  }
+  return { get, calls };
+}
+function memoryStore() {
+  const cache = new Map(), requests = [];
+  return { cache, requests,
+    readCache: async key => cache.get(key) || null,
+    writeCache: async (key, payload) => { cache.set(key, { payload, fetched_at: new Date().toISOString() }); },
+    countRequests: async (actor, since) => requests.filter(r => r.actor === actor && r.at >= since).length,
+    recordRequest: async actor => { requests.push({ actor, at: new Date().toISOString() }); } };
+}
+
+test("anonymous ORCID search returns only name, university, works count and OpenAlex h-index", async () => {
+  const { createProfileService } = await moduleAt(fn + "profile.js");
+  const api = fakeOpenAlex(), store = memoryStore(), service = createProfileService({ get: api.get, store });
+  const [found] = await service.searchPublic("ip:x", { orcid: "https://orcid.org/0000000218250097" });
+  assert.deepEqual(Object.keys(found).sort(), ["h_index", "id", "institution", "name", "works_count"]);
+  assert.equal(found.h_index, 3); assert.equal(api.calls[0].pathName, "authors/orcid:0000-0002-1825-0097");
+  await service.searchPublic("ip:x", { orcid: "0000-0002-1825-0097" });
+  assert.equal(api.calls.length, 1, "the second search comes from the 24-hour cache");
+});
+
+test("name search transliterates Cyrillic, falls back from the institution filter and ranks the closest name first", async () => {
+  const { createProfileService } = await moduleAt(fn + "profile.js");
+  const api = fakeOpenAlex(), service = createProfileService({ get: api.get, store: memoryStore() });
+  const found = await service.search("U1", { name: "Ходжаев Бахтиёр", institution: "I10001" });
+  assert.equal(api.calls[0].params.search, "Khodjaev Bakhtiyor");
+  assert.equal(api.calls[0].params.filter, "affiliations.institution.id:I10001");
+  assert.equal(api.calls[1].params.filter, undefined);
+  assert.equal(found[0].id, "A11111"); assert.equal(found[0].example_title, "Work W10001");
+  await assert.rejects(service.search("U1", { name: "ab" }), error => error.code === "query_too_short");
+});
+
+test("works follow the cursor, mark a missing university and keep only the chosen authors' authorships in the cache", async () => {
+  const { createProfileService } = await moduleAt(fn + "profile.js");
+  const api = fakeOpenAlex(), store = memoryStore(), service = createProfileService({ get: api.get, store });
+  const result = await service.works("U1", { author_ids: ["A11111", "bad", "A11111"] }, { openalex: "I10001" });
+  assert.equal(JSON.stringify(result.works.map(w => [w.id, w.has_my_org])), JSON.stringify([["W10001", true], ["W10002", false], ["W10003", false]]));
+  assert.equal(result.works[0].doi, "10.1/W10001"); assert.equal(result.works[0].issn, "1234-5678");
+  assert.equal(result.organization_known, true); assert.equal(result.truncated, false);
+  const cached = [...store.cache.values()].find(v => v.payload.works).payload;
+  assert.ok(cached.works.every(w => w.authorships.every(a => a.author.id.endsWith("A11111"))));
+  const unknown = await service.works("U1", { author_ids: ["A11111"] }, {});
+  assert.ok(unknown.works.every(w => w.has_my_org === null));
+  await assert.rejects(service.works("U1", { author_ids: ["nope"] }), error => error.code === "no_authors");
+});
+
+test("each user gets 20 uncached OpenAlex requests an hour", async () => {
+  const { createProfileService, HOURLY_LIMIT } = await moduleAt(fn + "profile.js");
+  const api = fakeOpenAlex(), store = memoryStore(), service = createProfileService({ get: api.get, store });
+  for (let i = 0; i < HOURLY_LIMIT; i++) await service.searchPublic("ip:y", { name: "Person Number" + String.fromCharCode(97 + i) });
+  await assert.rejects(service.searchPublic("ip:y", { name: "Another Person" }), error => error.code === "rate_limited" && error.status === 429);
+  await service.searchPublic("ip:z", { name: "Another Person" });
+});
+
+test("cabinet summary counts only confirmed works and filters works without the university", async () => {
+  const page = await moduleAt("assets/js/pages/science.js");
+  const works = [{ id: "W1", cited_by_count: 10, has_my_org: true }, { id: "W2", cited_by_count: 4, has_my_org: false },
+    { id: "W3", cited_by_count: 50, has_my_org: false }, { id: "W4", cited_by_count: 1, has_my_org: null }];
+  const decisions = new Map([["W1", { status: "confirmed" }], ["W2", { status: "confirmed" }], ["W3", { status: "rejected" }]]);
+  assert.equal(JSON.stringify(page.summaryOf(works, decisions)), JSON.stringify({ h: 2, count: 2, citations: 14, noOrg: 1, undecided: 1 }));
+  assert.equal(page.filterWorks(works, decisions, "noorg").map(w => w.id).join(), "W2");
+  assert.equal(page.filterWorks(works, decisions, "undecided").map(w => w.id).join(), "W4");
+  const html = page.workItem({ id: "W9", title: "<b>x</b>", has_my_org: false, affiliations: ["<i>lab</i>"] }, { status: "confirmed" });
+  assert.match(html, /&lt;b&gt;x/); assert.match(html, /Вуз не указан/); assert.match(html, /&lt;i&gt;lab/);
+  assert.match(page.candidateCard({ id: "A1", name: "<s>", works_count: 3, h_index: 2 }), /&lt;s&gt;/);
+});
+
+test("the works CSV quotes fields and links DOIs", async () => {
+  const api = await moduleAt("assets/js/api/science.js");
+  const csv = api.worksCsv([{ openalex_work_id: "W1", title: 'A "quoted", title', year: 2025, doi: "10.1/x", cited_by_count: 2, has_my_org: false }]);
+  assert.match(csv, /^﻿title,year,source,issn,doi,cited_by_count,university_named,openalex_id\n/);
+  assert.match(csv, /"A ""quoted"", title",2025,,,https:\/\/doi.org\/10.1\/x,2,no,W1/);
+  assert.equal(api.profileErrorMessage({ code: "rate_limited" }, "en"), "Too many searches in an hour. Try again later.");
+});
+
+test("public surfaces carry the OpenAlex note and the profile is private by default", () => {
+  for (const file of ["assets/scientist-page.js", "assets/hindex-widget.js", "assets/js/pages/science.js"]) {
+    assert.match(fs.readFileSync(path.join(root, file), "utf8"), /H_INDEX_NOTE/, file);
+  }
+  const widget = fs.readFileSync(path.join(root, "assets/hindex-widget.js"), "utf8");
+  assert.doesNotMatch(widget, /example_title|fetchAuthorWorks/);
+  const sql = fs.readFileSync(path.join(root, "supabase/migrations/20261218000000_scientist_profile.sql"), "utf8");
+  assert.match(sql, /is_public boolean not null default false/);
+  assert.doesNotMatch(sql, /raw_affiliation strings|affiliations text/);
+});

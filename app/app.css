@@ -252,3 +252,18 @@ textarea.sql:focus{outline:none;border-color:var(--teal)}
 .access-grant-form .f{margin:0}
 .cabinet-empty-art{display:block;width:120px;height:120px;margin:-12px 0 16px -8px}
 @media(max-width:600px){.cabinet-empty-art{width:96px;height:96px}}
+/* Task 012: research profile */
+.science-search{display:grid;gap:12px;max-width:560px}
+.science-candidates{display:grid;gap:8px;margin:12px 0}
+.science-candidate{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+.science-candidate input{margin-top:4px}
+.science-summary .rating-metrics{margin-bottom:12px}
+.science-public{margin-top:10px}
+.science-filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 10px}
+.science-works{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.science-work{display:flex;justify-content:space-between;gap:14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.science-work.is-confirmed{border-color:var(--teal)}
+.science-work.is-rejected{opacity:.55}
+.science-work-actions{display:flex;gap:6px;flex-shrink:0;align-items:flex-start}
+.science-noorg{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:var(--amber,#a8530a)}
+@media (max-width:700px){.science-work{flex-direction:column}}

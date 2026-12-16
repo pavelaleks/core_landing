@@ -35,7 +35,7 @@ async function cabinetEnvironment() {
     initDemoCabinet() {}, createAccountPages: () => ({ vFavorites: show("favorites") }), getCatalog: () => [], fetchCatalog: async () => [],
     esc: String, getProfile: async () => ({ name: "Reader", organization: { type: "university" } }), organizationName: () => "University", databaseMessage: error => error.message,
     createDatasetRecords: () => ({ cancel() {}, vList: show("list"), vEditor: show("editor"), vDetails: show("details") }),
-    initDatasetNavigation() {}, createAccessRequestPages: () => ({ cancel() {}, vAccess: show("access"), vGrant: show("grant") }),
+    initDatasetNavigation() {}, createAccessRequestPages: () => ({ cancel() {}, vAccess: show("access"), vGrant: show("grant") }), createSciencePage: () => ({ cancel() {}, vScience: show("science") }),
     requestLoginDestination: () => "",
     getAccountSession: async () => currentSession && { ...currentSession },
     accountSessionIsCurrent: async previous => Boolean(currentSession && previous.userId === currentSession.userId && previous.sessionId === currentSession.sessionId),
