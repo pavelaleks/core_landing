@@ -32,7 +32,7 @@
 <section class="sec sec-first dev-hero">
   <div class="wrap">
     <div class="page-head"><div class="page-head-text">
-    <span class="eyebrow" data-ru="Для разработчиков ИИ">For AI developers</span>
+    <span class="eyebrow" data-ru="Для компаний и ИИ">For companies and AI</span>
     <h1 class="h1-page" data-ru="Данные Центральной Азии для обучения, проверки и <em>агентов</em>">Central Asian data for training, evaluation and <em>agents</em></h1>
     <p class="sub" data-ru="Знания о регионе, научные наблюдения и измерения, тексты и речь на местных языках — из университетов Центральной Азии, с документами на права, описанием и проверкой экспертов. Ниже — живой каталог, формат данных, API и подключение к агентам.">Regional knowledge, research observations and measurements, text and speech in local languages — from Central Asian universities, with rights documents, datasheets and expert review. Below: the live catalog, data format, API and agent access.</p>
     </div><img class="page-art" src="assets/illustrations/hero-developers.webp" width="720" height="720" alt="" aria-hidden="true" decoding="async"></div>
@@ -43,7 +43,7 @@
     <div class="hero-ctas left">
       <a href="catalog.html" class="btn btn-primary" data-ru="Открыть каталог">Open the catalog</a>
       <a href="app/index.html#demo" class="btn btn-ghost" data-ru="Попробовать API и SQL">Try the API and SQL</a>
-      <a href="pricing.html" class="btn btn-ghost" data-ru="Цены и пилот">Pricing and pilot</a>
+      <a href="#how" class="btn btn-ghost" data-ru="Пилот на 4 недели">4-week pilot</a>
     </div>
   </div>
 </section>
@@ -254,14 +254,15 @@
     <!-- how buying works + API -->
     <div class="how card" id="how">
       <div class="how-steps">
-        <h3 data-ru="Как это работает для покупателя">How buying works</h3>
+        <h3 data-ru="Пилот на 4 недели">A 4-week pilot</h3>
+        <p class="small muted" data-ru="Открытые данные и API бесплатны. Платной бывает только работа под вашу задачу и лицензия на наборы «по соглашению» — цену называем после первой недели.">Open data and the API are free. Only work for your task and licences for by-agreement datasets are paid — we name the price after week one.</p>
         <ol class="steps">
-          <li><b data-ru="Найдите">Discover</b><span data-ru="Каталог, паспорт данных, схема полей и метрики качества — открыто.">Catalog, datasheet, field schema and quality metrics — all public.</span></li>
-          <li><b data-ru="Проверьте образец">Sample</b><span data-ru="Бесплатный образец любого набора из каталога (до 1 000 записей) за 24 часа после заявки.">A free sample of any catalog dataset (up to 1,000 records) within 24 hours of your request.</span></li>
-          <li><b data-ru="Лицензируйте">License</b><span data-ru="Стандартная неисключительная лицензия на срок или индивидуальный договор с DPA.">Standard non-exclusive term license, or a custom MSA with DPA.</span></li>
-          <li><b data-ru="Получите">Deliver</b><span data-ru="API, выгрузка Parquet/JSONL, приватный репозиторий Hugging Face или S3. Обновления по подписке.">API, Parquet/JSONL export, private Hugging Face repo or S3. Updates on subscription.</span></li>
+          <li><b data-ru="Неделя 1 · задача">Week 1 · the task</b><span data-ru="Созвон: что нужно модели или продукту, в каком формате, как поймём, что получилось.">A call: what your model or product needs, in which format, and how we will know it worked.</span></li>
+          <li><b data-ru="Неделя 2 · образец">Week 2 · a sample</b><span data-ru="Подборка из каталога и открытых источников с паспортом и лицензией каждой записи; что берётся бесплатно у первоисточника — так и пишем.">A selection from the catalog and open sources, with a datasheet and licence for every record; where the original source gives it free, we say so.</span></li>
+          <li><b data-ru="Неделя 3 · выгрузка">Week 3 · the export</b><span data-ru="Данные под вашу схему: JSONL, Parquet или API. Наборы учёных «по соглашению» — только с разрешения автора.">Data in your schema: JSONL, Parquet or the API. Researchers' by-agreement datasets only with the author's permission.</span></li>
+          <li><b data-ru="Неделя 4 · решение">Week 4 · the decision</b><span data-ru="Проверяем результат по критериям первой недели и решаем, нужен ли договор.">We check the result against the week-one criteria and decide whether a contract makes sense.</span></li>
         </ol>
-        <a class="demo-cta" href="app/index.html#demo"><b data-ru="Пройдите путь покупателя сами">Walk the buyer path yourself</b><span data-ru="Демо-кабинет без регистрации: готовый набор, ключ API, запросы SQL прямо в браузере →">A demo cabinet with no sign-up: a prepared dataset, an API key, SQL queries right in your browser →</span></a>
+        <a class="demo-cta" href="app/index.html#demo"><b data-ru="Посмотрите данные и API сами">Try the data and API yourself</b><span data-ru="Демо-кабинет без регистрации: готовый набор, ключ API, запросы SQL прямо в браузере →">A demo cabinet with no sign-up: a prepared dataset, an API key, SQL queries right in your browser →</span></a>
       </div>
       <div class="code">
         <div class="code-head"><span class="dots"><i></i><i></i><i></i></span><span class="mono small muted">api v0 · live</span><button class="copy mono small" data-copy="codeBlock">copy</button></div>
@@ -411,7 +412,7 @@ curl …/api/v0/datasets/<span class="s">universities</span>/croissant.json</cod
   <div class="wrap cb-in">
     <div>
       <h2 data-ru="Обсудим вашу задачу">Let's talk about your task</h2>
-      <p class="sub" data-ru="Короткая заявка — ответим в течение рабочего дня. Образец данных — за 24 часа.">A short request — we reply within one working day. A data sample within 24 hours.</p>
+      <p class="sub" data-ru="Короткая заявка — ответим в течение рабочего дня. Напишите, нужен ли пилот или лицензия на конкретный набор.">A short request — we reply within one working day. Say whether you need a pilot or a licence for a specific dataset.</p>
     </div>
     <div class="cb-actions"><a href="#contact" class="btn btn-primary" data-form="buyer" data-ru="Нужны данные">I need data</a><a href="#contact" class="btn btn-ghost" data-form="university" data-ru="Подключить вуз">Bring my university on board</a><a href="#contact" class="btn btn-ghost" data-form="investor" data-ru="Инвесторам">For investors</a><a class="btn btn-ghost tg-link" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M21.5 4.5 2.9 11.6c-.9.4-.9 1.1 0 1.4l4.7 1.5 1.8 5.6c.2.6.5.7 1 .3l2.6-2.3 4.9 3.6c.6.4 1.1.2 1.3-.6l3.1-14.6c.3-1.2-.4-1.6-1.4-1.2z" fill="currentColor"/></svg><span>Telegram</span></a></div>
   </div>
@@ -444,6 +445,8 @@ curl …/api/v0/datasets/<span class="s">universities</span>/croissant.json</cod
           <option data-ru="Аналитика науки и вузов">Research and university analytics</option>
           <option data-ru="Данные для бизнеса или госпроекта: подборка, выгрузка, обновления">Data for a business or public project: shortlist, export, updates</option>
           <option data-ru="Датасет под заказ">Custom dataset</option>
+          <option data-ru="Пилот на 4 недели">A 4-week pilot</option>
+          <option data-ru="Лицензия на набор «по соглашению»">A licence for a by-agreement dataset</option>
         </select>
       </label>
       <label class="f-researcher" hidden><span data-ru="Ссылка на датасет или публикацию">Link to dataset or paper</span><input name="link" type="url" placeholder="https://doi.org/…"></label>

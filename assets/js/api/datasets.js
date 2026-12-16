@@ -34,15 +34,20 @@ export function toCatalogItem(record) {
   };
 }
 
+/* 011: the catalog asks only for the columns its cards use and skips the exact count. */
+const catalogColumns = "id,kind,title,description,organization_id,countries,category,license,license_id,access_type,record_count,publication_year,"
+  + "source_url,links,published_at,updated_at,data_version,doi,formats,mentions_central_asia,token_count,tokenizer,token_method,"
+  + "organization:organizations(id,type,name,name_ru,name_en,name_uz,country),license_info:licenses(" + LICENSE_COLUMNS + ")";
+
 export async function fetchCatalog() {
   const ticket = ++catalogRevision;
-  const rows = await allRows("datasets", recordColumns, query => query.eq("publication_status", "published").order("id"));
+  const rows = await allRows("datasets", catalogColumns, query => query.eq("publication_status", "published").order("id"), { exact: false });
   const items = rows.map(toCatalogItem);
   const candidates = items.filter(item => item.licenseId === "open-cc-by-4-0");
   await Promise.all(Array.from({ length: Math.ceil(candidates.length / 200) }, async (_, index) => {
     const batch = candidates.slice(index * 200, (index + 1) * 200);
     try {
-      const files = await allRows("dataset_files", "dataset_id", query => query.eq("ready", true).in("dataset_id", batch.map(item => item.id)).order("dataset_id").order("id"));
+      const files = await allRows("dataset_files", "dataset_id", query => query.eq("ready", true).in("dataset_id", batch.map(item => item.id)).order("dataset_id").order("id"), { exact: false });
       const available = new Set(files.map(file => file.dataset_id));
       for (const item of batch) item.hasFiles = available.has(item.id);
     } catch { /* RLS/network failures do not invent absent files or prevent catalog use. */ }

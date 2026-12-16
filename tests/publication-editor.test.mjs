@@ -132,14 +132,25 @@ test("a failed upload keeps only unfinished files queued and does not publish", 
   assert.equal(env.calls.filter(([kind, id]) => kind === "save" && id === "DS-new").length, 1);
 });
 
-test("closed public cards do not request file metadata and route agreement requests to the author", async () => {
+test("agreement cards show the public demo files (RLS returns only those) and route requests to the author", async () => {
+  // 013: the database returns only ready `partial` files of a published by-agreement product to non-owners.
   const record = { id: "DS-closed", owner_id: "owner", kind: "dataset", publication_status: "published", license_id: "by-agreement", title: { ru: "Закрытый набор" }, description: {}, links: [] };
-  const env = await environment({ record, userId: "recipient", files: [{ id: "private", filename: "private.csv", ready: true }] });
+  const env = await environment({ record, userId: "recipient", files: [{ id: "demo", filename: "demo.csv", ready: true, access_level: "partial" }] });
+  await env.pages.vDetails(record.id);
+  assert.deepEqual(env.calls.filter(([kind]) => kind === "files"), [["files", "DS-closed"]]);
+  assert.match(env.view.innerHTML, /demo.csv/);
+  assert.match(env.view.innerHTML, /Демо-часть открыта всем/);
+  assert.match(env.view.innerHTML, /Авторский запрос доступа/);
+  assert.match(env.view.innerHTML, /class="sheet-primary" data-sheet-open="access">Запросить доступ/);
+  assert.match(env.view.innerHTML, /Коммерческое использование — по договору с CORE/);
+});
+
+test("unpublished agreement cards still hide files from other accounts", async () => {
+  const record = { id: "DS-draft", owner_id: "owner", kind: "dataset", publication_status: "unpublished", license_id: "by-agreement", title: { ru: "Черновик" }, description: {}, links: [] };
+  const env = await environment({ record, userId: "recipient", files: [{ id: "demo", filename: "demo.csv", ready: true, access_level: "partial" }] });
   await env.pages.vDetails(record.id);
   assert.equal(env.calls.some(([kind]) => kind === "files"), false);
-  assert.doesNotMatch(env.view.innerHTML, /private.csv/);
-  assert.match(env.view.innerHTML, /Авторский запрос доступа/);
-  assert.match(env.view.innerHTML, /Запросить доступ/);
+  assert.doesNotMatch(env.view.innerHTML, /demo.csv/);
 });
 
 test("open public cards show ready files to guests and do not ask author permission", async () => {

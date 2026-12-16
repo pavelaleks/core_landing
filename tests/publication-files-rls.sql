@@ -139,19 +139,20 @@ end $$;
 reset role;
 update public.profiles set is_verified = true where user_id = current_setting('core_files_test.owner')::uuid;
 
--- A guest receives only ready, published open files. Closed filenames and paths stay hidden.
+-- A guest receives ready, published open files and (013) demo files of published by-agreement products.
+-- Closed filenames and paths stay hidden.
 set local role anon;
 select set_config('request.jwt.claims', '', true);
 select set_config('storage.operation', 'storage.object.get_authenticated', true);
 do $$ begin
   if (select count(*) from public.dataset_files where dataset_id in
       (current_setting('core_files_test.private'), current_setting('core_files_test.open'),
-       current_setting('core_files_test.metadata'), current_setting('core_files_test.draft'))) <> 1 then
-    raise exception 'Guest file visibility must be exactly the open file';
+       current_setting('core_files_test.metadata'), current_setting('core_files_test.draft'))) <> 2 then
+    raise exception 'Guest file visibility must be exactly the open file and the demo file';
   end if;
   if (select count(*) from storage.objects where bucket_id = 'dataset-files'
-      and name like current_setting('core_files_test.owner') || '/%') <> 1 then
-    raise exception 'Guest direct Storage access must be exactly the open file';
+      and name like current_setting('core_files_test.owner') || '/%') <> 2 then
+    raise exception 'Guest direct Storage access must be exactly the open file and the demo file';
   end if;
 end $$;
 
@@ -183,9 +184,10 @@ begin
   if (select count(*) from public.dataset_files where dataset_id = current_setting('core_files_test.private')) <> 1 then
     raise exception 'Partial grant leaked full/pending metadata';
   end if;
+  -- Since 010/013 the partial file is readable without a receipt (and is a public demo while published).
   if (select count(*) from storage.objects where bucket_id = 'dataset-files'
-      and name like current_setting('core_files_test.owner') || '/%') <> 1 then
-    raise exception 'Unpaid file was downloadable through a direct Storage path';
+      and name like current_setting('core_files_test.owner') || '/%') <> 2 then
+    raise exception 'Partial grant direct Storage access is wrong';
   end if;
   purchase := public.prepare_file_download(current_setting('core_files_test.partial_file')::uuid);
   if purchase->>'status' <> 'ready' then raise exception 'Partial file preparation failed: %', purchase; end if;
@@ -229,9 +231,9 @@ do $$ begin
   if public.get_granted_product(current_setting('core_files_test.grant')::uuid) is not null then
     raise exception 'Copied grant link opened for another account';
   end if;
-  if exists (select 1 from public.dataset_files where dataset_id = current_setting('core_files_test.private'))
+  if exists (select 1 from public.dataset_files where dataset_id = current_setting('core_files_test.private') and access_level <> 'partial')
       or exists (select 1 from storage.objects where bucket_id = 'dataset-files'
-        and name = current_setting('core_files_test.owner') || '/' || current_setting('core_files_test.partial_file')) then
+        and name = current_setting('core_files_test.owner') || '/' || current_setting('core_files_test.full_file')) then
     raise exception 'Another account read a closed file';
   end if;
 end $$;

@@ -1,11 +1,12 @@
 import { getSupabaseClient } from "./supabase-client.js";
 
-export async function allRows(table, columns = "*", configure = query => query) {
+/* exact: false skips the server-side count (a second scan per page); paging then stops at the first short page. */
+export async function allRows(table, columns = "*", configure = query => query, { exact = true } = {}) {
   const client = await getSupabaseClient();
   const rows = [];
   let total;
   do {
-    const query = client.from(table).select(columns, { count: "exact" });
+    const query = client.from(table).select(columns, exact ? { count: "exact" } : undefined);
     const { data, error, count } = await configure(query).range(rows.length, rows.length + 199);
     if (error) throw error;
     total = count;

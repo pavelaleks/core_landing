@@ -59,7 +59,7 @@ META = {
         }
     },
     "developers.html": {
-        "title": {"en": "CORE for AI developers — catalog, data format, API, agents", "ru": "CORE для разработчиков ИИ — каталог, формат данных, API, агенты", "uz": "SI ishlab chiquvchilari uchun CORE — katalog, maʼlumotlar formati, API, agentlar"},
+        "title": {"en": "CORE for companies and AI — data, API, a 4-week pilot", "ru": "CORE для компаний и ИИ — данные, API, пилот на 4 недели", "uz": "Kompaniyalar va SI uchun CORE — maʼlumotlar, API, 4 haftalik pilot"},
         "desc": {"en": "Regional knowledge, research data and text in Central Asian languages from the region's universities, with rights paperwork: live catalog, samples, static API, Croissant metadata and agent access.",
                  "ru": "Знания о регионе, научные данные и тексты на языках Центральной Азии из университетов региона с документами на права: каталог, образцы, API, метаданные Croissant и подключение к агентам.",
                  "uz": "Mintaqa universitetlaridan mintaqa haqidagi bilimlar, ilmiy maʼlumotlar va Markaziy Osiyo tillaridagi matnlar, huquqiy hujjatlari bilan: katalog, namunalar, API, Croissant metamaʼlumotlari va agentlarga ulanish."},
@@ -95,6 +95,12 @@ META = {
         "desc": {"en": "Free for researchers: publishing with a DOI, profile and h-index. Universities, companies and a 4-week pilot by agreement.",
                  "ru": "Учёным бесплатно: публикация с DOI, профиль и h-index. Вузам, компаниям и пилот на 4 недели — по договору.",
                  "uz": "Olimlarga bepul: DOI bilan eʼlon qilish, profil va h-indeks. OTMlar, kompaniyalar va 4 haftalik pilot — shartnoma asosida."}
+    },
+    "journal-check.html": {
+        "title": {"en": "CORE — check a journal before you submit", "ru": "CORE — проверка журнала перед подачей статьи", "uz": "CORE — maqola yuborishdan oldin jurnalni tekshiring"},
+        "desc": {"en": "Free journal check: DOAJ, works per year, author fees and warning signs, from OpenAlex open data.",
+                 "ru": "Бесплатная проверка журнала: DOAJ, число работ по годам, плата с авторов и тревожные признаки — по открытым данным OpenAlex.",
+                 "uz": "Jurnalni bepul tekshirish: DOAJ, yillar boʻyicha ishlar soni, mualliflar toʻlovi va ogohlantiruvchi belgilar — OpenAlex ochiq maʼlumotlari asosida."}
     },
     "regions.html": {
         "title": {"en": "CORE — regional data for Central Asia", "ru": "CORE — данные по регионам Центральной Азии", "uz": "CORE — Markaziy Osiyo hududlari boʻyicha maʼlumotlar"},
@@ -635,7 +641,7 @@ def version_modules(text, page_dir):
     text = re.sub(r'<script type="importmap" data-core-modules>.*?</script>\n?', "", text, flags=re.S)
     text = re.sub(r'<link rel="modulepreload" href="[^"]*">\n?', "", text)
     pattern = r'<script type="module" src="([^"]+)"></script>'
-    maintained = ("assets/catalog-page.js", "assets/organization-page.js", "assets/account-session.js", "assets/dataset-page.js", "assets/contact-forms.js", "assets/scientists-page.js", "assets/scientist-page.js", "assets/hindex-widget.js", "app/app.js")
+    maintained = ("assets/catalog-page.js", "assets/organization-page.js", "assets/account-session.js", "assets/dataset-page.js", "assets/contact-forms.js", "assets/scientists-page.js", "assets/scientist-page.js", "assets/hindex-widget.js", "assets/journal-check-page.js", "app/app.js")
     def target_of(entry):
         return posixpath.normpath(posixpath.join(page_dir, entry.group(1).split("?", 1)[0]))
     entries = [entry for entry in re.finditer(pattern, text) if target_of(entry) in maintained]
@@ -934,6 +940,7 @@ def build():
              "developers.html": open(os.path.join(ROOT, "src", "developers.html"), encoding="utf-8").read(),
              "regions.html": open(os.path.join(ROOT, "src", "regions.html"), encoding="utf-8").read(),
              "pricing.html": open(os.path.join(ROOT, "src", "pricing.html"), encoding="utf-8").read(),
+             "journal-check.html": open(os.path.join(ROOT, "src", "journal-check.html"), encoding="utf-8").read(),
              "how.html": open(os.path.join(ROOT, "src", "how.html"), encoding="utf-8").read(),
              "catalog.html": open(os.path.join(ROOT, "src", "catalog.html"), encoding="utf-8").read(),
              "dataset.html": open(os.path.join(ROOT, "src", "dataset.html"), encoding="utf-8").read(),
