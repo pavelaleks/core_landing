@@ -1643,3 +1643,13 @@ body :is(.contact-band,.scientist-contact) :is(.sub,p){color:rgba(244,239,228,.8
 .scientist-public-figures dd{margin:2px 0 0;font-size:28px;font-weight:600}
 .scientist-public-works{display:grid;gap:10px;padding-left:20px}
 @media (max-width:860px){.hindex-in{grid-template-columns:1fr;gap:18px}}
+
+/* 015 journal check */
+.jc-result{display:grid;gap:14px}
+.jc-card h3{margin:0 0 4px}
+.jc-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;margin:12px 0}
+.jc-facts div{display:grid;gap:2px}.jc-facts dt{font-size:13px;color:var(--muted)}.jc-facts dd{margin:0;font-weight:600}
+.jc-years{display:flex;gap:12px;align-items:flex-end;margin:8px 0 12px}
+.jc-years>div{display:grid;justify-items:center;gap:2px;font-size:13px}
+.jc-bar{display:block;width:28px;border-radius:4px 4px 0 0;background:var(--accent,#0f5e4f)}
+.jc-warn{margin:8px 0;padding-left:18px;color:#8a4b00}.jc-warn li{margin:4px 0}

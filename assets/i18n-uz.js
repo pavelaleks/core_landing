@@ -1681,5 +1681,11 @@ window.CORE_UZ = {
 "Короткая заявка — ответим в течение рабочего дня. Напишите, нужен ли пилот или лицензия на конкретный набор.": "Qisqa ariza — bir ish kuni ichida javob beramiz. Pilot yoki aniq toʻplam litsenziyasi kerakligini yozing.",
 "Лицензия на набор «по соглашению»": "«Kelishuv boʻyicha» toʻplam litsenziyasi",
 "Компаниям и ИИ": "Kompaniyalar va SI uchun",
-"Его найдут коллеги и компании, а набор засчитается вашему вузу в рейтинге открытых данных CORE.": "Uni hamkasblar va kompaniyalar topadi, toʻplam esa CORE ochiq maʼlumotlar reytingida universitetingizga hisoblanadi."
+"Его найдут коллеги и компании, а набор засчитается вашему вузу в рейтинге открытых данных CORE.": "Uni hamkasblar va kompaniyalar topadi, toʻplam esa CORE ochiq maʼlumotlar reytingida universitetingizga hisoblanadi.",
+"ISSN или название журнала": "ISSN yoki jurnal nomi",
+"Введите ISSN или название. Покажем, есть ли журнал в DOAJ, сколько работ он печатает по годам, берёт ли плату с авторов, и предупредим о подозрительных признаках — с причинами.": "ISSN yoki nomni kiriting. Jurnal DOAJ da bormi, yiliga qancha ish chop etadi, mualliflardan toʻlov oladimi — koʻrsatamiz va shubhali belgilar haqida sabablari bilan ogohlantiramiz.",
+"Проверить журнал перед подачей": "Maqola yuborishdan oldin jurnalni tekshiring",
+"Проверить": "Tekshirish",
+"Инструмент не даёт гарантий и не выносит вердикт «хороший» или «плохой». Данные: OpenAlex (CC0). Данные Scopus не используются.": "Vosita kafolat bermaydi va «yaxshi» yoki «yomon» degan xulosa chiqarmaydi. Maʼlumotlar: OpenAlex (CC0). Scopus maʼlumotlari ishlatilmaydi.",
+"Проверьте журнал до подачи статьи": "Maqola yuborishdan oldin jurnalni tekshiring"
 };

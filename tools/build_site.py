@@ -96,6 +96,12 @@ META = {
                  "ru": "Учёным бесплатно: публикация с DOI, профиль и h-index. Вузам, компаниям и пилот на 4 недели — по договору.",
                  "uz": "Olimlarga bepul: DOI bilan eʼlon qilish, profil va h-indeks. OTMlar, kompaniyalar va 4 haftalik pilot — shartnoma asosida."}
     },
+    "journal-check.html": {
+        "title": {"en": "CORE — check a journal before you submit", "ru": "CORE — проверка журнала перед подачей статьи", "uz": "CORE — maqola yuborishdan oldin jurnalni tekshiring"},
+        "desc": {"en": "Free journal check: DOAJ, works per year, author fees and warning signs, from OpenAlex open data.",
+                 "ru": "Бесплатная проверка журнала: DOAJ, число работ по годам, плата с авторов и тревожные признаки — по открытым данным OpenAlex.",
+                 "uz": "Jurnalni bepul tekshirish: DOAJ, yillar boʻyicha ishlar soni, mualliflar toʻlovi va ogohlantiruvchi belgilar — OpenAlex ochiq maʼlumotlari asosida."}
+    },
     "regions.html": {
         "title": {"en": "CORE — regional data for Central Asia", "ru": "CORE — данные по регионам Центральной Азии", "uz": "CORE — Markaziy Osiyo hududlari boʻyicha maʼlumotlar"},
         "desc": {"en": "48 regions of Uzbekistan, Kazakhstan, Kyrgyzstan and Tajikistan in one table: official demographics, universities, research, clinics and survey results, joined by ISO 3166-2 code.",
@@ -635,7 +641,7 @@ def version_modules(text, page_dir):
     text = re.sub(r'<script type="importmap" data-core-modules>.*?</script>\n?', "", text, flags=re.S)
     text = re.sub(r'<link rel="modulepreload" href="[^"]*">\n?', "", text)
     pattern = r'<script type="module" src="([^"]+)"></script>'
-    maintained = ("assets/catalog-page.js", "assets/organization-page.js", "assets/account-session.js", "assets/dataset-page.js", "assets/contact-forms.js", "assets/scientists-page.js", "assets/scientist-page.js", "assets/hindex-widget.js", "app/app.js")
+    maintained = ("assets/catalog-page.js", "assets/organization-page.js", "assets/account-session.js", "assets/dataset-page.js", "assets/contact-forms.js", "assets/scientists-page.js", "assets/scientist-page.js", "assets/hindex-widget.js", "assets/journal-check-page.js", "app/app.js")
     def target_of(entry):
         return posixpath.normpath(posixpath.join(page_dir, entry.group(1).split("?", 1)[0]))
     entries = [entry for entry in re.finditer(pattern, text) if target_of(entry) in maintained]
@@ -934,6 +940,7 @@ def build():
              "developers.html": open(os.path.join(ROOT, "src", "developers.html"), encoding="utf-8").read(),
              "regions.html": open(os.path.join(ROOT, "src", "regions.html"), encoding="utf-8").read(),
              "pricing.html": open(os.path.join(ROOT, "src", "pricing.html"), encoding="utf-8").read(),
+             "journal-check.html": open(os.path.join(ROOT, "src", "journal-check.html"), encoding="utf-8").read(),
              "how.html": open(os.path.join(ROOT, "src", "how.html"), encoding="utf-8").read(),
              "catalog.html": open(os.path.join(ROOT, "src", "catalog.html"), encoding="utf-8").read(),
              "dataset.html": open(os.path.join(ROOT, "src", "dataset.html"), encoding="utf-8").read(),

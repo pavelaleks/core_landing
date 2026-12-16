@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CORE — check a journal</title>
+<meta name="description" content="Free journal check before you submit: DOAJ, works per year, author fees — from OpenAlex open data.">
+<meta property="og:title" content="CORE — check a journal">
+<meta property="og:description" content="Free journal check before you submit: DOAJ, works per year, author fees.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://coredata.uz/journal-check.html">
+<meta property="og:image" content="https://coredata.uz/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://coredata.uz/assets/og.png">
+<link rel="canonical" href="https://coredata.uz/journal-check.html">
+<meta name="theme-color" content="#faf7f2">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="journal-check">
+
+<!--CORE_SITE_NAV-->
+
+<main>
+<!-- ============ JOURNAL CHECK (task 015) ============ -->
+<section class="sec sec-first hindex-block" id="journal-check" aria-labelledby="jc-title">
+  <div class="wrap hindex-in">
+    <div class="hindex-text">
+      <p class="campus-label" data-ru="Бесплатно · OpenAlex">Free · OpenAlex</p>
+      <h1 id="jc-title" class="h1-page" data-ru="Проверьте журнал до подачи статьи">Check a journal before you submit</h1>
+      <p data-ru="Введите ISSN или название. Покажем, есть ли журнал в DOAJ, сколько работ он печатает по годам, берёт ли плату с авторов, и предупредим о подозрительных признаках — с причинами.">Enter an ISSN or a title. We show whether the journal is in DOAJ, how many works it prints per year and whether it charges authors, and flag warning signs — with reasons.</p>
+      <p class="small muted" data-ru="Инструмент не даёт гарантий и не выносит вердикт «хороший» или «плохой». Данные: OpenAlex (CC0). Данные Scopus не используются.">The tool gives no guarantee and no “good” or “bad” verdict. Data: OpenAlex (CC0). Scopus data is not used.</p>
+    </div>
+    <div class="hindex-tool">
+      <form class="hindex-form" data-journal-form>
+        <label><span data-ru="ISSN или название журнала">ISSN or journal title</span><input name="q" required autocomplete="off" placeholder="0000-0000 / Journal of …"></label>
+        <button class="btn btn-primary" type="submit" data-ru="Проверить">Check</button>
+      </form>
+      <div class="hindex-result jc-result" data-journal-result role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><a href="index.html" class="logo" aria-label="CORE home">
+      <svg class="logo-mark" viewBox="0 0 200 216" width="24" height="26" aria-hidden="true"><path fill="#0f5e4f" d="M33 0H200V53H53V163H200V216H33Q0 216 0 183V33Q0 0 33 0Z"/><rect fill="#c2dc2c" x="139" y="86" width="47" height="47" rx="4"/></svg>
+      <span>CORE</span>
+    </a><p class="small muted" data-ru="Научные данные университетов — для новых исследований и сотрудничества.">University research data — for new research and collaboration.</p></div>
+    <div class="foot-links">
+      <a href="catalog.html" data-ru="Каталог">Catalog</a>
+      <a href="researchers.html#how-it-works" data-ru="Как это работает">How it works</a>
+      <a href="digests.html" data-ru="Дайджесты">Digests</a>
+      <a href="researchers.html#contact" data-ru="Сотрудничество">Collaboration</a>
+      <a href="app/index.html#login" data-account-link data-ru="Личный кабинет">My account</a>
+      <a href="documents.html" data-ru="Конфиденциальность">Privacy</a>
+    </div>
+    <form class="news-form" data-newsletter-form>
+      <label for="newsEmail" data-ru="Новости CORE раз в месяц">CORE news once a month</label>
+      <div><input id="newsEmail" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"><button class="btn btn-primary btn-sm" type="submit" data-ru="Подписаться">Subscribe</button></div>
+      <p class="small muted" role="status" aria-live="polite"></p>
+    </form>
+    <p class="small muted attr" data-ru="Данные: © участники OpenStreetMap (ODbL), OpenAlex, ROR, Wikidata (CC0). Границы: Natural Earth.">Data: © OpenStreetMap contributors (ODbL), OpenAlex, ROR, Wikidata (CC0). Boundaries: Natural Earth.</p>
+    <p class="small muted attr" data-ru="CORE — пилотный проект команды из Самарканда. Цены ориентировочные и не являются офертой; для резидентов Узбекистана расчёты в сумах.">CORE is a pilot project by a team from Samarkand. Prices are indicative and are not a public offer; residents of Uzbekistan are invoiced in soums.</p>
+  </div>
+</footer>
+<script src="assets/config.js"></script>
+<script src="assets/i18n-uz.js"></script>
+<script src="assets/account-store.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/vendor/supabase-2.119.2.js"></script>
+<script type="module" src="assets/account-session.js"></script>
+<script type="module" src="assets/journal-check-page.js"></script>
+</body>
+</html>
