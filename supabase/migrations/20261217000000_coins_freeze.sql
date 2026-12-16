@@ -21,6 +21,13 @@ create policy file_downloads_read on public.file_downloads for select to authent
   using (user_id = (select auth.uid()) or core_files.owns_dataset(dataset_id));
 revoke all on public.file_downloads from anon, authenticated;
 grant select on public.file_downloads to authenticated;
+-- Past paid issues become journal rows, so authors keep their «скачано файлов» history.
+insert into public.file_downloads (user_id, file_id, dataset_id, created_at)
+select c.user_id, c.file_id, c.dataset_id, c.created_at
+from public.coin_transactions c
+where c.reason = 'file_issue' and c.amount < 0 and c.dataset_id is not null
+  and exists (select 1 from public.datasets d where d.id = c.dataset_id)
+  and (c.file_id is null or exists (select 1 from public.dataset_files f where f.id = c.file_id));
 
 -- 2. Storage bytes: current permission only, no receipt -------------------------------------
 -- can_read_file() already covers the owner, open published files and active grants.
@@ -157,6 +164,10 @@ begin
   update public.profiles set ranking_enabled = true, ranking_paid_until = 'infinity'::date where user_id = uid;
 end;
 $$;
+
+-- Current participants stay listed after their paid period: there is no fee to renew it.
+update public.profiles set ranking_paid_until = 'infinity'::date
+where ranking_enabled and (ranking_paid_until is null or ranking_paid_until <> 'infinity'::date);
 
 do $$
 begin

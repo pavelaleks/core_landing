@@ -93,7 +93,9 @@ begin
     raise exception 'Approved reader cannot read bytes without a receipt';
   end if;
   card := public.get_granted_product(current_setting('paid_test.grant')::uuid);
-  if card ? 'balance' or jsonb_array_length(card->'files') <> 1 then raise exception 'Granted product is wrong: %', card; end if;
+  -- Two partial files are ready: 'partial' and 'missing' (no bytes in Storage).
+  if card ? 'balance' or jsonb_array_length(card->'files') <> 2
+      or exists (select 1 from jsonb_array_elements(card->'files') f where (f->>'download_price')::integer <> 0) then raise exception 'Granted product is wrong: %', card; end if;
   result := public.prepare_file_download(current_setting('paid_test.partial')::uuid);
   if result->>'status' <> 'ready' or (result->>'charged')::boolean or (result->>'price')::integer <> 0 then raise exception 'Download is not free: %', result; end if;
   perform public.prepare_file_download(current_setting('paid_test.partial')::uuid);
