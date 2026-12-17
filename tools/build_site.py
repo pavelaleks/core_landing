@@ -44,7 +44,7 @@ RD = json.load(open(os.path.join(ROOT, "data-src", "research_datasets.json"), en
 META = {
     "index.html": {
         "title": {"en": "CORE — Central Asian data for AI and science", "ru": "CORE — данные Центральной Азии для ИИ и науки", "uz": "CORE — Markaziy Osiyo maʼlumotlari SI va ilm-fan uchun"},
-        "desc": {"en": "Datasets and articles by researchers from Uzbekistan, Kazakhstan, Kyrgyzstan, Tajikistan and Turkmenistan, in one search. Free publishing of data with a DOI and a researcher account with your works.", "ru": "Наборы данных и статьи учёных Узбекистана, Казахстана, Кыргызстана, Таджикистана и Туркменистана — в одном поиске. Бесплатная публикация данных с DOI и кабинет учёного с вашими работами.", "uz": "Oʻzbekiston, Qozogʻiston, Qirgʻiziston, Tojikiston va Turkmaniston olimlarining maʼlumotlar toʻplamlari va maqolalari — bitta qidiruvda. Maʼlumotlarni DOI bilan bepul eʼlon qilish va ishlaringiz jamlangan olim kabineti."}
+        "desc": {"en": "Datasets and articles about Central Asia by the region's researchers and by scientists worldwide, in one search. Free publishing of data with a DOI and a researcher account with your works.", "ru": "Наборы данных и статьи о Центральной Азии — учёных региона и исследователей со всего мира, в одном поиске. Бесплатная публикация данных с DOI и кабинет учёного с вашими работами.", "uz": "Markaziy Osiyo haqidagi maʼlumotlar toʻplamlari va maqolalar — mintaqa olimlari va butun dunyo tadqiqotchilaridan, bitta qidiruvda. Maʼlumotlarni DOI bilan bepul eʼlon qilish va ishlaringiz jamlangan olim kabineti."}
     },
     "about/index.html": {
         "title": {
@@ -53,9 +53,9 @@ META = {
             "uz": "CORE haqida"
         },
         "desc": {
-            "en": "Datasets and articles by Central Asian researchers in one search: for new research, business services and grant applications. How CORE works and how to collaborate.",
-            "ru": "Наборы данных и статьи учёных Центральной Азии в одном поиске — для новых исследований, сервисов для бизнеса и грантовых заявок. Как устроен CORE и как сотрудничать.",
-            "uz": "Markaziy Osiyo olimlarining maʼlumotlar toʻplamlari va maqolalari bitta qidiruvda — yangi tadqiqotlar, biznes xizmatlari va grant arizalari uchun. CORE qanday ishlaydi va qanday hamkorlik qilish mumkin."
+            "en": "Datasets and articles about Central Asia in one search: for new research, business services and grant applications. How CORE works and how to collaborate.",
+            "ru": "Наборы данных и статьи о Центральной Азии в одном поиске — для новых исследований, сервисов для бизнеса и грантовых заявок. Как устроен CORE и как сотрудничать.",
+            "uz": "Markaziy Osiyo haqidagi maʼlumotlar toʻplamlari va maqolalar bitta qidiruvda — yangi tadqiqotlar, biznes xizmatlari va grant arizalari uchun. CORE qanday ishlaydi va qanday hamkorlik qilish mumkin."
         }
     },
     "developers.html": {
@@ -71,9 +71,9 @@ META = {
             "uz": "CORE — Markaziy Osiyo maʼlumotlari va maqolalari"
         },
         "desc": {
-            "en": "Search datasets and articles by Central Asian researchers by topic, country and university: the most relevant or the newest first.",
-            "ru": "Ищите наборы данных и статьи учёных Центральной Азии по теме, стране и университету: самые подходящие или сначала новые.",
-            "uz": "Markaziy Osiyo olimlarining maʼlumotlar toʻplamlari va maqolalarini mavzu, mamlakat va universitet boʻyicha qidiring: eng mosi yoki eng yangisi birinchi."
+            "en": "Search datasets and articles about Central Asia, by the region's researchers and by scientists worldwide, by topic, country and university: the most relevant or the newest first.",
+            "ru": "Ищите наборы данных и статьи о Центральной Азии — учёных региона и мировой науки — по теме, стране и университету: самые подходящие или сначала новые.",
+            "uz": "Markaziy Osiyo haqidagi maʼlumotlar toʻplamlari va maqolalarni — mintaqa olimlari va jahon ilm-fani — mavzu, mamlakat va universitet boʻyicha qidiring: eng mosi yoki eng yangisi birinchi."
         }
     },
     "documents.html": {

@@ -48,7 +48,7 @@ export async function initCatalog({ symbolsUrl }) {
   var fieldName = value => datasetTopicName(value, lang);
   var GROUPS = [["", tr("Everything", "Всё", "Hammasi")], ["core", tr("Prepared by CORE", "Подготовлено CORE", "CORE tayyorlagan")], ["open", tr("External publications", "Внешние публикации", "Tashqi nashrlar")]];
   // kind: "data" (datasets, here) or "articles" (works by Central Asian scientists, live from OpenAlex).
-  var state = { q: "", g: "", c: "", f: "", u: "", sort: "rel", shown: 24, kind: "data", asort: "rel", since: "" };
+  var state = { q: "", g: "", c: "", f: "", u: "", sort: "rel", shown: 24, kind: "data", asort: "rel", since: "", who: "ca" };
   var account = getAccountStore(), currentUser = null, favoriteIds = [];
   var q0 = new URLSearchParams(location.search);
   if (q0.get("q")) state.q = q0.get("q");
@@ -57,6 +57,7 @@ export async function initCatalog({ symbolsUrl }) {
   if (q0.get("sort") === "new") state.sort = "new";
   if (q0.get("kind") === "articles") state.kind = "articles";
   if (q0.get("asort") === "new") state.asort = "new";
+  if (q0.get("who") === "about") state.who = "about";
   if (/^\d{4}$/.test(q0.get("since") || "")) state.since = q0.get("since");
   const shown = Number(q0.get("shown"));
   if (Number.isSafeInteger(shown) && shown >= 24) state.shown = Math.min(shown, Math.max(24, ALL.length));
@@ -107,13 +108,12 @@ export async function initCatalog({ symbolsUrl }) {
     '<select id="catS" aria-label="' + tr("Sort", "Сортировка", "Saralash") + '"><option value="rel">' + tr("CORE first", "Сначала CORE", "Avval CORE") + '</option><option value="new">' + tr("Newest first", "Сначала новые", "Avval yangilari") + "</option></select></div>" +
     '<p class="favorite-status" id="favoriteStatus" role="status"></p><p class="small muted" id="usageStatus" role="status"></p><div class="cat-list" id="catList"></div><div class="cat-more"><button class="btn btn-ghost" id="catMore">' + tr("Show more", "Показать ещё", "Yana koʻrsatish") + "</button></div></div>" +
     '<div id="catArt" class="cat-articles" hidden><div class="cat-filters">' +
+    '<div class="seg" id="catAW"><button data-who="ca">' + tr("By Central Asian researchers", "Учёные Центральной Азии", "Markaziy Osiyo olimlari") + '</button><button data-who="about">' + tr("About Central Asia: world science", "О Центральной Азии: мировая наука", "Markaziy Osiyo haqida: jahon ilm-fani") + '</button></div>' +
     '<select id="catAS" aria-label="' + tr("Sort", "Сортировка", "Saralash") + '"><option value="rel">' + tr("Most relevant", "Самые подходящие", "Eng mosi") + '</option><option value="new">' + tr("Newest first", "Сначала новые", "Avval yangilari") + '</option></select>' +
     '<select id="catAY" aria-label="' + tr("Years", "Годы", "Yillar") + '"><option value="">' + tr("All years", "Все годы", "Barcha yillar") + '</option>' +
     [1, 2, 5, 10].map(n => '<option value="' + (sinceYear - n + 1) + '">' + tr("Since ", "С ", "") + (sinceYear - n + 1) + tr("", "", " yildan") + '</option>').join("") + '</select></div>' +
     '<ol class="cat-paper-list" id="catAL"></ol><div class="cat-more"><button class="btn btn-ghost" id="catAMore">' + tr("Show more", "Показать ещё", "Yana koʻrsatish") + '</button></div>' +
-    '<p class="small muted cat-paper-source">' + tr("Works with at least one author from a university of Uzbekistan, Kazakhstan, Kyrgyzstan, Tajikistan or Turkmenistan; the words are searched in titles and abstracts. Source: OpenAlex (CC0).",
-      "Работы, где хотя бы один автор из вуза Узбекистана, Казахстана, Кыргызстана, Таджикистана или Туркменистана; слова ищутся в названии и аннотации. Источник: OpenAlex (CC0).",
-      "Kamida bitta muallifi Oʻzbekiston, Qozogʻiston, Qirgʻiziston, Tojikiston yoki Turkmaniston oliygohidan boʻlgan ishlar; soʻzlar sarlavha va annotatsiyada qidiriladi. Manba: OpenAlex (CC0).") + '</p></div>';
+    '<p class="small muted cat-paper-source" id="catANote"></p></div>';
 
   var list = document.getElementById("catList");
   bindDatasetMetricEvents(root, lang);
@@ -213,12 +213,22 @@ export async function initCatalog({ symbolsUrl }) {
   /* Articles: the tab shows how many works match the query (so both kinds are visible at once);
      the list itself loads only on the articles tab. Live OpenAlex calls, latest query wins. */
   var articles = { key: "", count: null, rows: [], page: 0, error: false, loading: false }, articleTicket = 0, countTimer;
-  const articleKey = () => [state.q, state.asort, state.since].join("\n");
+  const articleKey = () => [state.q, state.who, state.asort, state.since].join("\n");
+  const ARTICLE_NOTE = {
+    ca: () => tr("Works with at least one author from a university of Uzbekistan, Kazakhstan, Kyrgyzstan, Tajikistan or Turkmenistan; the words are searched in titles and abstracts. Source: OpenAlex (CC0).",
+      "Работы, где хотя бы один автор из вуза Узбекистана, Казахстана, Кыргызстана, Таджикистана или Туркменистана; слова ищутся в названии и аннотации. Источник: OpenAlex (CC0).",
+      "Kamida bitta muallifi Oʻzbekiston, Qozogʻiston, Qirgʻiziston, Tojikiston yoki Turkmaniston oliygohidan boʻlgan ishlar; soʻzlar sarlavha va annotatsiyada qidiriladi. Manba: OpenAlex (CC0)."),
+    about: () => tr("Works by researchers anywhere in the world whose title or abstract names Central Asia or one of its countries, in English, Russian, Uzbek, German, French or Chinese. Source: OpenAlex (CC0).",
+      "Работы учёных всего мира, где в названии или аннотации есть Центральная Азия или одна из её стран — по-английски, по-русски, по-узбекски, по-немецки, по-французски или по-китайски. Источник: OpenAlex (CC0).",
+      "Butun dunyo olimlarining ishlari: sarlavha yoki annotatsiyada Markaziy Osiyo yoki uning mamlakatlaridan biri tilga olingan — ingliz, rus, oʻzbek, nemis, fransuz yoki xitoy tilida. Manba: OpenAlex (CC0)."),
+  };
   function showKind() {
     const isArt = state.kind === "articles";
     document.getElementById("catData").hidden = isArt;
     document.getElementById("catArt").hidden = !isArt;
     root.querySelectorAll("[data-kind]").forEach(b => { const on = b.getAttribute("data-kind") === state.kind; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
+    root.querySelectorAll("[data-who]").forEach(b => { const on = b.getAttribute("data-who") === state.who; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+    document.getElementById("catANote").textContent = ARTICLE_NOTE[state.who]();
     clearTimeout(countTimer);
     countTimer = setTimeout(() => { if (isArt) { if (articles.key !== articleKey()) loadArticles(); } else refreshArticleCount(); }, 350);
   }
@@ -228,7 +238,7 @@ export async function initCatalog({ symbolsUrl }) {
   async function refreshArticleCount() {
     const key = articleKey(); if (articles.key === key && articles.count != null) return articleCountText();
     const ticket = ++articleTicket;
-    try { const count = await countArticles({ q: state.q, since: state.since }); if (ticket !== articleTicket || disposed) return; articles = { key: "", count, rows: [], page: 0 }; }
+    try { const count = await countArticles({ q: state.q, scope: state.who, since: state.since }); if (ticket !== articleTicket || disposed) return; articles = { key: "", count, rows: [], page: 0 }; }
     catch { if (ticket === articleTicket) articles.count = null; }
     articleCountText();
   }
@@ -236,7 +246,7 @@ export async function initCatalog({ symbolsUrl }) {
     const key = articleKey(), ticket = ++articleTicket, listNode = document.getElementById("catAL");
     if (!more) { articles = { key, count: articles.key === key ? articles.count : null, rows: [], page: 0 }; listNode.innerHTML = '<li class="cat-paper-status" role="status">' + tr("Searching OpenAlex…", "Ищем в OpenAlex…", "OpenAlex’da qidirilmoqda…") + '</li>'; }
     try {
-      const page = await searchArticles({ q: state.q, sort: state.asort, since: state.since, page: articles.page + 1 });
+      const page = await searchArticles({ q: state.q, scope: state.who, sort: state.asort, since: state.since, page: articles.page + 1 });
       if (ticket !== articleTicket || disposed) return;
       articles = { key, count: page.count, rows: articles.rows.concat(page.results), page: articles.page + 1 };
     } catch {
@@ -278,6 +288,7 @@ export async function initCatalog({ symbolsUrl }) {
     if (b.hasAttribute("data-c")) { state.c = b.getAttribute("data-c"); state.shown = 24; render(); }
     if (b.id === "catMore") { state.shown += 24; render(); }
     if (b.hasAttribute("data-kind")) { state.kind = b.getAttribute("data-kind"); render(); }
+    if (b.hasAttribute("data-who")) { state.who = b.getAttribute("data-who"); syncUrl(); render(); }
     if (b.id === "catAMore") loadArticles(true);
     if (b.hasAttribute("data-u")) { pickUni(b.getAttribute("data-u")); root.scrollIntoView({ behavior: "smooth" }); }
   });
@@ -318,6 +329,7 @@ export async function initCatalog({ symbolsUrl }) {
     if (state.sort !== "rel") p.set("sort", state.sort); else p.delete("sort");
     if (state.kind === "articles") p.set("kind", "articles"); else p.delete("kind");
     if (state.asort !== "rel") p.set("asort", state.asort); else p.delete("asort");
+    if (state.who === "about") p.set("who", "about"); else p.delete("who");
     if (state.shown > 24) p.set("shown", state.shown); else p.delete("shown");
     var qs = p.toString(); history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
   }
