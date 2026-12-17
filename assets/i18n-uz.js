@@ -1702,5 +1702,14 @@ window.CORE_UZ = {
 "Проверить журнал перед подачей": "Maqola yuborishdan oldin jurnalni tekshiring",
 "Проверить": "Tekshirish",
 "Инструмент не даёт гарантий и не выносит вердикт «хороший» или «плохой». Данные: OpenAlex (CC0). Данные Scopus не используются.": "Vosita kafolat bermaydi va «yaxshi» yoki «yomon» degan xulosa chiqarmaydi. Maʼlumotlar: OpenAlex (CC0). Scopus maʼlumotlari ishlatilmaydi.",
-"Проверьте журнал до подачи статьи": "Maqola yuborishdan oldin jurnalni tekshiring"
+"Проверьте журнал до подачи статьи": "Maqola yuborishdan oldin jurnalni tekshiring",
+"Наборы данных и статьи учёных Узбекистана, Казахстана, Кыргызстана, Таджикистана и Туркменистана — в одном поиске.": "Oʻzbekiston, Qozogʻiston, Qirgʻiziston, Tojikiston va Turkmaniston olimlarining maʼlumotlar toʻplamlari va maqolalari — bitta qidiruvda.",
+"Тема: засоление почв, хлопок, русская литература…": "Mavzu: tuproq shoʻrlanishi, paxta, rus adabiyoti…",
+"наборы данных и статьи — в одном поиске": "maʼlumotlar toʻplamlari va maqolalar — bitta qidiruvda",
+"Опубликовать": "Eʼlon qilish",
+"свой набор данных через CORE, с DOI бесплатно": "oʻz maʼlumotlar toʻplamingizni CORE orqali, DOI bilan bepul",
+"Кабинет учёного": "Olim kabineti",
+"ваши работы, h-index и подборки по вашим темам": "ishlaringiz, h-indeks va mavzularingiz boʻyicha tanlovlar",
+"Данные и статьи": "Maʼlumotlar va maqolalar",
+"Наборы данных и статьи учёных Центральной Азии — в одном поиске.": "Markaziy Osiyo olimlarining maʼlumotlar toʻplamlari va maqolalari — bitta qidiruvda."
 };

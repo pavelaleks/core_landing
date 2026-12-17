@@ -961,6 +961,19 @@ html.has-subnav{scroll-padding-top:136px}
 .cat-hero .lead{font-size:16px;line-height:1.55;margin:8px 0 0}
 .cat-sec{padding-top:16px}
 .cat-search{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.cat-kind{display:flex;gap:6px;margin-bottom:12px}
+.cat-kind button{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border:1px solid var(--line2);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.cat-kind button span{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.cat-kind button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.cat-kind button.on span{color:rgba(255,255,255,.85)}
+.cat-paper-list{list-style:none;margin:14px 0 0;padding:0}
+.cat-paper{display:grid;gap:3px;padding:14px 2px;border-bottom:1px solid var(--line)}
+.cat-paper-title{font-weight:600;font-size:17px;line-height:1.35;color:var(--text);text-decoration:none}
+a.cat-paper-title:hover{color:var(--teal);text-decoration:underline}
+.cat-paper-meta{font-size:14px;color:var(--muted)}
+.cat-paper-meta a{color:var(--teal)}
+.cat-paper-status{padding:18px 2px;color:var(--muted)}
+.cat-paper-source{margin-top:14px}
 .cat-search input{flex:1;min-width:0;font-size:17px;padding:16px 18px;border-radius:14px;border:1px solid var(--line2);background:var(--surface);box-shadow:var(--card-shadow)}
 .cat-count{flex:none;color:var(--muted);font-size:15px}
 .cat-filters{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-bottom:20px}

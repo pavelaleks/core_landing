@@ -8,6 +8,7 @@ import { releaseTimestamp } from "../ui/dataset-release.js";
 import { fetchDatasetStats, invalidateDatasetStats } from "../api/dataset-metrics.js";
 import { semanticScores, semanticCutoff } from "../api/semantic.js";
 import { expandQuery, hasWordStart } from "../lib/search-terms.js";
+import { searchArticles, countArticles } from "../api/articles.js";
 
 const SITE_ROOT = new URL("../../../", import.meta.url);
 
@@ -46,13 +47,17 @@ export async function initCatalog({ symbolsUrl }) {
   if (disposed) return;
   var fieldName = value => datasetTopicName(value, lang);
   var GROUPS = [["", tr("Everything", "Всё", "Hammasi")], ["core", tr("Prepared by CORE", "Подготовлено CORE", "CORE tayyorlagan")], ["open", tr("External publications", "Внешние публикации", "Tashqi nashrlar")]];
-  var state = { q: "", g: "", c: "", f: "", u: "", sort: "rel", shown: 24 };
+  // kind: "data" (datasets, here) or "articles" (works by Central Asian scientists, live from OpenAlex).
+  var state = { q: "", g: "", c: "", f: "", u: "", sort: "rel", shown: 24, kind: "data", asort: "rel", since: "" };
   var account = getAccountStore(), currentUser = null, favoriteIds = [];
   var q0 = new URLSearchParams(location.search);
   if (q0.get("q")) state.q = q0.get("q");
   if (q0.get("g")) state.g = q0.get("g");
   for (const parameter of ["c", "f"]) if (q0.get(parameter)) state[parameter] = q0.get(parameter);
   if (q0.get("sort") === "new") state.sort = "new";
+  if (q0.get("kind") === "articles") state.kind = "articles";
+  if (q0.get("asort") === "new") state.asort = "new";
+  if (/^\d{4}$/.test(q0.get("since") || "")) state.since = q0.get("since");
   const shown = Number(q0.get("shown"));
   if (Number.isSafeInteger(shown) && shown >= 24) state.shown = Math.min(shown, Math.max(24, ALL.length));
 
@@ -84,10 +89,14 @@ export async function initCatalog({ symbolsUrl }) {
     if (current && UNI[current.org.en]) state.u = current.org.en;
   }
 
+  const sinceYear = new Date().getFullYear();
   root.innerHTML =
-    '<div class="cat-search"><input type="search" id="catQ" autocomplete="off" placeholder="' + esc(tr("Search: corpus, wheat, Aral, clinics, survey, speech…", "Поиск: корпус, пшеница, Арал, клиники, опрос, речь…", "Qidiruv: korpus, bugʻdoy, Orol, klinikalar, soʻrov, nutq…")) + '" value="' + esc(state.q) + '">' +
+    '<div class="cat-kind" role="tablist" aria-label="' + esc(tr("What to search", "Что искать", "Nimani qidirish")) + '">' +
+    '<button type="button" role="tab" data-kind="data">' + tr("Datasets", "Наборы данных", "Maʼlumotlar toʻplamlari") + ' <span id="catKD"></span></button>' +
+    '<button type="button" role="tab" data-kind="articles">' + tr("Articles", "Статьи", "Maqolalar") + ' <span id="catKA"></span></button></div>' +
+    '<div class="cat-search"><input type="search" id="catQ" autocomplete="off" placeholder="' + esc(tr("Topic: soil salinity, cotton, clinics, speech…", "Тема: засоление почв, хлопок, клиники, речь…", "Mavzu: tuproq shoʻrlanishi, paxta, klinikalar, nutq…")) + '" value="' + esc(state.q) + '">' +
     '<span class="cat-count" id="catN"></span></div>' +
-    '<div class="cat-uni"><input type="search" id="catU" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="catUL" aria-label="' + esc(tr("Organization", "Организация", "Tashkilot")) + '" placeholder="' +
+    '<div id="catData"><div class="cat-uni"><input type="search" id="catU" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="catUL" aria-label="' + esc(tr("Organization", "Организация", "Tashkilot")) + '" placeholder="' +
     esc(tr("University or company: name…", "Университет или компания: название…", "Universitet yoki kompaniya nomi…")) + '" value="' + esc(state.u ? UNI[state.u].label : "") + '">' +
     '<span class="cat-uni-n" id="catUN">' + tr(UNIS.length + " organizations", UNIS.length + " организаций", UNIS.length + " ta tashkilot") + '</span>' +
     '<div class="cat-uni-list card" id="catUL" role="listbox" hidden></div></div>' +
@@ -96,7 +105,15 @@ export async function initCatalog({ symbolsUrl }) {
     '<select id="catF" aria-label="' + tr("Field", "Область", "Soha") + '"><option value="">' + tr("All fields", "Все области", "Barcha sohalar") + "</option>" +
     fieldOpts.map(function (f) { return '<option value="' + esc(f) + '">' + esc(fieldName(f)) + " (" + fields[f] + ")</option>"; }).join("") + "</select>" +
     '<select id="catS" aria-label="' + tr("Sort", "Сортировка", "Saralash") + '"><option value="rel">' + tr("CORE first", "Сначала CORE", "Avval CORE") + '</option><option value="new">' + tr("Newest first", "Сначала новые", "Avval yangilari") + "</option></select></div>" +
-    '<p class="favorite-status" id="favoriteStatus" role="status"></p><p class="small muted" id="usageStatus" role="status"></p><div class="cat-list" id="catList"></div><div class="cat-more"><button class="btn btn-ghost" id="catMore">' + tr("Show more", "Показать ещё", "Yana koʻrsatish") + "</button></div>";
+    '<p class="favorite-status" id="favoriteStatus" role="status"></p><p class="small muted" id="usageStatus" role="status"></p><div class="cat-list" id="catList"></div><div class="cat-more"><button class="btn btn-ghost" id="catMore">' + tr("Show more", "Показать ещё", "Yana koʻrsatish") + "</button></div></div>" +
+    '<div id="catArt" class="cat-articles" hidden><div class="cat-filters">' +
+    '<select id="catAS" aria-label="' + tr("Sort", "Сортировка", "Saralash") + '"><option value="rel">' + tr("Most relevant", "Самые подходящие", "Eng mosi") + '</option><option value="new">' + tr("Newest first", "Сначала новые", "Avval yangilari") + '</option></select>' +
+    '<select id="catAY" aria-label="' + tr("Years", "Годы", "Yillar") + '"><option value="">' + tr("All years", "Все годы", "Barcha yillar") + '</option>' +
+    [1, 2, 5, 10].map(n => '<option value="' + (sinceYear - n + 1) + '">' + tr("Since ", "С ", "") + (sinceYear - n + 1) + tr("", "", " yildan") + '</option>').join("") + '</select></div>' +
+    '<ol class="cat-paper-list" id="catAL"></ol><div class="cat-more"><button class="btn btn-ghost" id="catAMore">' + tr("Show more", "Показать ещё", "Yana koʻrsatish") + '</button></div>' +
+    '<p class="small muted cat-paper-source">' + tr("Works with at least one author from a university of Uzbekistan, Kazakhstan, Kyrgyzstan, Tajikistan or Turkmenistan; the words are searched in titles and abstracts. Source: OpenAlex (CC0).",
+      "Работы, где хотя бы один автор из вуза Узбекистана, Казахстана, Кыргызстана, Таджикистана или Туркменистана; слова ищутся в названии и аннотации. Источник: OpenAlex (CC0).",
+      "Kamida bitta muallifi Oʻzbekiston, Qozogʻiston, Qirgʻiziston, Tojikiston yoki Turkmaniston oliygohidan boʻlgan ishlar; soʻzlar sarlavha va annotatsiyada qidiriladi. Manba: OpenAlex (CC0).") + '</p></div>';
 
   var list = document.getElementById("catList");
   bindDatasetMetricEvents(root, lang);
@@ -172,8 +189,10 @@ export async function initCatalog({ symbolsUrl }) {
     syncUrl();
     if (account) { currentUser = account.load().user; favoriteIds = account.favoriteIds(); }
     var rows = sortedRows();
-    document.getElementById("catN").textContent = tr("Found: ", "Найдено: ", "Topildi: ") + nf(rows.length) +
+    document.getElementById("catKD").textContent = nf(rows.length);
+    document.getElementById("catN").textContent = state.kind === "articles" ? "" : tr("Found: ", "Найдено: ", "Topildi: ") + nf(rows.length) +
       (state.q && semanticFor(state.q) ? tr(" · by words and meaning", " · по словам и смыслу", " · soʻz va maʼno boʻyicha") : "");
+    showKind();
     refreshSemantic();
     reportSearch(rows.length);
     list.innerHTML = rows.length ? rows.slice(0, state.shown).map(function (it) { return card(it, currentUser, favoriteIds); }).join("") :
@@ -191,6 +210,57 @@ export async function initCatalog({ symbolsUrl }) {
     if (focused) [...list.querySelectorAll("a[href],button,summary")].filter(node => signature(node) === focused.key)[focused.index]?.focus({ preventScroll: true });
     if (scroll) window.scrollTo(scroll);
   }
+  /* Articles: the tab shows how many works match the query (so both kinds are visible at once);
+     the list itself loads only on the articles tab. Live OpenAlex calls, latest query wins. */
+  var articles = { key: "", count: null, rows: [], page: 0, error: false, loading: false }, articleTicket = 0, countTimer;
+  const articleKey = () => [state.q, state.asort, state.since].join("\n");
+  function showKind() {
+    const isArt = state.kind === "articles";
+    document.getElementById("catData").hidden = isArt;
+    document.getElementById("catArt").hidden = !isArt;
+    root.querySelectorAll("[data-kind]").forEach(b => { const on = b.getAttribute("data-kind") === state.kind; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
+    clearTimeout(countTimer);
+    countTimer = setTimeout(() => { if (isArt) { if (articles.key !== articleKey()) loadArticles(); } else refreshArticleCount(); }, 350);
+  }
+  function articleCountText() {
+    document.getElementById("catKA").textContent = articles.count == null ? "" : nf(articles.count);
+  }
+  async function refreshArticleCount() {
+    const key = articleKey(); if (articles.key === key && articles.count != null) return articleCountText();
+    const ticket = ++articleTicket;
+    try { const count = await countArticles({ q: state.q, since: state.since }); if (ticket !== articleTicket || disposed) return; articles = { key: "", count, rows: [], page: 0 }; }
+    catch { if (ticket === articleTicket) articles.count = null; }
+    articleCountText();
+  }
+  async function loadArticles(more = false) {
+    const key = articleKey(), ticket = ++articleTicket, listNode = document.getElementById("catAL");
+    if (!more) { articles = { key, count: articles.key === key ? articles.count : null, rows: [], page: 0 }; listNode.innerHTML = '<li class="cat-paper-status" role="status">' + tr("Searching OpenAlex…", "Ищем в OpenAlex…", "OpenAlex’da qidirilmoqda…") + '</li>'; }
+    try {
+      const page = await searchArticles({ q: state.q, sort: state.asort, since: state.since, page: articles.page + 1 });
+      if (ticket !== articleTicket || disposed) return;
+      articles = { key, count: page.count, rows: articles.rows.concat(page.results), page: articles.page + 1 };
+    } catch {
+      if (ticket !== articleTicket || disposed) return;
+      listNode.innerHTML = '<li class="cat-paper-status" role="alert">' + tr("OpenAlex is not answering. Try again in a minute.", "OpenAlex не отвечает. Попробуйте через минуту.", "OpenAlex javob bermayapti. Bir daqiqadan soʻng urinib koʻring.") + '</li>';
+      return;
+    }
+    articleCountText(); drawArticles();
+  }
+  function drawArticles() {
+    const listNode = document.getElementById("catAL");
+    document.getElementById("catN").textContent = tr("Found: ", "Найдено: ", "Topildi: ") + nf(articles.count || 0);
+    listNode.innerHTML = articles.rows.length ? articles.rows.map(articleCard).join("") :
+      '<li class="cat-paper-status">' + tr("No articles with these words. Try another word or English.", "Статей с такими словами нет. Попробуйте другое слово или по-английски.", "Bunday soʻzli maqola yoʻq. Boshqa soʻz yoki inglizcha urinib koʻring.") + '</li>';
+    document.getElementById("catAMore").parentNode.hidden = articles.rows.length >= (articles.count || 0) || articles.rows.length >= 200;
+  }
+  function articleCard(a) {
+    const href = a.doi ? "https://doi.org/" + a.doi : "https://openalex.org/" + a.id;
+    const names = a.authors.slice(0, 3).map(x => esc(x.name)).join(", ") + (a.authors.length > 3 ? tr(" et al.", " и др.", " va boshq.") : "");
+    const meta = [a.year, a.source && esc(a.source), a.cited ? nf(a.cited) + tr(" citations", " цит.", " iqtibos") : ""].filter(Boolean).join(" · ");
+    return '<li class="cat-paper"><a class="cat-paper-title" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(a.title || tr("Untitled", "Без названия", "Nomsiz")) + '</a>' +
+      '<span class="cat-paper-meta">' + names + (a.institution ? ' · ' + esc(a.institution) : '') + '</span>' +
+      '<span class="cat-paper-meta">' + meta + (a.oaUrl ? ' · <a href="' + esc(a.oaUrl) + '" target="_blank" rel="noopener">' + tr("open access", "открытый доступ", "ochiq kirish") + '</a>' : '') + '</span></li>';
+  }
   var tmr;
   document.getElementById("catQ").addEventListener("input", function () { var v = this.value; clearTimeout(tmr); tmr = setTimeout(function () { state.q = v.trim(); state.shown = 24; render(); }, 120); });
   listen(root, "click", function (e) {
@@ -207,6 +277,8 @@ export async function initCatalog({ symbolsUrl }) {
     if (b.hasAttribute("data-g")) { state.g = b.getAttribute("data-g"); state.shown = 24; render(); }
     if (b.hasAttribute("data-c")) { state.c = b.getAttribute("data-c"); state.shown = 24; render(); }
     if (b.id === "catMore") { state.shown += 24; render(); }
+    if (b.hasAttribute("data-kind")) { state.kind = b.getAttribute("data-kind"); render(); }
+    if (b.id === "catAMore") loadArticles(true);
     if (b.hasAttribute("data-u")) { pickUni(b.getAttribute("data-u")); root.scrollIntoView({ behavior: "smooth" }); }
   });
   listen(window, "storage", function (e) { if (account && e.key === account.key) render({ preserve: true }); });
@@ -240,10 +312,12 @@ export async function initCatalog({ symbolsUrl }) {
   var uIn = document.getElementById("catU"), uList = document.getElementById("catUL"), uSel = -1, uRows = [];
   function syncUrl() {
     var p = new URLSearchParams(location.search);
-    for (const key of ["q", "g", "c", "f", "u"]) {
+    for (const key of ["q", "g", "c", "f", "u", "since"]) {
       if (state[key]) p.set(key, state[key]); else p.delete(key);
     }
     if (state.sort !== "rel") p.set("sort", state.sort); else p.delete("sort");
+    if (state.kind === "articles") p.set("kind", "articles"); else p.delete("kind");
+    if (state.asort !== "rel") p.set("asort", state.asort); else p.delete("asort");
     if (state.shown > 24) p.set("shown", state.shown); else p.delete("shown");
     var qs = p.toString(); history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
   }
@@ -283,6 +357,10 @@ export async function initCatalog({ symbolsUrl }) {
 
   document.getElementById("catF").addEventListener("change", function () { state.f = this.value; state.shown = 24; render(); });
   document.getElementById("catS").addEventListener("change", function () { state.sort = this.value; render(); });
+  document.getElementById("catAS").addEventListener("change", function () { state.asort = this.value; syncUrl(); loadArticles(); });
+  document.getElementById("catAY").addEventListener("change", function () { state.since = this.value; syncUrl(); loadArticles(); });
+  document.getElementById("catAS").value = state.asort;
+  document.getElementById("catAY").value = state.since;
   document.getElementById("catF").value = state.f;
   document.getElementById("catS").value = state.sort;
   render();

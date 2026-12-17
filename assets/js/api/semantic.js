@@ -72,10 +72,12 @@ export async function semanticScores(text, base) {
 }
 
 /* Which datasets count as found by meaning: close enough in absolute terms and
-   not far behind the best match, at most `limit` of them. */
+   not far behind the best match, at most `limit` of them. The floor 0.5: made-up or
+   unrelated words reach 0.43–0.47 on the nearest dataset (17.12 check), real topics 0.5–0.6. */
+export const SEMANTIC_FLOOR = 0.5;
 export function semanticCutoff(scores, limit = 60) {
   const sorted = [...scores.values()].sort((a, b) => b - a);
   if (!sorted.length) return Infinity;
-  const floor = Math.max(0.43, sorted[0] - 0.15);
+  const floor = Math.max(SEMANTIC_FLOOR, sorted[0] - 0.15);
   return Math.max(floor, sorted[Math.min(limit, sorted.length) - 1]);
 }
