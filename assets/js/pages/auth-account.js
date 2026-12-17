@@ -121,21 +121,23 @@ export function createAuthAccountPages({ store, auth, view, go, onLogin, getProf
   function vProfile() {
     const user = store.load().user;
     const profile = getProfileState().data, organization = profile.organization;
-    view.innerHTML = '<div class="cabinet-heading"><div><span class="kicker">Личный кабинет CORE</span><h1>' + esc(profile.name || user.name || "Мой аккаунт") + '</h1><p class="lead">Данные вашего аккаунта.</p></div></div>' +
-      '<div class="account-summary"><section class="card auth-profile"><div class="profile-status ' + (profile.is_verified ? 'is-verified' : '') + '">' + (profile.is_verified ? "Аккаунт подтверждён" : "Ожидает подтверждения CORE") + '</div><dl><dt>Email</dt><dd>' + esc(user.email) + '</dd><dt>Имя</dt><dd>' + esc(profile.name || "Не указано") + '</dd><dt>Роль в организации</dt><dd>' + esc(ORGANIZATION_ROLES[profile.role]) + '</dd></dl>' +
-      '<p class="small muted">' + (profile.is_verified ? "Можно создавать и публиковать собственные продукты: датасеты, статьи и программы." : "Можно создавать и сохранять собственные черновики. Публикация станет доступна после подтверждения CORE.") + '</p><button type="button" class="mvp-link" id="refreshProfile">Обновить статус</button></section>' +
-      '<section class="card auth-profile"><span class="kicker">' + (organization.type === "university" ? "Университет" : "Компания") + '</span><h2>' + esc(organizationName(organization)) + '</h2><p class="profile-status ' + (organization.is_verified ? 'is-verified' : '') + '">' + (organization.is_verified ? "Организация подтверждена · демо" : "Организация не подтверждена") + '</p><p class="small muted">Подтверждение организации и вашего аккаунта показывается отдельно.</p><a class="mvp-link" href="' + esc(organizationUrl(organization.id, "ru")) + '">Страница организации →</a></section></div>' +
-      '<section class="card auth-profile"><span class="kicker">OpenAlex · Scopus</span><h2>Моя наука</h2><p class="small">Ваши публикации, h-index по OpenAlex и Scopus, статьи, где не указан ваш вуз.</p><a class="btn btn-primary btn-sm" href="#profile/science">Открыть мои работы</a></section>' +
-      '<section class="card auth-profile doi-identity" id="doiIdentity"><span class="kicker">DOI · Zenodo</span><h2>Автор для DOI</h2>' +
-      '<p class="small">Опубликованный продукт можно одной кнопкой отправить на Zenodo и получить DOI. Автором записи будут ваше имя и ORCID.</p>' +
+    // One card: who you are (name and ORCID, also the author of DOI records), the organization, the e-mail and statuses.
+    const badge = (ok, yes, no) => '<span class="profile-status' + (ok ? ' is-verified' : '') + '">' + (ok ? yes : no) + '</span>';
+    view.innerHTML = '<div class="cabinet-heading"><div><h1>Профиль</h1><p class="lead">Имя и ORCID используются в «Моей науке» и как автор DOI-записей на Zenodo.</p></div></div>' +
+      '<section class="card auth-profile account-card doi-identity" id="doiIdentity">' +
       '<form id="doiIdentityForm" novalidate><label class="f"><span>Имя и фамилия, как в публикациях</span><input name="name" maxlength="120" autocomplete="name" required value="' + esc(profile.name || "") + '"></label>' +
       '<label class="f"><span>ORCID</span><input name="orcid" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="0000-0002-1825-0097" aria-describedby="orcidHint" value="' + esc(profile.orcid || "") + '">' +
-      '<small id="orcidHint">16 цифр с дефисами или ссылка orcid.org. По ORCID мы связываем ваши работы, даже если фамилия пишется по-разному. Бесплатно получить — <a href="https://orcid.org/register" target="_blank" rel="noopener">orcid.org</a>.</small></label>' +
+      '<small id="orcidHint">16 цифр с дефисами или ссылка orcid.org. По ORCID мы находим ваши работы, даже если фамилия пишется по-разному. Нет ORCID — <a href="https://orcid.org/register" target="_blank" rel="noopener">получить бесплатно</a>.</small></label>' +
       '<p class="profile-status' + (profile.orcid_confirmed ? ' is-verified' : '') + '" data-orcid-status>' + (profile.orcid ? (profile.orcid_confirmed ? "ORCID подтверждён" : "ORCID ждёт проверки командой CORE") : "ORCID не указан") + '</p>' +
-      '<button class="btn btn-ghost btn-sm" type="submit">Сохранить</button><p class="auth-message" role="status" aria-live="polite" data-doi-identity-message></p></form></section>' +
-      '<div class="saved-actions"><a class="btn btn-primary" href="#datasets/new">Добавить продукт</a><a class="btn btn-ghost" href="#datasets">Мои продукты</a><a class="btn btn-ghost btn-sm" href="#password">Изменить пароль</a><a class="btn btn-ghost btn-sm" href="' + esc(store.catalogUrl("ru")) + '">Открыть каталог</a></div>' +
+      '<button class="btn btn-primary btn-sm" type="submit">Сохранить</button><p class="auth-message" role="status" aria-live="polite" data-doi-identity-message></p></form>' +
+      '<dl class="account-facts"><dt>Организация</dt><dd><a href="' + esc(organizationUrl(organization.id, "ru")) + '">' + esc(organizationName(organization)) + '</a> ' + badge(organization.is_verified, "подтверждена", "не подтверждена") + '</dd>' +
+      '<dt>Роль</dt><dd>' + esc(ORGANIZATION_ROLES[profile.role] || "—") + '</dd>' +
+      '<dt>E-mail для входа</dt><dd>' + esc(user.email) + '</dd>' +
+      '<dt>Аккаунт</dt><dd>' + badge(profile.is_verified, "подтверждён — можно публиковать продукты", "ждёт подтверждения CORE — пока можно сохранять черновики") + (profile.is_verified ? '' : ' <button type="button" class="mvp-link" id="refreshProfile">Обновить</button>') + '</dd></dl>' +
+      '<p class="small"><a class="mvp-link" href="#password">Сменить пароль</a></p></section>' +
       '<p id="accountMessage" class="auth-message" role="status">' + esc(store.auth.notice || "") + '</p>';
-    document.getElementById("refreshProfile").onclick = onProfileSaved;
+    const refresh = document.getElementById("refreshProfile");
+    if (refresh) refresh.onclick = onProfileSaved;
     store.auth.notice = null;
     const doiForm = document.getElementById("doiIdentityForm");
     doiForm.onsubmit = async event => {

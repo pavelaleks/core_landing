@@ -45,7 +45,7 @@ export function initCabinet() {
       pendingRequest ||= requestLoginDestination(sessionStorage.getItem("core-request-after-login"));
       sessionStorage.removeItem("core-request-after-login");
     } catch {}
-    const destination = favorite ? "#favorites" : /^#grant\//.test(pendingGrant) || pendingGrant === "#profile/science" ? pendingGrant : "#account";
+    const destination = favorite ? "#favorites" : /^#grant\//.test(pendingGrant) || pendingGrant === "#profile/science" ? pendingGrant : "#home";
     const returnToRequest = !favorite && pendingRequest;
     favorite = "";
     if (returnToRequest) location.href = returnToRequest;
@@ -81,11 +81,21 @@ export function initCabinet() {
     const user = store.load().user, nav = document.getElementById("nav"), who = document.getElementById("who");
     nav.hidden = who.hidden = !user;
     if (!user) { nav.innerHTML = who.innerHTML = ""; return; }
-    nav.innerHTML = '<a href="#profile/science"' + (location.hash === "#profile/science" ? ' class="on"' : "") + '>Моя наука</a><a href="#datasets">Мои продукты</a><a href="#access">Доступ</a><a href="#account"' + (location.hash === "#account" ? ' class="on"' : "") + '>Аккаунт</a>' +
-      (user.role === "buyer" ? '<a href="#favorites">Избранное</a>' : "") + '<a href="' + esc(store.catalogUrl("ru")) + '">Общий каталог</a>';
+    // Three places: science, own data (products and access requests), the catalog. The account sits under the name.
+    const hash = location.hash, science = /^#profile\/science/.test(hash), data = /^#(?:datasets|access|grant\/|dataset\/)/.test(hash);
+    const link = (href, label, on) => '<a href="' + href + '"' + (on ? ' class="on" aria-current="page"' : "") + '>' + label + '</a>';
+    nav.innerHTML = link("#profile/science", "Моя наука", science) + link("#datasets", "Мои данные", data) +
+      (user.role === "buyer" ? link("#favorites", "Избранное", hash === "#favorites") : "") + '<a href="' + esc(store.catalogUrl("ru")) + '">Каталог</a>';
     // The scientist's full name first (from the profile, else from sign-up); the login e-mail only as a fallback.
     const fullName = (profile.userId === user.id && profile.data?.name) || user.name || "", label = fullName || user.org || user.email;
-    who.innerHTML = '<span class="lbl" title="' + esc([fullName, user.org, user.email].filter(Boolean).join(" · ")) + '">' + esc(label) + '</span><button type="button" id="logout" class="mvp-link">Выйти</button>';
+    who.innerHTML = '<details class="mvp-menu"><summary title="' + esc([fullName, user.org, user.email].filter(Boolean).join(" · ")) + '"><span class="lbl">' + esc(label) + '</span></summary>' +
+      '<div class="mvp-menu-list"><a href="#account">Профиль и ORCID</a><a href="#profile/science/settings">Настройки науки</a><a href="#password">Сменить пароль</a>' +
+      '<button type="button" id="logout" class="mvp-link">Выйти</button></div></details>';
+    const subnav = document.getElementById("subnav");
+    if (subnav) {
+      subnav.hidden = !data || /^#dataset\//.test(hash);
+      subnav.innerHTML = subnav.hidden ? "" : '<div class="wrap">' + link("#datasets", "Продукты", /^#datasets/.test(hash)) + link("#access", "Запросы доступа", /^#(?:access|grant\/)/.test(hash)) + '</div>';
+    }
     document.getElementById("logout").onclick = async event => {
       event.currentTarget.disabled = true;
       try { await auth.signOut(); go("#login"); }
@@ -148,7 +158,9 @@ export function initCabinet() {
     if (publicMatch) { try { records.vDetails(decodeURIComponent(publicMatch[1])); } catch { go("#datasets"); } }
     else if (hash === "#datasets") records.vList();
     else if (hash === "#access") access.vAccess();
-    else if (hash === "#profile/science") science.vScience();
+    else if (hash === "#profile/science" || hash === "#profile/science/settings") science.vScience({ settings: hash.endsWith("/settings") });
+    // Home after login: a scientist (university account) lands on «Моя наука», a company on its data.
+    else if (hash === "#home" || hash === "") go(profile.data.organization?.type === "university" ? "#profile/science" : "#datasets");
     else if (hash.startsWith("#grant/")) {
       try { access.vGrant(decodeURIComponent(hash.slice(7))); } catch { go("#access"); }
     }
@@ -168,7 +180,7 @@ export function initCabinet() {
       });
     }
     else if (hash === "#account") pages.vProfile();
-    else go("#account");
+    else go("#home");
   }
 
   window.addEventListener("hashchange", render);

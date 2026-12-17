@@ -9,8 +9,9 @@ const SITE_ROOT = new URL("../../../", import.meta.url).href;
 let catalogRows = null;
 const loadCatalogRows = () => catalogRows ||= fetch(new URL("api/v0/public-catalog.json", SITE_ROOT)).then(r => r.ok ? r.json() : { datasets: [] }).then(d => d.datasets || []).catch(() => { catalogRows = null; return []; });
 
-/* Cabinet screen #profile/science ("My science"): find yourself in OpenAlex, confirm works, see h-index, interests,
-   where the works are affiliated. One screen, compact; settings are folded away. */
+/* Cabinet screen #profile/science ("My science"): who you are and your numbers, what needs your action (at most
+   two lines), then works on the left and interests with "For you" on the right. Settings are a separate view
+   (#profile/science/settings, also from the menu under the name). */
 const PAGE = 100;
 const FUNCTION_ERRORS = new Set(["rate_limited", "query_too_short", "sign_in_required", "openalex_unavailable", "profile_unavailable", "no_authors",
   "scopus_not_configured", "scopus_needs_id", "scopus_not_found", "scopus_quota", "scopus_unauthorized", "scopus_unavailable"]);
@@ -116,7 +117,9 @@ export function createSciencePage({ view, store }) {
   let revision = 0;
   const userId = () => store.load().user?.id;
 
-  async function vScience() {
+  let startInSettings = false;
+  async function vScience({ settings = false } = {}) {
+    startInSettings = settings;
     const ticket = ++revision, uid = userId();
     view.innerHTML = '<p class="lead" role="status">Загружаем научный профиль…</p>';
     let profile;
@@ -181,7 +184,7 @@ export function createSciencePage({ view, store }) {
 
   async function vWorks(profile) {
     const ticket = ++revision, uid = userId();
-    view.innerHTML = '<span class="kicker">Моя наука</span><h1>' + esc(store.load().user?.name || "Научный профиль") + '</h1><p class="lead" role="status">Загружаем работы из OpenAlex…</p>';
+    view.innerHTML = '<div class="science-head"><h1>' + esc(store.load().user?.name || "Моя наука") + '</h1></div><p class="lead" role="status">Загружаем работы из OpenAlex…</p>';
     let live, saved;
     try { [live, saved] = await Promise.all([fetchAuthorWorks(profile.openalex_author_ids), listScientistWorks(uid)]); }
     catch (error) { if (ticket === revision) failed(error); return; }
@@ -218,8 +221,14 @@ export function createSciencePage({ view, store }) {
       }).catch(error => { if (ticket !== revision) return; scopus = { status: "error", error, authorId: profile.scopus_author_id || "" }; draw(); });
     };
 
-    let affiliation = "", settingsOpen = false;
+    let affiliation = "", mode = startInSettings ? "settings" : "works";
     const orgName = store.load().user?.org || "";
+    const setMode = next => {
+      mode = next;
+      // Same screen, no reload: only the address changes, so the menu link and a page refresh land here.
+      try { history.replaceState(null, "", "#profile/science" + (mode === "settings" ? "/settings" : "")); } catch { /* address stays */ }
+      draw(); window.scrollTo?.(0, 0);
+    };
     const draw = () => {
       const s = summaryOf(works, decisions), list = filterWorks(works, decisions, filter, inScopus, affiliation);
       const confirmedInScopus = scopus.status === "ready" ? works.filter(w => inScopus.has(w.id) && decisions.get(w.id)?.status === "confirmed").length : null;
@@ -228,30 +237,38 @@ export function createSciencePage({ view, store }) {
       const tabs = [["all", "Все", works.length], ["undecided", "Не разобраны", s.undecided], ["confirmed", "Мои", s.count], ["rejected", "Не мои", count("rejected")], ...(inScopus.size ? [["scopus", "В Scopus", count("scopus")]] : [])]
         .filter(([key, , n]) => n || key === "all" || key === filter);
       const name = store.load().user?.name || "";
-      view.innerHTML = '<div class="science-head"><span class="kicker">Моя наука</span><h1>' + esc(name || "Научный профиль") + '</h1>' +
+      const who = [orgName, profile.orcid ? 'ORCID ' + profile.orcid : ''].filter(Boolean).map(esc).join(' · ');
+      const head = '<div class="science-head"><div><h1>' + esc(name || "Моя наука") + '</h1>' + (who ? '<p class="science-who">' + who + '</p>' : '') + '</div>' +
+        (mode === "works" ? '<button type="button" class="btn btn-ghost btn-sm" data-open-settings>Настройки</button>' : '<button type="button" class="btn btn-ghost btn-sm" data-close-settings>← К работам</button>') + '</div>' +
         '<div class="science-stats"><span class="science-stat"><b>' + (s.count ? s.h : '—') + '</b> h-index · <b>' + nf(s.count) + '</b> работ · <b>' + nf(s.citations) + '</b> цит. <span class="science-source">OpenAlex</span></span>' + scopusLine(scopus) + '</div>' +
-        '<p class="small muted">' + (s.count ? 'По работам, которые вы отметили «Моя». ' : '<b>Отметьте свои работы ниже</b> — по ним посчитаются h-index и цитирования. ') + esc(H_INDEX_NOTE.ru) + '</p>' +
-        '<p class="auth-message" role="status" aria-live="polite" id="scienceMessage"></p></div>' +
-        interestsCard(interests) +
-        (affs.length > 1 || (affs.length === 1 && affs[0][0] !== NO_AFFILIATION) ? '<section class="science-block"><h2>Где вы публиковались</h2><div class="science-chips" role="group" aria-label="Аффилиации">' +
-          affs.map(([n, c]) => '<button type="button" class="science-chip' + (affiliation === n ? ' is-on' : '') + '" data-aff="' + esc(n) + '" aria-pressed="' + (affiliation === n) + '">' + esc(n) + ' <span>' + nf(c) + '</span></button>').join("") + '</div>' +
-          '<p class="small muted">Так работы засчитываются вузам — по аффилиации в статье. Публиковаться от разных вузов нормально.' +
-          (orgName && live.organization_known && !works.some(w => w.has_my_org === true && decisions.get(w.id)?.status !== "rejected") ? ' Вашего вуза из профиля CORE (' + esc(orgName) + ') нет ни в одной работе — <button type="button" class="mvp-link" data-open-settings>как исправить</button>.' : '') + '</p></section>' : '') +
-        '<section class="science-block"><div class="science-works-head"><h2>Работы</h2><div class="science-tabs" role="group" aria-label="Фильтр">' +
-          tabs.map(([key, label, n]) => '<button type="button" class="science-tab' + (filter === key ? ' is-on' : '') + '" data-filter="' + key + '" aria-pressed="' + (filter === key) + '">' + label + ' <span>' + nf(n) + '</span></button>').join("") + '</div></div>' +
-          (affiliation ? '<p class="small">Только «' + esc(affiliation) + '» · <button type="button" class="mvp-link" data-aff="">показать все</button></p>' : '') +
-          (s.undecided && filter !== "confirmed" && filter !== "rejected" ? '<div class="science-bulk"><span>Не разобрано: ' + nf(s.undecided) + '. Если все работы ваши — отметьте разом.</span><button type="button" class="btn btn-sm btn-primary" id="scienceAll">Все неразобранные — мои</button></div>' : '') +
+        '<p class="small muted science-note">' + (s.count ? 'По работам, отмеченным «Моя». ' : '') + esc(H_INDEX_NOTE.ru) + '</p>' +
+        '<p class="auth-message" role="status" aria-live="polite" id="scienceMessage"></p>';
+      if (mode === "settings") {
+        view.innerHTML = head + '<div class="science-settings">' +
+          '<section class="science-block"><h2>Публичный профиль</h2><label class="check"><input type="checkbox" id="sciencePublic"' + (profile.is_public ? ' checked' : '') + '> Показывать мой профиль публично</label>' +
+          '<p class="small muted">По умолчанию профиль виден только вам. Публично — имя, вуз, h-index по OpenAlex и подтверждённые работы, без e-mail.' +
+            (profile.is_public ? ' <a href="' + new URL("../../../scientist.html?id=" + encodeURIComponent(profile.user_id), import.meta.url).href + '" target="_blank" rel="noopener">Открыть публичную страницу ↗</a>' : '') + '</p></section>' +
+          '<section class="science-block"><h2>Scopus</h2>' + scopusCard(scopus, confirmedInScopus) + '</section>' +
+          '<section class="science-block" id="scienceAffFix"><h2>Если вуза нет в статье</h2><ol class="small"><li>Добавьте вуз в ORCID (раздел Employment) — новые публикации свяжутся с ним.</li><li>Попросите издателя исправить аффилиацию в статье.</li><li>Сообщите об ошибке в OpenAlex через форму на openalex.org.</li></ol></section>' +
+          '<section class="science-block"><h2>Данные</h2><div class="saved-actions"><button type="button" class="btn btn-ghost btn-sm" id="scienceCsv"' + (s.count ? '' : ' disabled') + '>Скачать мои работы (CSV)</button><button type="button" class="mvp-link" id="scienceChange">Сменить записи OpenAlex</button></div></section>' +
+          '</div>';
+        bind(list); return;
+      }
+      // What needs the scientist's action: at most two lines, none when all is done.
+      const todo = [];
+      if (s.undecided) todo.push('<li><span>' + (decisions.size ? 'Новых работ не разобрано: ' : 'Отметьте свои работы — по ним считается h-index. Не разобрано: ') + '<b>' + nf(s.undecided) + '</b></span>' +
+        '<span class="science-todo-actions"><button type="button" class="btn btn-sm btn-primary" id="scienceAll">Все мои</button><button type="button" class="mvp-link" data-filter="undecided">Разобрать по одной</button></span></li>');
+      if (orgName && live.organization_known && s.count && !works.some(w => w.has_my_org === true && decisions.get(w.id)?.status !== "rejected"))
+        todo.push('<li><span>Вашего вуза (' + esc(orgName) + ') нет ни в одной работе в OpenAlex</span><span class="science-todo-actions"><button type="button" class="mvp-link" data-open-settings="scienceAffFix">Как исправить</button></span></li>');
+      const affSelect = affs.length > 1 ? '<select class="science-aff" id="scienceAff" aria-label="Вуз в статье"><option value="">Все вузы</option>' +
+        affs.map(([n, c]) => '<option value="' + esc(n) + '"' + (affiliation === n ? ' selected' : '') + '>' + esc(n) + ' · ' + nf(c) + '</option>').join("") + '</select>' : '';
+      view.innerHTML = head + (todo.length ? '<ul class="science-todo">' + todo.join("") + '</ul>' : '') +
+        '<div class="science-layout"><section class="science-main"><div class="science-works-head"><div class="science-tabs" role="group" aria-label="Фильтр работ">' +
+          tabs.map(([key, label, n]) => '<button type="button" class="science-tab' + (filter === key ? ' is-on' : '') + '" data-filter="' + key + '" aria-pressed="' + (filter === key) + '">' + label + ' <span>' + nf(n) + '</span></button>').join("") + '</div>' + affSelect + '</div>' +
           (live.truncated ? '<p class="small muted">Показаны первые 2000 работ.</p>' : '') +
           (list.length ? '<ul class="science-works">' + list.slice(0, shown).map(w => workItem(w, decisions.get(w.id), inScopus.get(w.id))).join("") + '</ul>' : '<p class="small muted">В этом списке пусто.</p>') +
-          (list.length > shown ? '<button type="button" class="btn btn-ghost btn-sm" id="scienceMore">Показать ещё</button>' : '') + '</section>' +
-        '<details class="science-settings" id="scienceSettings"' + (settingsOpen ? ' open' : '') + '><summary>Настройки профиля</summary><div class="science-settings-body">' +
-          '<label class="check"><input type="checkbox" id="sciencePublic"' + (profile.is_public ? ' checked' : '') + '> Показывать мой профиль публично</label>' +
-          '<p class="small muted">По умолчанию профиль виден только вам. Публично — имя, вуз, h-index по OpenAlex и подтверждённые работы, без e-mail.' +
-            (profile.is_public ? ' <a href="' + new URL("../../../scientist.html?id=" + encodeURIComponent(profile.user_id), import.meta.url).href + '" target="_blank" rel="noopener">Открыть публичную страницу ↗</a>' : '') + '</p>' +
-          '<div class="saved-actions"><button type="button" class="btn btn-ghost btn-sm" id="scienceCsv"' + (s.count ? '' : ' disabled') + '>Скачать мои работы (CSV)</button><button type="button" class="mvp-link" id="scienceChange">Сменить записи OpenAlex</button></div>' +
-          '<h3>Scopus</h3>' + scopusCard(scopus, confirmedInScopus) +
-          '<h3>Если вуза нет в статье</h3><ol class="small"><li>Добавьте вуз в ORCID (раздел Employment) — новые публикации свяжутся с ним.</li><li>Попросите издателя исправить аффилиацию в статье.</li><li>Сообщите об ошибке в OpenAlex через форму на openalex.org.</li></ol>' +
-        '</div></details>';
+          (list.length > shown ? '<button type="button" class="btn btn-ghost btn-sm" id="scienceMore">Показать ещё ' + nf(Math.min(PAGE, list.length - shown)) + '</button>' : '') + '</section>' +
+        '<aside class="science-aside">' + interestsCard(interests) + '</aside></div>';
       bind(list);
     };
 
@@ -262,16 +279,16 @@ export function createSciencePage({ view, store }) {
     };
     function bind(list) {
       view.querySelectorAll("[data-filter]").forEach(b => { b.onclick = () => { filter = b.dataset.filter; shown = PAGE; draw(); }; });
-      view.querySelectorAll("[data-aff]").forEach(b => { b.onclick = () => { affiliation = affiliation === b.dataset.aff ? "" : b.dataset.aff; shown = PAGE; draw(); }; });
-      const settings = view.querySelector("#scienceSettings");
-      settings.ontoggle = () => { settingsOpen = settings.open; };
-      view.querySelectorAll("[data-open-settings]").forEach(b => { b.onclick = () => { settingsOpen = settings.open = true; settings.scrollIntoView({ behavior: "smooth", block: "start" }); }; });
+      const aff = view.querySelector("#scienceAff");
+      if (aff) aff.onchange = () => { affiliation = aff.value; shown = PAGE; draw(); };
+      view.querySelectorAll("[data-open-settings]").forEach(b => { b.onclick = () => { setMode("settings"); if (b.dataset.openSettings) view.querySelector("#" + b.dataset.openSettings)?.scrollIntoView({ block: "start" }); }; });
+      view.querySelector("[data-close-settings]")?.addEventListener("click", () => setMode("works"));
       view.querySelector("#scienceMore")?.addEventListener("click", () => { shown += PAGE; draw(); });
       view.querySelector("#scienceAll")?.addEventListener("click", async () => {
         await decide(works.filter(w => !decisions.has(w.id)), "confirmed");
         if (filter === "undecided" && !filterWorks(works, decisions, filter).length) { filter = "confirmed"; draw(); }
       });
-      view.querySelector("#scienceChange").onclick = () => vFind(profile);
+      view.querySelector("#scienceChange")?.addEventListener("click", () => vFind(profile));
       const current = () => effectiveInterests(interests.saved, interests.auto);
       view.querySelectorAll("[data-interest-remove]").forEach(button => {
         button.onclick = () => saveInterests(current().filter((_, i) => i !== Number(button.dataset.interestRemove)));
@@ -289,13 +306,15 @@ export function createSciencePage({ view, store }) {
         try { profile = await saveScientistProfile(uid, { scopus_author_id: id }); loadScopus(); draw(); }
         catch (error) { message(errorText(error)); }
       });
-      view.querySelector("#scienceCsv").onclick = () => {
+      const csv = view.querySelector("#scienceCsv");
+      if (csv) csv.onclick = () => {
         const rows = works.filter(w => decisions.get(w.id)?.status === "confirmed");
         const url = URL.createObjectURL(new Blob([worksCsv(rows)], { type: "text/csv;charset=utf-8" }));
         const a = document.createElement("a"); a.href = url; a.download = "core-works.csv"; document.body.append(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       };
-      view.querySelector("#sciencePublic").onchange = async event => {
+      const pub = view.querySelector("#sciencePublic");
+      if (pub) pub.onchange = async event => {
         const box = event.currentTarget; box.disabled = true;
         try { profile = await saveScientistProfile(uid, { is_public: box.checked }); draw(); }
         catch (error) { box.checked = !box.checked; box.disabled = false; message(errorText(error)); }

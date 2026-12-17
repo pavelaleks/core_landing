@@ -177,7 +177,7 @@
       a.textContent = !user ? T("Register", "Зарегистрироваться") : T("My account", "Личный кабинет");
     });
     $$("[data-participation-link]").forEach(function (a) {
-      a.href = user ? window.CORE_ACCOUNT.cabinetUrl("#account") : "#participate";
+      a.href = user ? window.CORE_ACCOUNT.cabinetUrl("#home") : "#participate";
       a.textContent = user ? T("My account", "Личный кабинет") : T("Join CORE", "Подключиться");
     });
   }

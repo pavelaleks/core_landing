@@ -187,7 +187,9 @@ test("signing in from the research profile or the h-index block returns to the p
   const science = fs.readFileSync(path.join(root, "assets/js/pages/science.js"), "utf8");
   assert.match(science, /localStorage\.getItem\("core-science-orcid"\)/);
   assert.match(science, /if \(orcid\) form\.requestSubmit\(\)/, "a known ORCID is searched at once");
-  assert.match(fs.readFileSync(path.join(root, "assets/js/pages/auth-account.js"), "utf8"), /href="#profile\/science">Открыть мои работы/);
+  // After login a scientist (university account) lands on «Моя наука»; the menu has three places.
+  assert.match(cabinet, /hash === "#home"[^\n]*organization\?\.type === "university" \? "#profile\/science"/);
+  assert.match(cabinet, /"Моя наука"[\s\S]*"Мои данные"[\s\S]*>Каталог</);
   // The header names the scientist, not the login e-mail.
   assert.match(cabinet, /label = fullName \|\| user\.org \|\| user\.email/);
 });
