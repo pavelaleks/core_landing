@@ -12,7 +12,8 @@
   "universities": "https://coredata.uz/api/v0/universities.json",
   "research_datasets": "https://coredata.uz/api/v0/research-datasets.json",
   "public_catalog": "https://coredata.uz/api/v0/public-catalog.json",
-  "regions": "https://coredata.uz/api/v0/regions.json"
+  "regions": "https://coredata.uz/api/v0/regions.json",
+  "gbif_datasets": "https://coredata.uz/api/v0/gbif-datasets.json"
  },
  "licenses": "Each record set carries its own license: CC0-1.0 (universities, publication metadata), ODbL-1.0 (medical facilities, © OpenStreetMap contributors)."
 }

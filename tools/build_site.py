@@ -102,6 +102,12 @@ META = {
                  "ru": "Бесплатная проверка журнала: DOAJ, число работ по годам, плата с авторов и тревожные признаки — по открытым данным OpenAlex.",
                  "uz": "Jurnalni bepul tekshirish: DOAJ, yillar boʻyicha ishlar soni, mualliflar toʻlovi va ogohlantiruvchi belgilar — OpenAlex ochiq maʼlumotlari asosida."}
     },
+    "practicum.html": {
+        "title": {"en": "CORE — practicum: a live map of Central Asian research data", "ru": "CORE — практикум: живая карта данных учёных Центральной Азии", "uz": "CORE — amaliyot: Markaziy Osiyo olimlari maʼlumotlarining jonli xaritasi"},
+        "desc": {"en": "Finds of plants, fungi and animals from Central Asian university datasets on GBIF, on a live map, with code to repeat it in Python or R and a reference for each dataset.",
+                 "ru": "Находки растений, грибов и животных из наборов вузов Центральной Азии в GBIF — на живой карте, с кодом на Python и R и ссылкой для цитирования каждого набора.",
+                 "uz": "Markaziy Osiyo universitetlarining GBIF dagi toʻplamlaridan oʻsimliklar, zamburugʻlar va hayvonlar topilmalari — jonli xaritada, Python va R kodi hamda har bir toʻplam uchun iqtibos bilan."}
+    },
     "regions.html": {
         "title": {"en": "CORE — regional data for Central Asia", "ru": "CORE — данные по регионам Центральной Азии", "uz": "CORE — Markaziy Osiyo hududlari boʻyicha maʼlumotlar"},
         "desc": {"en": "48 regions of Uzbekistan, Kazakhstan, Kyrgyzstan and Tajikistan in one table: official demographics, universities, research, clinics and survey results, joined by ISO 3166-2 code.",
@@ -398,6 +404,7 @@ def build_api():
             "research_datasets": BASE + "api/v0/research-datasets.json",
             "public_catalog": BASE + "api/v0/public-catalog.json",
             "regions": BASE + "api/v0/regions.json",
+            "gbif_datasets": BASE + "api/v0/gbif-datasets.json",
         },
         "licenses": "Each record set carries its own license: CC0-1.0 (universities, publication metadata), ODbL-1.0 (medical facilities, © OpenStreetMap contributors).",
     }))
@@ -433,6 +440,8 @@ def build_api():
                 d.get("age_15_64"), d.get("age_65_plus"), c["universities"], c["works"], c["open_datasets"], c["clinics"] if g["country"] == "UZ" else "", len(g["behaviour"]), d.get("source", "")]
         lines.append(",".join('"%s"' % str(v).replace('"', '""') if isinstance(v, str) and ("," in v or '"' in v) else ("" if v is None else str(v)) for v in vals))
     emit("api/v0/regions.csv", "\n".join(lines) + "\n")
+    # GBIF datasets of the region's scholars for the practicum map (tools/practicum_gbif.py)
+    emit("api/v0/gbif-datasets.json", open(os.path.join(ROOT, "data-src", "practicum-gbif.json"), "rb").read())
     emit("api/v0/research-datasets.json", jdump({"about": "Open research datasets by Central Asian university scholars since 2023, from OpenAlex (CC0 metadata). Authors omitted. "
                                                   "Every record was opened in its repository; field `check` says what we found ('data' = data files present).",
                                                   "count": len(RD), "count_with_data": sum(1 for d in RD if d.get("check") == "data"), "datasets": RD}))
@@ -704,7 +713,7 @@ def version_modules(text, page_dir):
     text = re.sub(r'<script type="importmap" data-core-modules>.*?</script>\n?', "", text, flags=re.S)
     text = re.sub(r'<link rel="modulepreload" href="[^"]*">\n?', "", text)
     pattern = r'<script type="module" src="([^"]+)"></script>'
-    maintained = ("assets/catalog-page.js", "assets/organization-page.js", "assets/account-session.js", "assets/dataset-page.js", "assets/contact-forms.js", "assets/scientists-page.js", "assets/scientist-page.js", "assets/hindex-widget.js", "assets/journal-check-page.js", "app/app.js")
+    maintained = ("assets/catalog-page.js", "assets/organization-page.js", "assets/account-session.js", "assets/dataset-page.js", "assets/contact-forms.js", "assets/scientists-page.js", "assets/scientist-page.js", "assets/hindex-widget.js", "assets/journal-check-page.js", "assets/practicum-page.js", "app/app.js")
     def target_of(entry):
         return posixpath.normpath(posixpath.join(page_dir, entry.group(1).split("?", 1)[0]))
     entries = [entry for entry in re.finditer(pattern, text) if target_of(entry) in maintained]
@@ -1004,6 +1013,7 @@ def build():
              "regions.html": open(os.path.join(ROOT, "src", "regions.html"), encoding="utf-8").read(),
              "pricing.html": open(os.path.join(ROOT, "src", "pricing.html"), encoding="utf-8").read(),
              "journal-check.html": open(os.path.join(ROOT, "src", "journal-check.html"), encoding="utf-8").read(),
+             "practicum.html": open(os.path.join(ROOT, "src", "practicum.html"), encoding="utf-8").read(),
              "how.html": open(os.path.join(ROOT, "src", "how.html"), encoding="utf-8").read(),
              "catalog.html": open(os.path.join(ROOT, "src", "catalog.html"), encoding="utf-8").read(),
              "dataset.html": open(os.path.join(ROOT, "src", "dataset.html"), encoding="utf-8").read(),
