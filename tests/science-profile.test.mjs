@@ -136,11 +136,24 @@ test("cabinet summary counts only confirmed works and filters works without the 
   assert.equal(page.filterWorks(works, decisions, "noorg").map(w => w.id).join(), "W2");
   assert.equal(page.filterWorks(works, decisions, "undecided").map(w => w.id).join(), "W4");
   const html = page.workItem({ id: "W9", title: "<b>x</b>", has_my_org: false, affiliations: ["<i>lab</i>"] }, { status: "confirmed" });
-  assert.match(html, /&lt;b&gt;x/); assert.match(html, /Вуз не указан/); assert.match(html, /&lt;i&gt;lab/);
+  assert.match(html, /&lt;b&gt;x/); assert.match(html, /&lt;i&gt;lab/);
+  assert.match(html, /data-decide="rejected">Не моя/); assert.doesNotMatch(html, /data-decide="confirmed"/, "a decided work offers only the undo");
+  assert.match(page.workItem({ id: "W6", title: "t" }, null), /data-decide="confirmed">Моя.*data-decide="rejected">Не моя/);
   assert.match(page.candidateCard({ id: "A1", name: "<s>", works_count: 3, h_index: 2 }), /&lt;s&gt;/);
-  const named = page.workItem({ id: "W8", title: "t", has_my_org: false, institutions: ["Gorno-Altaisk State University"] }, null, "СамГУ");
-  assert.match(named, /Не указан ваш вуз: СамГУ/); assert.match(named, /в статье: Gorno-Altaisk State University/);
-  assert.match(page.workItem({ id: "W7", title: "t", has_my_org: false }, null, "СамГУ"), /в статье аффилиация не указана/);
+  assert.match(page.workItem({ id: "W8", title: "t", institutions: ["Gorno-Altaisk State University"] }, null), /science-work-aff">Gorno-Altaisk State University/);
+  assert.match(page.workItem({ id: "W7", title: "t" }, null), /Вуз не указан в OpenAlex/);
+});
+
+test("where the works are affiliated: several universities are normal, rejected works do not count", async () => {
+  const page = await moduleAt("assets/js/pages/science.js");
+  const works = [{ id: "W1", institutions: ["Gorno-Altaisk State University"] }, { id: "W2", institutions: ["Gorno-Altaisk State University", "Samarkand State University"] },
+    { id: "W3", institutions: [] }, { id: "W4", institutions: ["Other"] }];
+  const decisions = new Map([["W4", { status: "rejected" }]]);
+  assert.equal(JSON.stringify(page.affiliationsOf(works, decisions)), JSON.stringify([["Gorno-Altaisk State University", 2], ["Samarkand State University", 1], ["Вуз не указан в OpenAlex", 1]]));
+  assert.equal(page.filterWorks(works, decisions, "all", new Map(), "Samarkand State University").map(w => w.id).join(), "W2");
+  assert.equal(page.filterWorks(works, decisions, "all", new Map(), "Вуз не указан в OpenAlex").map(w => w.id).join(), "W3");
+  assert.match(page.scopusLine({ status: "ready", data: { h_index: 4, documents_count: 20, citations: 50 } }), /<b>4<\/b> h-index · <b>20<\/b> документов/);
+  assert.match(page.scopusLine({ status: "error", error: { code: "scopus_needs_id" } }), /data-open-settings/);
 });
 
 test("the works CSV quotes fields and links DOIs", async () => {
@@ -215,11 +228,11 @@ test("Scopus marks works by DOI, stays in the cabinet and off the public page", 
   assert.equal([...m.matched.keys()].join(), "W1");
   assert.equal(m.onlyInScopus.map(d => d.eid).join(), "e2");
   assert.equal(page.filterWorks(works, new Map(), "scopus", m.matched).map(w => w.id).join(), "W1");
-  assert.match(page.workItem(works[0], null, "", m.matched.get("W1")), /цитирований в Scopus: 9/);
+  assert.match(page.workItem(works[0], null, m.matched.get("W1")), /Scopus · 9 цит\./);
   const card = page.scopusCard({ status: "ready", data: { author_id: "57190000001", h_index: 6, documents_count: 30, citations: 435 }, onlyInScopus: m.onlyInScopus }, 12);
-  assert.match(card, /h-index в Scopus/); assert.match(card, /видите только вы/); assert.match(card, /Only in Scopus/);
+  assert.match(card, /Видите только вы/); assert.match(card, /Из ваших работ в Scopus: 12/); assert.match(card, /Only in Scopus/);
   assert.match(page.scopusCard({ status: "error", error: { code: "scopus_not_found" } }), /scopusIdForm/);
-  assert.match(page.scopusCard({ status: "ready", data: { author_id: "1", h_index: 3, h_index_computed: true, documents_count: 3, citations: 9 } }), /Посчитан по цитированиям/);
+  assert.match(page.scopusCard({ status: "ready", data: { author_id: "1", h_index: 3, h_index_computed: true, documents_count: 3, citations: 9 } }), /h-index посчитан по цитированиям/);
   const publicSql = fs.readFileSync(path.join(root, "supabase/migrations/20261218000000_scientist_profile.sql"), "utf8");
   for (const file of ["assets/scientist-page.js", "assets/hindex-widget.js"]) assert.doesNotMatch(fs.readFileSync(path.join(root, file), "utf8"), /scopus/i, file);
   assert.doesNotMatch(publicSql.slice(publicSql.indexOf("core_science.public_profile")), /scopus/i);

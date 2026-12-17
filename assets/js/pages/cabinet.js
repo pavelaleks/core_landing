@@ -81,7 +81,7 @@ export function initCabinet() {
     const user = store.load().user, nav = document.getElementById("nav"), who = document.getElementById("who");
     nav.hidden = who.hidden = !user;
     if (!user) { nav.innerHTML = who.innerHTML = ""; return; }
-    nav.innerHTML = '<a href="#account"' + (location.hash === "#account" ? ' class="on"' : "") + '>Мой аккаунт</a><a href="#datasets">Мои продукты</a><a href="#access">Доступ</a><a href="#profile/science"' + (location.hash === "#profile/science" ? ' class="on"' : "") + '>Научный профиль</a>' +
+    nav.innerHTML = '<a href="#profile/science"' + (location.hash === "#profile/science" ? ' class="on"' : "") + '>Моя наука</a><a href="#datasets">Мои продукты</a><a href="#access">Доступ</a><a href="#account"' + (location.hash === "#account" ? ' class="on"' : "") + '>Аккаунт</a>' +
       (user.role === "buyer" ? '<a href="#favorites">Избранное</a>' : "") + '<a href="' + esc(store.catalogUrl("ru")) + '">Общий каталог</a>';
     // The scientist's full name first (from the profile, else from sign-up); the login e-mail only as a fallback.
     const fullName = (profile.userId === user.id && profile.data?.name) || user.name || "", label = fullName || user.org || user.email;

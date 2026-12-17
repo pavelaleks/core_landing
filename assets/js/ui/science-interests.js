@@ -87,8 +87,8 @@ export function interestsCard(state) {
     : state.recs === null ? '<p class="small muted">Подбор по смыслу сейчас недоступен. Попробуйте позже.</p>'
     : !state.recs.length ? '<p class="small muted">В каталоге пока нет наборов по вашим темам.</p>'
     : '<ol class="science-foryou">' + state.recs.map(hit => '<li><a href="' + esc(datasetUrl(hit.row, "ru")) + '">' + esc(title(hit.row)) + '</a> <span class="small muted">по теме «' + esc(hit.interest) + '»</span></li>').join("") + '</ol>';
-  return '<section class="card auth-profile science-interests-card" id="scienceInterests"><h2>Мои интересы</h2>' +
-    '<p class="small muted">' + (Array.isArray(state.saved) ? 'Ваш список.' : 'По темам ваших работ в OpenAlex. Уберите лишнее или добавьте своё — запомним.') + '</p>' + chips +
+  return '<section class="science-block science-interests-card" id="scienceInterests"><h2>Интересы</h2>' +
+    '<p class="small muted">' + (Array.isArray(state.saved) ? 'Ваш список.' : 'Из тем ваших работ. Уберите лишнее, добавьте своё — запомним.') + '</p>' + chips +
     '<form class="science-interest-add" id="scienceInterestAdd"><input name="interest" maxlength="' + MAX_INTEREST + '" placeholder="Добавить тему" aria-label="Добавить тему" autocomplete="off"><button class="btn btn-ghost btn-sm" type="submit">Добавить</button>' +
     (Array.isArray(state.saved) ? '<button type="button" class="mvp-link" id="scienceInterestReset">Вернуть темы из OpenAlex</button>' : '') + '</form>' +
     (list.length ? '<h3>Для вас в каталоге</h3>' + recs : '') + '</section>';
