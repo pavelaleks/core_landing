@@ -44,7 +44,7 @@ RD = json.load(open(os.path.join(ROOT, "data-src", "research_datasets.json"), en
 META = {
     "index.html": {
         "title": {"en": "CORE — Central Asian data for AI and science", "ru": "CORE — данные Центральной Азии для ИИ и науки", "uz": "CORE — Markaziy Osiyo maʼlumotlari SI va ilm-fan uchun"},
-        "desc": {"en": "Research data from Central Asian scientists and universities on any topic: datasets, free samples and data collection on request.", "ru": "Научные данные учёных и университетов Центральной Азии на любые темы: наборы данных, бесплатные образцы и сбор данных под задачу.", "uz": "Markaziy Osiyo olimlari va universitetlarining istalgan mavzudagi ilmiy maʼlumotlari: toʻplamlar, bepul namunalar va buyurtma asosida maʼlumot yigʻish."}
+        "desc": {"en": "Datasets and articles by researchers from Uzbekistan, Kazakhstan, Kyrgyzstan, Tajikistan and Turkmenistan, in one search. Free publishing of data with a DOI and a researcher account with your works.", "ru": "Наборы данных и статьи учёных Узбекистана, Казахстана, Кыргызстана, Таджикистана и Туркменистана — в одном поиске. Бесплатная публикация данных с DOI и кабинет учёного с вашими работами.", "uz": "Oʻzbekiston, Qozogʻiston, Qirgʻiziston, Tojikiston va Turkmaniston olimlarining maʼlumotlar toʻplamlari va maqolalari — bitta qidiruvda. Maʼlumotlarni DOI bilan bepul eʼlon qilish va ishlaringiz jamlangan olim kabineti."}
     },
     "about/index.html": {
         "title": {
@@ -53,9 +53,9 @@ META = {
             "uz": "CORE haqida"
         },
         "desc": {
-            "en": "Bring university datasets and repositories together for new research, business services and grant applications. Explore the catalog and discuss collaboration.",
-            "ru": "Датасеты и репозитории университетов для новых исследований, сервисов для бизнеса и грантовых заявок. Каталог данных и сотрудничество с CORE.",
-            "uz": "Universitetlarning maʼlumotlar toʻplamlari va repozitoriylari — yangi tadqiqotlar, biznes xizmatlari va grant arizalari uchun. Maʼlumotlar katalogi va CORE bilan hamkorlik."
+            "en": "Datasets and articles by Central Asian researchers in one search: for new research, business services and grant applications. How CORE works and how to collaborate.",
+            "ru": "Наборы данных и статьи учёных Центральной Азии в одном поиске — для новых исследований, сервисов для бизнеса и грантовых заявок. Как устроен CORE и как сотрудничать.",
+            "uz": "Markaziy Osiyo olimlarining maʼlumotlar toʻplamlari va maqolalari bitta qidiruvda — yangi tadqiqotlar, biznes xizmatlari va grant arizalari uchun. CORE qanday ishlaydi va qanday hamkorlik qilish mumkin."
         }
     },
     "developers.html": {
@@ -66,14 +66,14 @@ META = {
     },
     "catalog.html": {
         "title": {
-            "en": "CORE — research data catalog",
-            "ru": "CORE — каталог научных данных",
-            "uz": "CORE — ilmiy maʼlumotlar katalogi"
+            "en": "CORE — Central Asian data and articles",
+            "ru": "CORE — данные и статьи Центральной Азии",
+            "uz": "CORE — Markaziy Osiyo maʼlumotlari va maqolalari"
         },
         "desc": {
-            "en": "Find research datasets by topic, country and university. Explore sources and save suitable datasets to your partner account.",
-            "ru": "Находите научные данные по теме, стране и университету. Изучайте источники и сохраняйте подходящие датасеты в избранное.",
-            "uz": "Ilmiy maʼlumotlarni mavzu, mamlakat va universitet boʻyicha toping. Manbalarni oʻrganing va mos toʻplamlarni saralanganlarga saqlang."
+            "en": "Search datasets and articles by Central Asian researchers by topic, country and university: the most relevant or the newest first.",
+            "ru": "Ищите наборы данных и статьи учёных Центральной Азии по теме, стране и университету: самые подходящие или сначала новые.",
+            "uz": "Markaziy Osiyo olimlarining maʼlumotlar toʻplamlari va maqolalarini mavzu, mamlakat va universitet boʻyicha qidiring: eng mosi yoki eng yangisi birinchi."
         }
     },
     "documents.html": {
@@ -129,9 +129,9 @@ META["researchers.html"] = {
 }
 META["faq.html"] = {
     "title": {"en": "CORE — questions and answers", "ru": "CORE — вопросы и ответы", "uz": "CORE — savollar va javoblar"},
-    "desc": {"en": "Where CORE's data comes from, how datasets are selected and updated, how search works, how researchers publish and get a DOI, and how to get data.",
-             "ru": "Откуда данные CORE, как отбираются и обновляются наборы, как работает поиск, как учёным опубликовать набор и получить DOI и как получить данные.",
-             "uz": "CORE maʼlumotlari qayerdan olinadi, toʻplamlar qanday tanlanadi va yangilanadi, qidiruv qanday ishlaydi, olimlar toʻplamni qanday eʼlon qiladi va DOI oladi hamda maʼlumotlarni qanday olish mumkin."},
+    "desc": {"en": "Where CORE's data comes from, how datasets are selected and updated, how the search for data and articles works, how researchers publish and get a DOI, and how to get data.",
+             "ru": "Откуда данные CORE, как отбираются и обновляются наборы, как работает поиск данных и статей, как учёным опубликовать набор и получить DOI и как получить данные.",
+             "uz": "CORE maʼlumotlari qayerdan olinadi, toʻplamlar qanday tanlanadi va yangilanadi, maʼlumotlar va maqolalarni qidirish qanday ishlaydi, olimlar toʻplamni qanday eʼlon qiladi va DOI oladi hamda maʼlumotlarni qanday olish mumkin."},
 }
 META["digests.html"] = {
     "title": {"en": "CORE — research data digests", "ru": "CORE — дайджесты научных данных", "uz": "CORE — ilmiy maʼlumotlar sharhlari"},
@@ -558,7 +558,7 @@ def dataset_page(ds, nav, footer):
 <main>
 <section class="sec sec-first ds-page">
   <div class="wrap">
-    <div class="sheet-wrap"><p class="crumbs mono small"><a href="../catalog.html" data-ru="Каталог">Catalog</a> / {esc(ds["id"])}</p>
+    <div class="sheet-wrap"><p class="crumbs mono small"><a href="../catalog.html" data-ru="Данные и статьи">Data and articles</a> / {esc(ds["id"])}</p>
     <!--CORE_BASE:{esc(s)}--></div>
   </div>
 </section>

@@ -931,6 +931,7 @@ html.has-subnav{scroll-padding-top:136px}
 .pill b{color:var(--text);font-weight:600}
 .nav-links a{white-space:nowrap}
 @media (max-width:1180px) and (min-width:981px){.nav-cta .btn-sm{display:none}.nav-links a{padding:8px 9px;font-size:15px}.nav-in{gap:16px}}
+@media (max-width:1060px) and (min-width:981px){.nav-links a{padding:8px 7px;font-size:14px}.nav-in{gap:12px}}
 .rg-controls label{min-width:0;max-width:100%}
 .rg-controls select{min-width:0;width:100%}
 @media (max-width:600px){.rg-controls label{flex:1 1 100%}.rg-controls label span{flex:1 1 100%}}
