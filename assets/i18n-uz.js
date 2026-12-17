@@ -1736,6 +1736,7 @@ window.CORE_UZ = {
 "Повторите в своём коде": "Oʻz kodingizda takrorlang",
 "Практикум · живые данные": "Amaliyot · jonli maʼlumotlar",
 "Практикум: живая карта данных": "Amaliyot: maʼlumotlarning jonli xaritasi",
+"Практикум": "Amaliyot",
 "Прежде чем делать выводы, посмотрите, как собраны данные. Вот что мы заметили сами.": "Xulosa chiqarishdan oldin maʼlumotlar qanday yigʻilganini koʻring. Mana biz oʻzimiz payqagan narsalar.",
 "Список всех наборов с карты — в открытом API CORE: api/v0/gbif-datasets.json. Ключ набора подставьте в код вместо примера. Готовые блокноты Colab по другим данным учёных региона появятся в следующих частях практикума.": "Xaritadagi barcha toʻplamlar roʻyxati CORE ochiq API sida: api/v0/gbif-datasets.json. Misol oʻrniga kodga toʻplam kalitini qoʻying. Mintaqa olimlarining boshqa maʼlumotlari boʻyicha tayyor Colab daftarlari amaliyotning keyingi qismlarida paydo boʻladi.",
 "Тот же источник, что и у карты. Пример: род Phlomoides в Ферганской долине, набор Наманганского государственного университета (CC0). Код работает в Google Colab, Jupyter или RStudio без ключей и регистрации.": "Xarita bilan bir xil manba. Misol: Fargʻona vodiysidagi Phlomoides turkumi, Namangan davlat universiteti toʻplami (CC0). Kod Google Colab, Jupyter yoki RStudio da kalit va roʻyxatdan oʻtishsiz ishlaydi.",
