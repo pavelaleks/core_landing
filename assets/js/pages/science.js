@@ -3,6 +3,11 @@ import { databaseMessage } from "../api/query.js";
 import { getProfile } from "../api/profiles.js";
 import { hIndex, H_INDEX_NOTE } from "../lib/h-index.js";
 import { esc, nf } from "../ui/format.js";
+import { fetchAuthorTopics, effectiveInterests, addInterest, recommendDatasets, interestsCard } from "../ui/science-interests.js";
+
+const SITE_ROOT = new URL("../../../", import.meta.url).href;
+let catalogRows = null;
+const loadCatalogRows = () => catalogRows ||= fetch(new URL("api/v0/public-catalog.json", SITE_ROOT)).then(r => r.ok ? r.json() : { datasets: [] }).then(d => d.datasets || []).catch(() => { catalogRows = null; return []; });
 
 /* Cabinet screen #profile/science: find yourself in OpenAlex, confirm works, see h-index and works without your university. */
 const PAGE = 100;
@@ -156,6 +161,24 @@ export function createSciencePage({ view, store }) {
     let filter = decisions.size ? "all" : "undecided", shown = PAGE;
     const orgName = store.load().user?.org || "";
     let scopus = { status: "loading" }, inScopus = new Map();
+    // Interests: saved list (profile.interests) or OpenAlex topics; "For you" is recomputed when they change.
+    const interests = { saved: profile.interests ?? null, auto: null, recs: undefined };
+    let recsTicket = 0;
+    const loadRecs = async () => {
+      const list = effectiveInterests(interests.saved, interests.auto), mine = ++recsTicket;
+      interests.recs = undefined;
+      if (!list.length) return;
+      const [rows] = await Promise.all([loadCatalogRows()]);
+      const recs = await recommendDatasets(list, SITE_ROOT, rows).catch(() => null);
+      if (ticket !== revision || mine !== recsTicket) return;
+      interests.recs = recs; draw();
+    };
+    const saveInterests = async list => {
+      try { profile = await saveScientistProfile(uid, { interests: list }); interests.saved = profile.interests ?? null; draw(); loadRecs(); }
+      catch (error) { message(errorText(error)); }
+    };
+    fetchAuthorTopics(profile.openalex_author_ids).then(auto => { interests.auto = auto; }, () => { interests.auto = []; })
+      .then(() => { if (ticket !== revision) return; draw(); loadRecs(); });
     const loadScopus = () => {
       scopus = { status: "loading", authorId: profile.scopus_author_id || "" };
       fetchScopusMetrics().then(data => {
@@ -184,7 +207,7 @@ export function createSciencePage({ view, store }) {
         '<label class="check science-public"><input type="checkbox" id="sciencePublic"' + (profile.is_public ? ' checked' : '') + '> Показывать мой профиль публично</label>' +
         '<p class="small muted">По умолчанию профиль виден только вам. Публично — имя, вуз, h-index и подтверждённые работы, без e-mail.' +
           (profile.is_public ? ' <a href="' + new URL("../../../scientist.html?id=" + encodeURIComponent(profile.user_id), import.meta.url).href + '" target="_blank" rel="noopener">Открыть публичную страницу ↗</a>' : '') + '</p>' +
-        '<p class="auth-message" role="status" aria-live="polite" id="scienceMessage"></p></section>' + scopusCard(scopus, confirmedInScopus) +
+        '<p class="auth-message" role="status" aria-live="polite" id="scienceMessage"></p></section>' + interestsCard(interests) + scopusCard(scopus, confirmedInScopus) +
         (s.noOrg ? '<details class="dataset-editor-section science-howto"><summary>Как вернуть вуз в статьи</summary><div class="rating-details-body"><ol>' +
           '<li>Добавьте вуз в ORCID: раздел Employment — так новые публикации будут связаны с ним.</li>' +
           '<li>Сообщите издателю журнала: аффилиацию можно исправить в опубликованной статье.</li>' +
@@ -211,6 +234,16 @@ export function createSciencePage({ view, store }) {
         if (filter === "undecided" && !filterWorks(works, decisions, filter).length) { filter = "confirmed"; draw(); }
       });
       view.querySelector("#scienceChange").onclick = () => vFind(profile);
+      const current = () => effectiveInterests(interests.saved, interests.auto);
+      view.querySelectorAll("[data-interest-remove]").forEach(button => {
+        button.onclick = () => saveInterests(current().filter((_, i) => i !== Number(button.dataset.interestRemove)));
+      });
+      view.querySelector("#scienceInterestAdd")?.addEventListener("submit", event => {
+        event.preventDefault();
+        const next = addInterest(current(), event.currentTarget.interest.value);
+        if (next !== current()) saveInterests(next);
+      });
+      view.querySelector("#scienceInterestReset")?.addEventListener("click", () => saveInterests(null));
       view.querySelector("#scopusIdForm")?.addEventListener("submit", async event => {
         event.preventDefault();
         const id = scopusAuthorId(event.currentTarget.scopus.value);

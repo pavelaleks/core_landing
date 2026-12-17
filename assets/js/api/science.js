@@ -2,7 +2,7 @@ import { getSupabaseClient } from "./supabase-client.js";
 
 /* Research profile (task 012): OpenAlex via the openalex-profile function, choices in scientist_profiles/works. */
 const WORK_COLUMNS = "openalex_work_id,status,doi,title,year,source_title,issn,cited_by_count,has_my_org,decided_at";
-const PROFILE_COLUMNS = "user_id,orcid,openalex_author_ids,is_public,updated_at,scopus_author_id";
+const PROFILE_COLUMNS = "user_id,orcid,openalex_author_ids,is_public,updated_at,scopus_author_id,interests";
 
 export async function callProfileFunction(body) {
   const client = await getSupabaseClient();

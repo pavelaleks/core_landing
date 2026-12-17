@@ -1541,7 +1541,7 @@ window.CORE_UZ = {
 "Как получить": "Qanday olinadi",
 "Есть данные": "Maʼlumotingiz bormi",
 "Предложить данные": "Maʼlumot taklif qilish",
-"Данные по Центральной Азии — для исследований и бизнеса": "Markaziy Osiyo boʻyicha maʼlumotlar — tadqiqot va biznes uchun",
+"Научные данные учёных Центральной Азии — на любые темы": "Markaziy Osiyo olimlarining ilmiy maʼlumotlari — istalgan mavzuda",
 "Поиск по каталогу": "Katalog boʻyicha qidiruv",
 "Урожайность, Ферганская долина": "Hosildorlik, Fargʻona vodiysi",
 "Найти": "Topish",

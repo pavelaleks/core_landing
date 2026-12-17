@@ -227,3 +227,33 @@ test("Scopus marks works by DOI, stays in the cabinet and off the public page", 
   assert.match(index, /scopus_metrics[\s\S]*if \(!user\) return json\(request, 401/);
   assert.match(index, /"X-ELS-APIKey": env\("SCOPUS_API_KEY"\)/);
 });
+
+test("interests: OpenAlex topics until edited, then the scientist's own list", async () => {
+  const m = await moduleAt("assets/js/ui/science-interests.js", {});
+  const authors = [
+    { topics: [{ display_name: "Russian Literature and Bakhtin Studies", count: 11 }, { display_name: "Travel Writing and Literature", count: 10 }] },
+    { topics: [{ display_name: "Travel Writing and Literature", count: 3 }, { display_name: "Cultural Studies", count: 2 }] },
+  ];
+  assert.deepEqual([...m.topicsToInterests(authors, 2)], ["Travel Writing and Literature", "Russian Literature and Bakhtin Studies"], "counts add up across records");
+  assert.deepEqual([...m.effectiveInterests(null, ["a"])], ["a"], "not edited: automatic topics");
+  assert.deepEqual([...m.effectiveInterests([], ["a"])], [], "an emptied list stays empty");
+  assert.deepEqual([...m.addInterest(["Бабочки"], "  бабочки ")], ["Бабочки"], "no case-insensitive duplicates");
+  assert.deepEqual([...m.addInterest([], "  Бабочки   Финляндии ")], ["Бабочки Финляндии"]);
+  let asked = "";
+  await m.fetchAuthorTopics(["A123456", "bad"], async url => { asked = url; return { ok: true, json: async () => ({ results: authors }) }; });
+  assert.match(asked, /filter=openalex:A123456&select=id,topics/);
+});
+
+test("For you: each interest finds its own datasets, weak matches are dropped", async () => {
+  const m = await moduleAt("assets/js/ui/science-interests.js", {});
+  const ranked = m.rankByInterests([
+    { interest: "soil", scores: new Map([["d1", 0.7], ["d2", 0.55], ["d3", 0.5]]) },
+    { interest: "water", scores: new Map([["d2", 0.6], ["d4", 0.53]]) },
+    { interest: "offline", scores: null },
+  ]);
+  assert.equal(JSON.stringify(ranked.map(r => [r.id, r.interest])), JSON.stringify([["d1", "soil"], ["d2", "water"], ["d4", "water"]]));
+  const html = m.interestsCard({ saved: ["Почва"], auto: ["Soil"], recs: [{ id: "x", interest: "Почва", row: { id: "x", title: { en: "Soil <b>", ru: "Почвы" } } }] });
+  assert.match(html, /Почвы<\/a> <span class="small muted">по теме «Почва»/);
+  assert.match(html, /Вернуть темы из OpenAlex/);
+  assert.doesNotMatch(m.interestsCard({ saved: null, auto: ["<i>"], recs: [] }), /<i>/, "labels are escaped");
+});

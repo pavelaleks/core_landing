@@ -44,7 +44,7 @@ RD = json.load(open(os.path.join(ROOT, "data-src", "research_datasets.json"), en
 META = {
     "index.html": {
         "title": {"en": "CORE — Central Asian data for AI and science", "ru": "CORE — данные Центральной Азии для ИИ и науки", "uz": "CORE — Markaziy Osiyo maʼlumotlari SI va ilm-fan uchun"},
-        "desc": {"en": "Data on Central Asia for research and business: datasets from researchers and universities, free samples and data collection on request.", "ru": "Данные по Центральной Азии для исследований и бизнеса: наборы учёных и университетов, бесплатные образцы и сбор данных под задачу.", "uz": "Tadqiqot va biznes uchun Markaziy Osiyo boʻyicha maʼlumotlar: olimlar va universitetlar toʻplamlari, bepul namunalar va buyurtma asosida maʼlumot yigʻish."}
+        "desc": {"en": "Research data from Central Asian scientists and universities on any topic: datasets, free samples and data collection on request.", "ru": "Научные данные учёных и университетов Центральной Азии на любые темы: наборы данных, бесплатные образцы и сбор данных под задачу.", "uz": "Markaziy Osiyo olimlari va universitetlarining istalgan mavzudagi ilmiy maʼlumotlari: toʻplamlar, bepul namunalar va buyurtma asosida maʼlumot yigʻish."}
     },
     "about/index.html": {
         "title": {
