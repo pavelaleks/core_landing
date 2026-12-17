@@ -24,6 +24,7 @@ import { datasetMetricMode } from "../ui/dataset-metric-mode.js";
 import { renderDoiLine, bindDoiLine, mountDoiPanel } from "../ui/dataset-doi.js";
 import { mountSimilarDatasets } from "../ui/dataset-similar.js";
 import { doiUrl } from "../api/doi.js";
+import { loadSourceMeta, renderAuthors, renderAbstract, renderCitation, bindCitation, schemaFields } from "../ui/source-meta.js";
 
 export function createDatasetRecords({ view, store, go, getProfileState, language, publicView = false }) {
   let revision = 0;
@@ -342,6 +343,7 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         })
         : null;
       packagesRequest?.catch(() => {});
+      const sourceRequest = record.kind === "open" ? loadSourceMeta(root, id) : null;
       // 013: published by-agreement products show their demo (partial) files to everyone.
       if (owner || record.license_id === "open-cc-by-4-0" || (record.license_id === "by-agreement" && published)) {
         try { datasetFiles = (await listDatasetFiles(id)).filter(file => file.ready); }
@@ -364,6 +366,8 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         }
         if (ticket !== revision) return;
       }
+      const sourceMeta = sourceRequest ? await sourceRequest : null;
+      if (ticket !== revision) return;
       const prepared = !restricted && record.kind === "prep" ? packages.find(item => item.slug === record.id) : null;
       const related = record.kind === "open" ? packages.filter(item => item.orig_title === record.title.en || "https://doi.org/" + item.doi === record.source_url) : [];
       const original = prepared ? "https://doi.org/" + prepared.doi : safeLink(record.source_url) || safeLink(materials.find(link => link.type === "source")?.url);
@@ -444,10 +448,10 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
       view.innerHTML = '<div class="sheet-wrap">' + back + datasetSheet({
         eyebrow: kicker ? '<p class="sheet-kicker">' + kicker + '</p>' : '',
         title: esc(local(record.title)),
-        description: local(record.description) ? '<p class="sheet-intro">' + esc(local(record.description)) + '</p>' : '',
-        source: (orgLink ? '<p class="sheet-by">' + orgLink + (prepared ? ' · ' + tr("Prepared by CORE", "Подготовлено CORE", "CORE tayyorlagan") : '') + '</p>' : '') + sourceLink + renderDatasetRelease({ publishedAt: record.published_at, updatedAt: record.updated_at, dataVersion: record.data_version, publicationYear: record.publication_year }, lang) + renderDoiLine(record, lang),
+        description: local(record.description) ? '<p class="sheet-intro">' + esc(local(record.description)) + '</p>' : renderAbstract(sourceMeta, lang),
+        source: (orgLink ? '<p class="sheet-by">' + orgLink + (prepared ? ' · ' + tr("Prepared by CORE", "Подготовлено CORE", "CORE tayyorlagan") : '') + '</p>' : '') + renderAuthors(sourceMeta, lang) + sourceLink + renderDatasetRelease({ publishedAt: record.published_at, updatedAt: record.updated_at, dataVersion: record.data_version, publicationYear: record.publication_year }, lang) + renderDoiLine(record.doi || !sourceMeta ? record : { doi: sourceMeta.doi }, lang),
         facts: sheetFacts([record.record_count == null ? null : nf(record.record_count) + " " + recordUnit(record.record_count, lang), record.formats, license]) + (published ? renderDatasetStats({ id, lang, mode: metricsMode }) : ''),
-        actions: '<div class="sheet-actions">' + primary + (ownerRequest && !primary.includes('data-sheet-open="access"') ? '<button type="button" class="sheet-text-action" data-sheet-open="access">' + tr("Request access", "Запросить доступ", "Kirish soʻrovi") + '</button>' : '') + (published ? '<span data-like-slot></span>' : '') + '</div>',
+        actions: '<div class="sheet-actions">' + primary + (ownerRequest && !primary.includes('data-sheet-open="access"') ? '<button type="button" class="sheet-text-action" data-sheet-open="access">' + tr("Request access", "Запросить доступ", "Kirish soʻrovi") + '</button>' : '') + (published ? '<span data-like-slot></span>' : '') + '</div>' + renderCitation(sourceMeta, lang),
         data: sheetSection("data", data, lang),
         passport: sheetSection("passport", passport, lang),
         access: sheetSection("access", access, lang),
@@ -466,12 +470,13 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
           const schema = document.createElement("script");
           schema.id = "dataset-schema";
           schema.type = "application/ld+json";
-          schema.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "Dataset", identifier: id, name: local(record.title), description: local(record.description), url: datasetUrl(record, lang), ...(documentUrl ? { license: documentUrl } : {}), ...(record.doi ? { sameAs: doiUrl(record.doi) } : {}) });
+          schema.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "Dataset", identifier: id, name: local(record.title), description: local(record.description) || sourceMeta?.abstract || "", url: datasetUrl(record, lang), ...(documentUrl ? { license: documentUrl } : {}), ...(record.doi ? { sameAs: doiUrl(record.doi) } : schemaFields(sourceMeta)) });
           document.head.append(schema);
         }
       }
       wireSheetActions(view);
       bindDoiLine(view, lang);
+      if (sourceMeta) bindCitation(view, sourceMeta, lang);
       if (publicView && published) mountSimilarDatasets(document.getElementById("datasetSimilar"), id, lang);
       if (owner) mountDoiPanel(view.querySelector("[data-doi-panel]"), {
         datasetId: id, licenseId: record.license_id, lang,

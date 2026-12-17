@@ -405,6 +405,7 @@ def build_api():
             "public_catalog": BASE + "api/v0/public-catalog.json",
             "regions": BASE + "api/v0/regions.json",
             "gbif_datasets": BASE + "api/v0/gbif-datasets.json",
+            "source_meta": BASE + "api/v0/sources/{id}.json",
         },
         "licenses": "Each record set carries its own license: CC0-1.0 (universities, publication metadata), ODbL-1.0 (medical facilities, © OpenStreetMap contributors).",
     }))
@@ -442,6 +443,12 @@ def build_api():
     emit("api/v0/regions.csv", "\n".join(lines) + "\n")
     # GBIF datasets of the region's scholars for the practicum map (tools/practicum_gbif.py)
     emit("api/v0/gbif-datasets.json", open(os.path.join(ROOT, "data-src", "practicum-gbif.json"), "rb").read())
+    # 017: authors, DOI, abstract and citation of open datasets from other repositories (tools/source_meta.py).
+    source_meta = os.path.join(ROOT, "data-src", "source-meta.json")
+    if os.path.exists(source_meta):
+        for meta_id, meta in json.load(open(source_meta, encoding="utf-8"))["records"].items():
+            if re.fullmatch(r"[A-Za-z0-9_-]+", meta_id):
+                emit("api/v0/sources/" + meta_id + ".json", json.dumps(meta, ensure_ascii=False) + "\n")
     emit("api/v0/research-datasets.json", jdump({"about": "Open research datasets by Central Asian university scholars since 2023, from OpenAlex (CC0 metadata). Authors omitted. "
                                                   "Every record was opened in its repository; field `check` says what we found ('data' = data files present).",
                                                   "count": len(RD), "count_with_data": sum(1 for d in RD if d.get("check") == "data"), "datasets": RD}))

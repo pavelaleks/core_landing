@@ -22,6 +22,8 @@
 - Общий `datasetMetricMode` выбирает показатель по предлагаемым материалам, а не типу продукта: готовые файлы CORE/режим по соглашению — сумма `downloads` и `sample_downloads`, внешние ссылки — переходы, прежние CORE-образцы — отдельный показатель. Отсутствие готовых файлов не выдаётся за скачивания.
 - Наличие открытых готовых файлов читается пакетами из прежней `dataset_files` с RLS, только `dataset_id`, без новых RPC/полей формы. При ошибке наличие остаётся неизвестным. Карточка списка не учитывается как просмотр; правила учёта — [dataset-metrics.md](dataset-metrics.md).
 
+- Открытые наборы других репозиториев (`kind: "open"`): авторы, DOI, описание и цитата берутся из DataCite при сборке (`tools/source_meta.py` → `api/v0/sources/<id>.json`), карточка читает файл; своё описание карточки важнее. В базу эти сведения не пишутся.
+
 ## Файлы
 
 - API `assets/js/api/datasets.js`, поиск по смыслу `assets/js/api/semantic.js`, Worker `workers/query-embed/`, векторы `tools/embed_catalog.py` → `data-src/embeddings/`; список `pages/catalog.js`, UI `catalog-card.js`, `dataset-metric-mode.js`, `dataset-release.js`, `dataset-versions.js`.
