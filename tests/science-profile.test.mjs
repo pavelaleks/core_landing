@@ -215,6 +215,8 @@ test("Scopus: documents by ORCID (no name or author search), by Author ID with m
   assert.match(calls[1], /AU-ID\(57190000001\)/);
   assert.ok(calls.every(c => !/apikey|insttoken|content\/search\/author/i.test(c)));
   await assert.rejects(service.profile("u1", {}), e => e.code === "scopus_needs_id");
+  const capped = createScopusService({ get: async (p, params) => ({ "search-results": { "opensearch:totalResults": "13", entry: docs.slice(params.start, Math.min(params.start + 10, 13)) } }), cached });
+  assert.equal((await capped.profile("u3", { orcid: "0000-0003-3680-1785" })).documents.length, 13, "pages of 10 when the key caps count");
   const empty = createScopusService({ get: async () => ({ "search-results": { "opensearch:totalResults": "0", entry: [{ error: "Result set was empty" }] } }), cached });
   await assert.rejects(empty.profile("u2", { orcid: "0000-0003-3680-1785" }), e => e.code === "scopus_not_found");
 });

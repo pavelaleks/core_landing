@@ -53,13 +53,15 @@ export function createScopusService({ get, cached }) {
         const core = record.coredata || {};
         const documents = [];
         let total = Infinity;
-        for (let start = 0; start < Math.min(total, SCOPUS_MAX_DOCS); start += SCOPUS_PAGE) {
+        // Elsevier may return fewer than asked (10 per page for some keys): page by what came back, until totalResults.
+        for (let start = 0; start < Math.min(total, SCOPUS_MAX_DOCS);) {
           const page = await get("content/search/scopus", { query, field: "eid,prism:doi,dc:title,prism:coverDate,prism:publicationName,citedby-count", count: SCOPUS_PAGE, start });
           const results = page?.["search-results"] || {};
           total = Number(results["opensearch:totalResults"] || 0);
           const entries = (results.entry || []).filter(e => e.eid);
           documents.push(...entries.map(scopusDocument));
-          if (entries.length < SCOPUS_PAGE) break;
+          if (!entries.length) break;
+          start += entries.length;
         }
         if (!documents.length) throw Object.assign(new Error("scopus_not_found"), { code: "scopus_not_found", status: 404 });
         return {
