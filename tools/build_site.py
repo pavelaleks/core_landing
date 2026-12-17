@@ -329,7 +329,7 @@ def croissant(ds):
 def build_api():
     emit("api/v0/index.json", jdump({
         "name": "CORE API v0 (static, read-only)", "version": "0.1",
-        "about": "Public metadata and samples from the CORE catalog. Full datasets, updates and the MCP server are available under license.",
+        "about": "Public metadata and samples from the CORE catalog, no key required. A public MCP server for AI agents: https://jjwzntypllcumagzbdcn.supabase.co/functions/v1/core-mcp. Restricted datasets by agreement with the author.",
         "contact": BASE + "#contact",
         "endpoints": {
             "catalog": BASE + "api/v0/catalog.json",
@@ -339,6 +339,7 @@ def build_api():
             "croissant": BASE + "api/v0/datasets/{slug}/croissant.json",
             "universities": BASE + "api/v0/universities.json",
             "research_datasets": BASE + "api/v0/research-datasets.json",
+            "public_catalog": BASE + "api/v0/public-catalog.json",
             "regions": BASE + "api/v0/regions.json",
         },
         "licenses": "Each record set carries its own license: CC0-1.0 (universities, publication metadata), ODbL-1.0 (medical facilities, © OpenStreetMap contributors).",
@@ -360,7 +361,12 @@ def build_api():
         if s == "universities":
             emit("api/v0/universities.json", jdump({"dataset": d["id"], "license": "CC0-1.0", "count": len(rows), "universities": rows}))
     RG = json.load(open(os.path.join(ROOT, "data-src", "regions.json"), encoding="utf-8"))
-    emit("api/v0/regions.json", jdump({**RG["meta"], "count": len(RG["regions"]), "regions": RG["regions"]}))
+    placed = sum(r["core"].get("universities", 0) for r in RG["regions"])
+    registry = sum(1 for _ in open(os.path.join(ROOT, "data-src", "samples", "universities.csv"), encoding="utf-8")) - 1
+    emit("api/v0/regions.json", jdump({**RG["meta"], "universities_in_registry": registry, "universities_placed": placed,
+                                       "universities_without_location": registry - placed,
+                                       "universities_note": "Universities with no coordinates in the registry are not placed in a region and are not counted in core.universities.",
+                                       "count": len(RG["regions"]), "regions": RG["regions"]}))
     cols = ["iso", "country", "name_en", "name_ru", "population", "population_year", "urban_share", "female_share", "age_0_14", "age_15_64", "age_65_plus",
             "universities", "research_works", "scholar_datasets", "medical_facilities_uz", "behaviour_surveys", "demographics_source"]
     lines = [",".join(cols)]
@@ -1000,6 +1006,10 @@ def build():
              '<a href="./">CORE</a></html>')
     with open(os.path.join(ROOT, "src", "404.html"), encoding="utf-8") as source:
         emit("404.html", source.read())  # GitHub Pages serves it at any depth: absolute paths, language from the URL
+    for lang in ("ru", "uz"):  # privacy.html holds all three languages; /ru/ and /uz/ addresses open it in theirs
+        emit(lang + "/privacy.html", '<!doctype html><html lang="%s"><head><meta charset="utf-8"><title>CORE</title>'
+             '<link rel="canonical" href="%sprivacy.html"><meta http-equiv="refresh" content="0; url=../privacy.html?lang=%s">'
+             '</head><body><a href="../privacy.html?lang=%s">privacy</a></body></html>\n' % (lang, BASE, lang, lang))
     for l in LANGS[1:]:
         emit(l + "/app/index.html", '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">'
              '<title>CORE</title><script>location.replace("../../app/index.html" + location.hash)</script>'

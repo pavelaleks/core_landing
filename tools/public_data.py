@@ -109,6 +109,10 @@ def catalog_index():
     return "window.CORE_CATALOG=" + json.dumps(items, ensure_ascii=False, separators=(",", ":")) + ";\nwindow.CORE_UNI_ALT=" + json.dumps(aliases, ensure_ascii=False, separators=(",", ":")) + ";"
 
 
+def registry_count():
+    return len(json.loads(Path(ROOT, "api", "v0", "universities.json").read_text(encoding="utf-8"))["universities"])
+
+
 def catalog_metrics():
     rows = [row for row in SNAPSHOT["datasets"] if row.get("publication_status") == "published"]
     sizes = [row["record_count"] for row in rows if isinstance(row.get("record_count"), int) and row["record_count"] >= 0]
@@ -123,8 +127,8 @@ def metrics_html(lang):
     scope = tr(lang, "Reported volume in {known} of {total} datasets", "Объём указан для {known} из {total} наборов", "Hajm {total} toʻplamdan {known} tasida koʻrsatilgan").format(known=number(metrics["sized_datasets"]), total=number(metrics["datasets"]))
     values = [(metrics["datasets"], tr(lang, "Datasets", "Датасеты", "Toʻplamlar"),
                tr(lang, "CORE materials and researchers’ open datasets", "Материалы CORE и открытые наборы исследователей", "CORE materiallari va tadqiqotchilarning ochiq toʻplamlari")),
-              (metrics["organizations"], tr(lang, "Organizations", "Организации", "Tashkilotlar"),
-               tr(lang, "Universities and companies in the catalog", "Университеты и компании в каталоге", "Katalogdagi universitetlar va kompaniyalar")),
+              (metrics["organizations"], tr(lang, "Organizations with datasets", "Организации с наборами", "Toʻplamli tashkilotlar"),
+               tr(lang, "Universities and companies whose datasets are in the catalog; the registry lists {n} universities", "Вузы и компании, чьи наборы есть в каталоге; в реестре {n} вузов", "Toʻplamlari katalogda boʻlgan universitetlar va kompaniyalar; reyestrda {n} ta universitet").format(n=number(registry_count()))),
               (metrics["records"] if metrics["sized_datasets"] else "—", tr(lang, "Data records", "Записи в наборах", "Toʻplamlardagi yozuvlar"), scope)]
     items = []
     for value, label, note in values:

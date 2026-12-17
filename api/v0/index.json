@@ -1,7 +1,7 @@
 {
  "name": "CORE API v0 (static, read-only)",
  "version": "0.1",
- "about": "Public metadata and samples from the CORE catalog. Full datasets, updates and the MCP server are available under license.",
+ "about": "Public metadata and samples from the CORE catalog, no key required. A public MCP server for AI agents: https://jjwzntypllcumagzbdcn.supabase.co/functions/v1/core-mcp. Restricted datasets by agreement with the author.",
  "contact": "https://coredata.uz/#contact",
  "endpoints": {
   "catalog": "https://coredata.uz/api/v0/catalog.json",
@@ -11,6 +11,7 @@
   "croissant": "https://coredata.uz/api/v0/datasets/{slug}/croissant.json",
   "universities": "https://coredata.uz/api/v0/universities.json",
   "research_datasets": "https://coredata.uz/api/v0/research-datasets.json",
+  "public_catalog": "https://coredata.uz/api/v0/public-catalog.json",
   "regions": "https://coredata.uz/api/v0/regions.json"
  },
  "licenses": "Each record set carries its own license: CC0-1.0 (universities, publication metadata), ODbL-1.0 (medical facilities, © OpenStreetMap contributors)."

@@ -24,7 +24,7 @@ class PublicRecordTests(unittest.TestCase):
         result = BUILD.rankings.collect(universities, records, None)
         def positions(rows):
             return [(row["id"], row["value"], row["place"]) for row in rows]
-        self.assertEqual(positions(result["works"]), [("A", 1, 1), ("B", 1, 1), ("C", 0, 3)])
+        self.assertEqual(positions(result["works"]), [("A", 1, 1), ("B", 1, 1)])  # no works, no place
         self.assertEqual(positions(result["open"][""]), [("A", 2, 1), ("D", 1, 2)])
         self.assertEqual(positions(result["open"]["Medicine"]), [("A", 1, 1), ("D", 1, 1)])
 

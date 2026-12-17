@@ -13,6 +13,10 @@
   "TJ": 2019
  },
  "unplaced_universities": 0,
+ "universities_in_registry": 397,
+ "universities_placed": 345,
+ "universities_without_location": 52,
+ "universities_note": "Universities with no coordinates in the registry are not placed in a region and are not counted in core.universities.",
  "count": 48,
  "regions": [
   {

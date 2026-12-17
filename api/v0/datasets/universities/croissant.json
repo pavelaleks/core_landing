@@ -72,7 +72,7 @@
    "name": "sample-csv",
    "contentUrl": "https://coredata.uz/api/v0/datasets/universities/sample.csv",
    "encodingFormat": "text/csv",
-   "sha256": "a68345197e4b47025cc018e50a89e682f939f42886d52fd5d6018637f1c3a447"
+   "sha256": "35ab82987937e7669a1767f95501b2463a9895c885fa883bba77528274523b8e"
   }
  ],
  "recordSet": [

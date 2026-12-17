@@ -111,6 +111,9 @@ for line in open(os.path.join(DS, "universities", "processed", "universities.jso
                   "city": city, "lat": lat, "lon": lon, "website": u.get("website"),
                   "founded": u.get("founded"), "ror": ids.get("ror"), "wikidata": ids.get("wikidata"), "openalex": ids.get("openalex"),
                   "works_count": r.get("works_count"), "cited_by_count": r.get("cited_by_count"), "h_index": r.get("h_index")})
+NAME_FIXES = json.load(open(os.path.join(OUT, "uni_names.json"), encoding="utf-8"))["fixes"]
+for row in urows:  # registry name corrections (data-src/uni_names.json)
+    row.update({k: v for k, v in NAME_FIXES.get(row["id"], {}).items() if k in uf})
 write_csv(os.path.join(OUT, "samples", "universities.csv"), uf, urows)
 
 # medical: 50 records, public fields only, no records flagged with a personal name

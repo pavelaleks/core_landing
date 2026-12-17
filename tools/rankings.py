@@ -25,7 +25,8 @@ COUNTRIES = {
 }
 # Supplements of an article and titles that name nothing are not datasets of their own (same rule as the harvest).
 SUPPLEMENT = re.compile(r"^(additional file|supplementary|supplemental|supporting information|appendix)\b|^(data|dataset|fd data|raw data)$", re.I)
-SHORT_NAMES = {"UNI-KZ-0098": "КазНУ", "UNI-KZ-0070": "ЕНУ", "UNI-UZ-0132": "НУУз", "UNI-UZ-0180": "УрГУ"}
+SHORT_NAMES = {"UNI-KZ-0098": "КазНУ", "UNI-KZ-0070": "ЕНУ", "UNI-UZ-0132": "НУУз", "UNI-UZ-0180": "УрГУ",
+               "UNI-UZ-0138": "СамГУ", "UNI-UZ-0157": "ТУИТ", "UNI-UZ-0147": "ТашГТУ", "UNI-UZ-0137": "СамГМУ"}
 
 
 def ranked(counts):
@@ -56,7 +57,7 @@ def collect(universities, records, works_date):
         if row.get("category"):
             by_field[row["category"]][uid] += 1
         last_update = max(last_update, (row.get("updated_at") or "")[:10])
-    works = {uid: u["works_count"] for uid, u in registry.items() if type(u.get("works_count")) is int and u["works_count"] >= 0}
+    works = {uid: u["works_count"] for uid, u in registry.items() if type(u.get("works_count")) is int and u["works_count"] > 0}  # no works, no place
     return {"registry": registry, "open": {"": ranked(total), **{f: ranked(v) for f, v in by_field.items()}},
             "works": ranked(works), "open_date": last_update, "works_date": works_date}
 
@@ -157,11 +158,14 @@ def method_block(t, snapshot):
           "Hisobga olinmaydi: maqolalarga ilovalar («Additional file…», «Supplementary…»), mazmunli nomi yoʻq yozuvlar, shu toʻplamning eski versiyalari. "
           "Bir necha universitet mualliflari boʻlgan toʻplam hozircha ulardan biriga hisoblanadi; barchasiga hisoblash rejalashtirilgan."),
         t("<b>Research works.</b> The number of works of the institution in OpenAlex, all years and all types (articles, books, theses, datasets). "
-          "This is OpenAlex coverage, not an official count; Scopus and Web of Science give other numbers.",
+          "This is OpenAlex coverage, not an official count; Scopus and Web of Science give other numbers. "
+          "Only universities of the CORE registry with at least one work in OpenAlex are listed ({ranked} of {registry}).",
           "<b>Научные работы.</b> Число работ организации в OpenAlex за все годы, всех типов (статьи, книги, диссертации, наборы данных). "
-          "Это охват OpenAlex, а не официальный учёт; в Scopus и Web of Science числа другие.",
+          "Это охват OpenAlex, а не официальный учёт; в Scopus и Web of Science числа другие. "
+          "В списке только вузы реестра CORE, у которых в OpenAlex есть хотя бы одна работа ({ranked} из {registry}).",
           "<b>Ilmiy ishlar.</b> Tashkilotning OpenAlex dagi ishlari soni, barcha yillar va barcha turlar (maqolalar, kitoblar, dissertatsiyalar, maʼlumotlar toʻplamlari). "
-          "Bu OpenAlex qamrovi, rasmiy hisob emas; Scopus va Web of Science da raqamlar boshqacha."),
+          "Bu OpenAlex qamrovi, rasmiy hisob emas; Scopus va Web of Science da raqamlar boshqacha. "
+          "Roʻyxatda faqat OpenAlex da kamida bitta ishi bor CORE reyestri universitetlari ({ranked} / {registry}).").format(ranked=len(snapshot["works"]), registry=len(snapshot["registry"])),
         t("Equal values share a place. Universities with no open datasets are not listed in the open-data ranking. "
           "Cut-off dates are shown under each table.",
           "Одинаковые значения делят одно место. Вузы без открытых наборов в рейтинг открытых данных не попадают. "

@@ -12,6 +12,9 @@ for line in open(f"{D}/universities/processed/universities.jsonl"):
     if loc.get("lat") is None: continue
     r=u.get("research") or {}
     unis.append([u["id"],u.get("name_en") or u["name"],u["country"],round(loc["lat"],3),round(loc["lon"],3),u.get("city") or "",r.get("works_count") or 0,u.get("founded") or 0,u.get("name_ru") or "",u.get("name_national") or ""])
+NAMES=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","data-src","uni_names.json"),encoding="utf-8"))["fixes"]
+for u in unis:  # registry name corrections, same as the public registry
+    u[8]=NAMES.get(u[0],{}).get("name_ru",u[8])
 pos=uni_geo.display([(u[0],u[3],u[4]) for u in unis])
 for u in unis:
     u[5]=uni_geo.fix(u[0],u[3],u[4],u[5])[2]; u[3],u[4],p=pos[u[0]]; u.append(p)  # idx 10: 1 campus, 0 city

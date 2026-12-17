@@ -16,62 +16,101 @@
 
   <section data-lang="en">
     <h1>Privacy notice</h1>
-    <p class="muted">Draft · last updated 11 November 2026 (rev. 2)</p>
+    <p class="muted">Pilot edition · last updated 17 December 2026</p>
     <h2>Who we are</h2>
-    <p>CORE is a project of the founding team (Launch Lab 21, Samarkand &amp; Tashkent). Until our legal entity is registered, the team acts as the data controller for requests sent through this site.</p>
-    <h2>What we collect</h2>
-    <ul><li>Data you submit in the contact form: name, work email, organization, role, message and links.</li><li>Basic technical data your browser sends (no tracking cookies, no ad pixels).</li></ul>
-    <h2>Why</h2>
-    <p>Only to respond to your request, prepare a proposal or partnership, and keep a record of our correspondence. We never sell contact data and never add it to any dataset.</p>
-    <h2>Legal basis &amp; storage</h2>
-    <p>Your consent, given in the form, under the Law of the Republic of Uzbekistan “On Personal Data” and, where applicable, the GDPR. We keep requests for up to 3 years after the last contact, then delete them.</p>
-    <h2>Your rights</h2>
-    <p>You can ask us to access, correct or delete your data, or withdraw consent at any time: write to <a href="mailto:pavel.alekseev.gasu@gmail.com">pavel.alekseev.gasu@gmail.com</a> or reply to any message from us.</p>
+    <p>CORE is a pilot project of a team from Samarkand. There is no legal entity yet; the project team acts as the data controller for everything sent through this site. Contact: <a href="mailto:pavel.alekseev.gasu@gmail.com">pavel.alekseev.gasu@gmail.com</a>.</p>
+    <h2>What we collect and why</h2>
+    <ul>
+      <li><b>Forms</b> (requests, feedback, dataset access requests): name, contact, organization, role, message and links — to answer you and keep the history of our correspondence.</li>
+      <li><b>Account</b> in the cabinet: sign-in email or ORCID iD and what you fill in yourself. A researcher profile is public only if you switch on “show my profile”.</li>
+      <li><b>Dataset counters</b>: on first visit your browser keeps a random identifier (<code>core-dataset-visitor-v1</code> in localStorage). With it we count unique views and downloads of each dataset per day. It is not linked to your name or account and you can delete it by clearing site data.</li>
+      <li><b>Search by meaning</b>: the text of a search query goes to our Cloudflare Worker, which turns it into a vector. We do not store queries; Cloudflare caches the vector for repeated queries.</li>
+      <li><b>Scopus data in the cabinet</b>: only for a signed-in researcher who asks for it, by ORCID iD or a Scopus Author ID they enter; kept as a one-day cache and shown only to them.</li>
+      <li>Settings such as the interface language stay in your browser. No advertising cookies, pixels or analytics counters.</li>
+    </ul>
+    <p>We never sell contact data and never add it to any dataset.</p>
     <h2>Services that process data for us</h2>
-    <ul><li><b>FormSubmit</b> (USA) delivers form submissions to our mailbox.</li><li><b>GitHub Pages</b> (USA) hosts this website and may log visitors' IP addresses.</li><li><b>Google Fonts</b> and <b>jsDelivr</b> serve fonts and libraries, so your browser connects to them directly.</li></ul>
-    <p>Data you send through the form is therefore transferred outside Uzbekistan. By submitting the form you consent to this transfer. We will move processing to servers that meet the requirements of the Law “On Personal Data” as the project grows.</p>
-    <h2>Data in our catalog</h2>
-    <p>Datasets in the CORE catalog are anonymized before release. Re-identification of individuals is prohibited by our license terms.</p>
+    <ul>
+      <li><b>Supabase</b> — database, sign-in and server functions: forms, accounts, counters, profiles. Servers are outside Uzbekistan.</li>
+      <li><b>Cloudflare</b> (USA) — search by meaning.</li>
+      <li><b>GitHub Pages</b> (USA) — hosts the site and may log visitors' IP addresses.</li>
+      <li><b>Resend</b> (USA) — sends service emails (notifications about dataset access requests).</li>
+      <li><b>Google Fonts</b> and <b>jsDelivr</b> — fonts and libraries; your browser connects to them directly.</li>
+      <li><b>ORCID</b>, <b>OpenAlex</b>, <b>Elsevier (Scopus)</b> — sources for researcher profiles; we send them identifiers, not form data.</li>
+    </ul>
+    <p>Data is therefore processed outside Uzbekistan. By submitting a form or creating an account you consent to this. Before the project leaves the pilot stage we will bring storage in line with the Law of the Republic of Uzbekistan “On Personal Data”.</p>
+    <h2>Legal basis and retention</h2>
+    <p>Your consent, given in the form or at sign-up, under the Law “On Personal Data” and, where applicable, the GDPR. Requests are kept for up to 3 years after the last contact; an account until you ask us to delete it; dataset counters are aggregated per day.</p>
+    <h2>Your rights</h2>
+    <p>You can ask to access, correct or delete your data, or withdraw consent at any time: write to <a href="mailto:pavel.alekseev.gasu@gmail.com">pavel.alekseev.gasu@gmail.com</a>.</p>
+    <h2>Data in the catalog</h2>
+    <p>Datasets in the catalog are published by their authors under the authors' licences; CORE describes them and links to the source. CORE does not publish medical records or full rows of restricted datasets. If you find your personal data in a dataset, write to us and we will contact the author and hide the record. Re-identification of people is prohibited by our licence terms.</p>
   </section>
 
   <section data-lang="ru" hidden>
     <h1>Политика конфиденциальности</h1>
-    <p class="muted">Проект · обновлено 11 ноября 2026</p>
+    <p class="muted">Редакция пилота · обновлено 17 декабря 2026</p>
     <h2>Кто мы</h2>
-    <p>CORE — проект команды основателей (Launch Lab 21, Самарканд и Ташкент). До регистрации юридического лица оператором данных заявок с этого сайта выступает команда проекта.</p>
-    <h2>Что мы собираем</h2>
-    <ul><li>Данные из формы заявки: имя, рабочий email, организация, должность, сообщение и ссылки.</li><li>Базовые технические данные браузера (без трекинговых cookie и рекламных пикселей).</li></ul>
-    <h2>Зачем</h2>
-    <p>Только чтобы ответить на заявку, подготовить предложение или партнёрство и сохранить историю переписки. Мы не продаём контакты и никогда не включаем их в датасеты.</p>
-    <h2>Основание и хранение</h2>
-    <p>Ваше согласие, данное в форме, в соответствии с Законом Республики Узбекистан «О персональных данных» и, где применимо, GDPR. Храним заявки не более 3 лет после последнего контакта, затем удаляем.</p>
-    <h2>Ваши права</h2>
-    <p>Вы можете запросить доступ, исправление или удаление своих данных и отозвать согласие в любой момент: напишите на <a href="mailto:pavel.alekseev.gasu@gmail.com">pavel.alekseev.gasu@gmail.com</a> или ответьте на любое наше письмо.</p>
+    <p>CORE — пилотный проект команды из Самарканда. Юридического лица пока нет; оператором данных, отправленных через этот сайт, выступает команда проекта. Связь: <a href="mailto:pavel.alekseev.gasu@gmail.com">pavel.alekseev.gasu@gmail.com</a>.</p>
+    <h2>Что мы собираем и зачем</h2>
+    <ul>
+      <li><b>Формы</b> (заявки, обратная связь, запросы доступа к наборам): имя, контакт, организация, должность, сообщение и ссылки — чтобы ответить и сохранить историю переписки.</li>
+      <li><b>Аккаунт</b> в кабинете: e-mail или ORCID iD для входа и то, что вы заполните сами. Профиль учёного виден публично, только если вы включили «показывать мой профиль».</li>
+      <li><b>Счётчики наборов</b>: при первом визите браузер хранит случайный идентификатор (<code>core-dataset-visitor-v1</code> в localStorage). По нему мы считаем уникальные просмотры и скачивания каждого набора за день. Он не связан с вашим именем или аккаунтом; удалить его можно, очистив данные сайта.</li>
+      <li><b>Поиск по смыслу</b>: текст запроса уходит в наш Cloudflare Worker, который превращает его в вектор. Запросы мы не сохраняем; Cloudflare кэширует вектор для повторных запросов.</li>
+      <li><b>Данные Scopus в кабинете</b>: только для вошедшего учёного по его запросу, по ORCID iD или вписанному им Scopus Author ID; хранятся как суточный кэш и видны только ему.</li>
+      <li>Настройки вроде языка интерфейса остаются в вашем браузере. Рекламных cookie, пикселей и счётчиков аналитики нет.</li>
+    </ul>
+    <p>Мы не продаём контакты и никогда не включаем их в датасеты.</p>
     <h2>Сервисы, которые обрабатывают данные по нашему поручению</h2>
-    <ul><li><b>FormSubmit</b> (США) доставляет заявки из формы на нашу почту.</li><li><b>GitHub Pages</b> (США) размещает сайт и может записывать IP-адреса посетителей.</li><li><b>Google Fonts</b> и <b>jsDelivr</b> отдают шрифты и библиотеки, поэтому браузер подключается к ним напрямую.</li></ul>
-    <p>Поэтому данные из формы передаются за пределы Узбекистана. Отправляя форму, вы соглашаетесь на такую передачу. По мере роста проекта мы перенесём обработку на серверы, отвечающие требованиям Закона «О персональных данных».</p>
+    <ul>
+      <li><b>Supabase</b> — база данных, вход и серверные функции: формы, аккаунты, счётчики, профили. Серверы за пределами Узбекистана.</li>
+      <li><b>Cloudflare</b> (США) — поиск по смыслу.</li>
+      <li><b>GitHub Pages</b> (США) — размещает сайт и может записывать IP-адреса посетителей.</li>
+      <li><b>Resend</b> (США) — отправляет служебные письма (уведомления о запросах доступа к наборам).</li>
+      <li><b>Google Fonts</b> и <b>jsDelivr</b> — шрифты и библиотеки; браузер подключается к ним напрямую.</li>
+      <li><b>ORCID</b>, <b>OpenAlex</b>, <b>Elsevier (Scopus)</b> — источники для профилей учёных; им передаются идентификаторы, а не данные форм.</li>
+    </ul>
+    <p>Поэтому данные обрабатываются за пределами Узбекистана. Отправляя форму или создавая аккаунт, вы соглашаетесь на это. До выхода из пилота мы приведём хранение в соответствие с Законом Республики Узбекистан «О персональных данных».</p>
+    <h2>Основание и сроки хранения</h2>
+    <p>Ваше согласие, данное в форме или при регистрации, по Закону «О персональных данных» и, где применимо, GDPR. Заявки храним не более 3 лет после последнего контакта; аккаунт — пока вы не попросите его удалить; счётчики наборов сводятся по дням.</p>
+    <h2>Ваши права</h2>
+    <p>Вы можете запросить доступ, исправление или удаление своих данных и отозвать согласие в любой момент: напишите на <a href="mailto:pavel.alekseev.gasu@gmail.com">pavel.alekseev.gasu@gmail.com</a>.</p>
     <h2>Данные в каталоге</h2>
-    <p>Датасеты каталога CORE обезличиваются до публикации. Повторная идентификация людей запрещена условиями лицензии.</p>
+    <p>Наборы в каталоге публикуют их авторы на условиях своих лицензий; CORE описывает их и ссылается на источник. CORE не публикует медицинские записи и полные строки закрытых наборов. Если вы нашли свои персональные данные в наборе, напишите нам — мы свяжемся с автором и скроем запись. Повторная идентификация людей запрещена условиями лицензии.</p>
   </section>
 
   <section data-lang="uz" hidden>
     <h1>Maxfiylik siyosati</h1>
-    <p class="muted">Loyiha · 2026-yil 11-noyabrda yangilangan</p>
+    <p class="muted">Pilot tahriri · 2026-yil 17-dekabrda yangilangan</p>
     <h2>Biz kimmiz</h2>
-    <p>CORE — asoschilar jamoasining loyihasi (Launch Lab 21, Samarqand va Toshkent). Yuridik shaxs roʻyxatdan oʻtgunga qadar ushbu saytdagi arizalar boʻyicha maʼlumotlar operatori loyiha jamoasi hisoblanadi.</p>
-    <h2>Nimalarni yigʻamiz</h2>
-    <ul><li>Ariza shaklidagi maʼlumotlar: ism, ish emaili, tashkilot, lavozim, xabar va havolalar.</li><li>Brauzerning asosiy texnik maʼlumotlari (kuzatuv cookie-fayllari va reklama piksellarisiz).</li></ul>
-    <h2>Nima uchun</h2>
-    <p>Faqat arizaga javob berish, taklif yoki hamkorlikni tayyorlash va yozishmalar tarixini saqlash uchun. Biz kontaktlarni sotmaymiz va ularni hech qachon datasetlarga kiritmaymiz.</p>
-    <h2>Asos va saqlash</h2>
-    <p>Oʻzbekiston Respublikasining «Shaxsga doir maʼlumotlar toʻgʻrisida»gi Qonuniga va, qoʻllanilganda, GDPR ga muvofiq shaklda bergan roziligingiz. Arizalarni oxirgi aloqadan keyin koʻpi bilan 3 yil saqlaymiz, soʻng oʻchiramiz.</p>
-    <h2>Huquqlaringiz</h2>
-    <p>Istalgan vaqtda maʼlumotlaringizga kirish, ularni tuzatish yoki oʻchirishni soʻrashingiz va roziligingizni qaytarib olishingiz mumkin: <a href="mailto:pavel.alekseev.gasu@gmail.com">pavel.alekseev.gasu@gmail.com</a> manziliga yozing yoki istalgan xatimizga javob bering.</p>
+    <p>CORE — Samarqanddagi jamoaning pilot loyihasi. Hozircha yuridik shaxs yoʻq; ushbu sayt orqali yuborilgan maʼlumotlar operatori loyiha jamoasi hisoblanadi. Aloqa: <a href="mailto:pavel.alekseev.gasu@gmail.com">pavel.alekseev.gasu@gmail.com</a>.</p>
+    <h2>Nimalarni yigʻamiz va nima uchun</h2>
+    <ul>
+      <li><b>Shakllar</b> (arizalar, qayta aloqa, toʻplamlarga kirish soʻrovlari): ism, aloqa, tashkilot, lavozim, xabar va havolalar — javob berish va yozishmalar tarixini saqlash uchun.</li>
+      <li><b>Kabinetdagi akkaunt</b>: kirish uchun e-mail yoki ORCID iD va siz oʻzingiz toʻldirgan maʼlumotlar. Olim profili faqat «profilimni koʻrsatish» yoqilgan boʻlsa ochiq koʻrinadi.</li>
+      <li><b>Toʻplamlar hisoblagichlari</b>: birinchi tashrifda brauzer tasodifiy identifikatorni saqlaydi (<code>core-dataset-visitor-v1</code>, localStorage). U orqali har bir toʻplamning kunlik noyob koʻrishlari va yuklab olishlarini sanaymiz. U ismingiz yoki akkauntingiz bilan bogʻlanmagan; sayt maʼlumotlarini tozalab, uni oʻchirishingiz mumkin.</li>
+      <li><b>Maʼno boʻyicha qidiruv</b>: soʻrov matni Cloudflare Worker ga yuboriladi va vektorga aylantiriladi. Soʻrovlarni saqlamaymiz; Cloudflare takroriy soʻrovlar uchun vektorni keshlaydi.</li>
+      <li><b>Kabinetdagi Scopus maʼlumotlari</b>: faqat tizimga kirgan olimning soʻrovi bilan, ORCID iD yoki u kiritgan Scopus Author ID boʻyicha; bir kunlik kesh sifatida saqlanadi va faqat unga koʻrinadi.</li>
+      <li>Interfeys tili kabi sozlamalar brauzeringizda qoladi. Reklama cookie-fayllari, piksellar va analitika hisoblagichlari yoʻq.</li>
+    </ul>
+    <p>Biz kontaktlarni sotmaymiz va ularni hech qachon datasetlarga kiritmaymiz.</p>
     <h2>Biz nomimizdan maʼlumotlarni qayta ishlaydigan xizmatlar</h2>
-    <ul><li><b>FormSubmit</b> (AQSH) shakldagi arizalarni pochtamizga yetkazadi.</li><li><b>GitHub Pages</b> (AQSH) saytni joylashtiradi va tashrif buyuruvchilarning IP-manzillarini qayd etishi mumkin.</li><li><b>Google Fonts</b> va <b>jsDelivr</b> shriftlar va kutubxonalarni yetkazadi, shuning uchun brauzer ularga bevosita ulanadi.</li></ul>
-    <p>Shu sababli shakldagi maʼlumotlar Oʻzbekistondan tashqariga uzatiladi. Shaklni yuborib, siz bunday uzatishga rozilik bildirasiz. Loyiha oʻsishi bilan qayta ishlashni «Shaxsga doir maʼlumotlar toʻgʻrisida»gi Qonun talablariga javob beradigan serverlarga koʻchiramiz.</p>
+    <ul>
+      <li><b>Supabase</b> — maʼlumotlar bazasi, kirish va server funksiyalari: shakllar, akkauntlar, hisoblagichlar, profillar. Serverlar Oʻzbekistondan tashqarida.</li>
+      <li><b>Cloudflare</b> (AQSH) — maʼno boʻyicha qidiruv.</li>
+      <li><b>GitHub Pages</b> (AQSH) — saytni joylashtiradi va tashrif buyuruvchilarning IP-manzillarini qayd etishi mumkin.</li>
+      <li><b>Resend</b> (AQSH) — xizmat xatlarini yuboradi (toʻplamlarga kirish soʻrovlari haqida bildirishnomalar).</li>
+      <li><b>Google Fonts</b> va <b>jsDelivr</b> — shriftlar va kutubxonalar; brauzer ularga bevosita ulanadi.</li>
+      <li><b>ORCID</b>, <b>OpenAlex</b>, <b>Elsevier (Scopus)</b> — olim profillari uchun manbalar; ularga shakl maʼlumotlari emas, identifikatorlar uzatiladi.</li>
+    </ul>
+    <p>Shu sababli maʼlumotlar Oʻzbekistondan tashqarida qayta ishlanadi. Shaklni yuborib yoki akkaunt yaratib, siz bunga rozilik bildirasiz. Pilotdan chiqishdan oldin saqlashni Oʻzbekiston Respublikasining «Shaxsga doir maʼlumotlar toʻgʻrisida»gi Qonuniga muvofiqlashtiramiz.</p>
+    <h2>Asos va saqlash muddatlari</h2>
+    <p>Shaklda yoki roʻyxatdan oʻtishda bergan roziligingiz, «Shaxsga doir maʼlumotlar toʻgʻrisida»gi Qonun va, qoʻllanilganda, GDPR asosida. Arizalarni oxirgi aloqadan keyin koʻpi bilan 3 yil saqlaymiz; akkauntni — oʻchirishni soʻramaguningizcha; toʻplam hisoblagichlari kunlar boʻyicha jamlanadi.</p>
+    <h2>Huquqlaringiz</h2>
+    <p>Istalgan vaqtda maʼlumotlaringizga kirish, ularni tuzatish yoki oʻchirishni soʻrashingiz va roziligingizni qaytarib olishingiz mumkin: <a href="mailto:pavel.alekseev.gasu@gmail.com">pavel.alekseev.gasu@gmail.com</a> manziliga yozing.</p>
     <h2>Katalogdagi maʼlumotlar</h2>
-    <p>CORE katalogidagi datasetlar nashrdan oldin anonimlashtiriladi. Odamlarni qayta identifikatsiya qilish litsenziya shartlari bilan taqiqlangan.</p>
+    <p>Katalogdagi toʻplamlarni mualliflari oʻz litsenziyalari asosida nashr etadi; CORE ularni tavsiflaydi va manbaga havola beradi. CORE tibbiy yozuvlar va yopiq toʻplamlarning toʻliq qatorlarini nashr etmaydi. Toʻplamda shaxsiy maʼlumotlaringizni topsangiz, bizga yozing — muallif bilan bogʻlanib, yozuvni yashiramiz. Odamlarni qayta identifikatsiya qilish litsenziya shartlari bilan taqiqlangan.</p>
   </section>
 </main>
 <footer class="foot"><div class="wrap document-bottom"><span>CORE</span><a href="documents.html" data-lang="en">Privacy</a><a href="ru/documents.html" data-lang="ru" hidden>Конфиденциальность</a><a href="uz/documents.html" data-lang="uz" hidden>Maxfiylik</a></div></footer>
@@ -79,7 +118,8 @@
 (function(){
   var get=function(){try{return localStorage.getItem("core-lang")}catch(e){return null}};
   var nl=(navigator.language||"en").toLowerCase();
-  var l=get()||(nl.indexOf("uz")===0?"uz":nl.indexOf("ru")===0?"ru":"en");
+  var q=(location.search.match(/[?&]lang=(en|ru|uz)/)||[])[1];
+  var l=q||get()||(nl.indexOf("uz")===0?"uz":nl.indexOf("ru")===0?"ru":"en");
   function apply(){document.documentElement.lang=l;
     document.querySelectorAll("[data-lang]").forEach(function(s){s.hidden=s.dataset.lang!==l});
     document.querySelectorAll("[data-l]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.l===l))});}

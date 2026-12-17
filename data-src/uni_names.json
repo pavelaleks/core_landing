@@ -1,0 +1,16 @@
+{
+ "_about": "Corrections to university names in the CORE registry. Applied by sync_from_core_hub.py to the public CC0 registry; send them upstream to core-hub too. Each key replaces the field of the same name; 'why' says what was wrong.",
+ "fixes": {
+  "UNI-KG-0045": {"name": "Ошский технологический университет", "name_ru": "Ошский технологический университет", "why": "Latin C inside a Cyrillic word, all caps"},
+  "UNI-KZ-0040": {"name": "Академия Bolashaq", "name_ru": "Академия Bolashaq", "why": "genitive case"},
+  "UNI-KZ-0041": {"name": "Академия «Кайнар»", "name_ru": "Академия «Кайнар»", "why": "genitive case"},
+  "UNI-KZ-0042": {"name": "Карагандинский университет имени академика Е. А. Букетова", "name_ru": "Карагандинский университет имени академика Е. А. Букетова", "why": "Kazakh name in the Russian field"},
+  "UNI-KZ-0084": {"name": "Казахская национальная академия искусств имени Темирбека Жургенова", "name_ru": "Казахская национальная академия искусств имени Темирбека Жургенова", "why": "typo 'нациальная'"},
+  "UNI-KZ-0114": {"name": "Каспийский университет технологий и инжиниринга имени Ш. Есенова", "name_ru": "Каспийский университет технологий и инжиниринга имени Ш. Есенова", "why": "typos 'инжиринга', 'Uniersity'"},
+  "UNI-KZ-0119": {"name": "Костанайский региональный университет имени Ахмета Байтурсынова", "name_ru": "Костанайский региональный университет имени Ахмета Байтурсынова", "why": "Kazakh spelling in the Russian field"},
+  "UNI-KZ-0155": {"name": "Южно-Казахстанский университет имени М. Ауэзова", "name_ru": "Южно-Казахстанский университет имени М. Ауэзова", "why": "Russian name was another university, in the prepositional case; ROR, website and English name are Auezov University"},
+  "UNI-UZ-0123": {"name": "Международный инновационный университет", "name_ru": "Международный инновационный университет", "why": "prepositional case"},
+  "UNI-UZ-0168": {"name": "Государственная высшая школа национального танца и хореографии", "name_ru": "Государственная высшая школа национального танца и хореографии", "why": "old name of the school; it is a higher school now"},
+  "UNI-UZ-0171": {"name": "Термезский государственный университет", "name_ru": "Термезский государственный университет", "why": "Russian name was the pedagogical institute (UNI-UZ-0170); ROR, website and English name are Termez State University"}
+ }
+}
