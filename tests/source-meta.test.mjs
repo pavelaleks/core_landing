@@ -80,3 +80,42 @@ test("collected file: every record has a DOI, a citation with that DOI, and safe
     assert.ok(Array.isArray(record.creators));
   }
 });
+
+import { loaderCode, renderLoader } from "../assets/js/ui/source-meta.js";
+
+test("loader: GBIF code pages through the occurrence API by the dataset key", () => {
+  const gbif = { ...meta, load: { kind: "gbif", key: "1c04191f-08ff-4175-9bf5-eb6c27605afe", records: 4621 } };
+  const code = loaderCode(gbif);
+  assert.match(code.python, /key = "1c04191f-08ff-4175-9bf5-eb6c27605afe"/);
+  assert.match(code.python, /range\(0, 4621, 300\)/);
+  assert.match(code.r, /occ_search\(datasetKey = "1c04191f-08ff-4175-9bf5-eb6c27605afe", limit = 4621\)/);
+  assert.equal(loaderCode({ ...meta, load: { kind: "gbif", key: "../x", records: 5 } }), null, "bad key gives no code");
+  const html = renderLoader(gbif, "ru");
+  assert.match(html, /4\s621 записей/);
+  assert.match(html, /colab\.research\.google\.com/);
+  assert.match(html, /data-copy-code="python"/);
+});
+
+test("loader: Zenodo code reads the pinned table with the checked separator and encoding", () => {
+  const url = "https://zenodo.org/records/16937342/files/air%20data.csv?download=1";
+  const zen = { ...meta, doi: "10.5281/zenodo.16937341", load: { kind: "zenodo", record: 16937342, file: "air data.csv", size: 2097152, format: "csv", url, files: 3, sep: ";", encoding: "cp1251", rows: 1200, columns: 9 } };
+  const code = loaderCode(zen);
+  assert.match(code.python, /pd\.read_csv\(url, sep=";", encoding="cp1251"\)/);
+  assert.match(code.r, /read\.csv\(url, sep = ";", fileEncoding = "CP1251", check\.names = FALSE\)/);
+  const tsv = loaderCode({ ...zen, load: { ...zen.load, sep: "\t", encoding: undefined } });
+  assert.match(tsv.python, /sep="\\t"/);
+  assert.match(tsv.r, /sep = "\\t"/);
+  const excel = loaderCode({ ...zen, load: { ...zen.load, format: "xlsx", sep: undefined, encoding: undefined } });
+  assert.match(excel.python, /pd\.read_excel\(url\)/);
+  assert.match(excel.r, /readxl::read_excel/);
+  const titled = loaderCode({ ...zen, load: { ...zen.load, format: "xlsx", sep: undefined, encoding: undefined, skiprows: 3 } });
+  assert.match(titled.python, /pd\.read_excel\(url, skiprows=3\)/);
+  assert.match(titled.r, /read_excel\(tmp, skip = 3\)/);
+  assert.match(loaderCode({ ...zen, load: { ...zen.load, skiprows: 2 } }).r, /skip = 2, check\.names/);
+  const html = renderLoader(zen, "ru");
+  assert.match(html, /2\.0 MB/);
+  assert.match(html, /1\s200 строк × 9 столбцов/);
+  assert.match(html, /В записи 3 файлов/);
+  assert.equal(loaderCode({ ...zen, load: { ...zen.load, url: "https://evil.example/x.csv" } }), null);
+  assert.equal(renderLoader(meta, "ru"), "", "no loader, no block");
+});

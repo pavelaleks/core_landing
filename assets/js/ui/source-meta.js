@@ -79,3 +79,61 @@ export function schemaFields(meta) {
     citation: meta.citation,
   };
 }
+
+// "How to load it": code that was checked by tools/source_meta.py --loaders (GBIF key, or a Zenodo table read by pandas).
+const q = value => JSON.stringify(String(value));
+const MB = bytes => bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
+
+export function loaderCode(meta) {
+  const load = meta?.load;
+  if (!load) return null;
+  if (load.kind === "gbif" && /^[0-9a-f-]{36}$/.test(load.key)) {
+    const limit = Math.min(Number(load.records) || 0, 100000);
+    return {
+      python: 'import requests, pandas as pd\n\n# GBIF: ' + meta.title + '\n# https://doi.org/' + meta.doi + '\nkey = ' + q(load.key) + '\nrows = []\nfor offset in range(0, ' + limit + ', 300):\n    page = requests.get("https://api.gbif.org/v1/occurrence/search",\n                        params={"datasetKey": key, "limit": 300, "offset": offset}).json()\n    rows += page["results"]\n    if page["endOfRecords"]:\n        break\n\ndf = pd.DataFrame(rows)\nprint(len(df), "records")\ndf["scientificName"].value_counts().head(10)',
+      r: '# install.packages("rgbif")\nlibrary(rgbif)\n\n# GBIF: ' + meta.title + '\nx <- occ_search(datasetKey = ' + q(load.key) + ', limit = ' + limit + ')$data\nnrow(x)\nhead(sort(table(x$scientificName), decreasing = TRUE), 10)',
+    };
+  }
+  if (load.kind === "zenodo" && /^https:\/\/zenodo\.org\/records\/\d+\/files\//.test(load.url || "")) {
+    const header = '# ' + load.file + ' — Zenodo, record ' + load.record + '\n# https://doi.org/' + meta.doi + '\nurl = ' + q(load.url) + '\n';
+    const skip = Number.isInteger(load.skiprows) && load.skiprows > 0 ? load.skiprows : 0;
+    const pyOpts = (load.sep ? ', sep=' + q(load.sep) : '') + (load.encoding ? ', encoding=' + q(load.encoding) : '') + (skip ? ', skiprows=' + skip : '');
+    const excel = load.format === "xlsx" || load.format === "xls";
+    const python = 'import pandas as pd\n\n' + header + 'df = ' + (excel ? 'pd.read_excel(url' + (skip ? ', skiprows=' + skip : '') + ')' : 'pd.read_csv(url' + pyOpts + ')') + '\nprint(df.shape)\ndf.head()';
+    const rHeader = header.replace("url = ", "url <- ");
+    const rRead = excel
+      ? '# install.packages("readxl")\n' + rHeader + 'tmp <- tempfile(fileext = ".' + load.format + '")\ndownload.file(url, tmp, mode = "wb")\ndf <- readxl::read_excel(tmp' + (skip ? ', skip = ' + skip : '') + ')'
+      : rHeader + 'df <- read.csv(url' + (load.sep === "\t" ? ', sep = "\\t"' : load.sep ? ', sep = ' + q(load.sep) : '') + (load.encoding ? ', fileEncoding = "CP1251"' : '') + (skip ? ', skip = ' + skip : '') + ', check.names = FALSE)';
+    return { python, r: rRead + '\ndim(df)\nhead(df)' };
+  }
+  return null;
+}
+
+export function renderLoader(meta, lang = "ru") {
+  const code = loaderCode(meta);
+  if (!code) return "";
+  const tr = pick(lang);
+  const load = meta.load;
+  const what = load.kind === "gbif"
+    ? tr("Occurrences of this dataset on GBIF: {n} records. The code loads them through the GBIF API.", "Находки этого набора на GBIF: {n} записей. Код загружает их через API GBIF.", "Ushbu toʻplamning GBIF’dagi topilmalari: {n} ta yozuv. Kod ularni GBIF API orqali yuklaydi.").replace("{n}", Number(load.records).toLocaleString(lang === "en" ? "en-US" : "ru-RU"))
+    : tr("Table {file} ({size}, {rows} rows × {cols} columns) from Zenodo record {record}. The code is pinned to this version.", "Таблица {file} ({size}, {rows} строк × {cols} столбцов) из записи Zenodo {record}. Код закреплён за этой версией.", "{file} jadvali ({size}, {rows} qator × {cols} ustun), Zenodo {record}-yozuvidan. Kod shu versiyaga bogʻlangan.")
+      .replace("{file}", esc(load.file)).replace("{size}", MB(load.size)).replace("{rows}", Number(load.rows).toLocaleString(lang === "en" ? "en-US" : "ru-RU")).replace("{cols}", load.columns).replace("{record}", load.record);
+  const more = load.kind === "zenodo" && load.files > 1 ? ' ' + tr("The record has {n} files; the rest are on Zenodo.", "В записи {n} файлов, остальные — на Zenodo.", "Yozuvda {n} ta fayl bor, qolganlari Zenodo’da.").replace("{n}", load.files) : "";
+  const block = (label, text, key) => '<div class="code source-code"><div class="code-head"><span class="mono small muted">' + label + '</span><button type="button" class="copy mono small" data-copy-code="' + key + '">' + tr("copy", "копировать", "nusxalash") + '</button></div><pre><code>' + esc(text) + '</code></pre></div>';
+  return '<div class="source-load" id="source-load"><p>' + what + more + '</p>' +
+    block("Python · Colab, Jupyter", code.python, "python") + block("R · RStudio", code.r, "r") +
+    '<p class="small muted">' + tr("No install: open a {link}, paste the Python code and press ▶. Only a Google account is needed. No keys or sign-up for the data.", "Без установки: откройте {link}, вставьте код Python и нажмите ▶. Нужен только аккаунт Google, ключи и регистрация для данных не нужны.", "Oʻrnatmasdan: {link} oching, Python kodini qoʻying va ▶ ni bosing. Faqat Google hisobi kerak, maʼlumotlar uchun kalit va roʻyxatdan oʻtish shart emas.")
+      .replace("{link}", '<a href="https://colab.research.google.com/#create=true" target="_blank" rel="noopener">' + tr("new Google Colab notebook", "новый блокнот Google Colab", "yangi Google Colab daftarini") + '</a>') + ' ' +
+    tr("If you use the data, cite the authors (above).", "Используете данные — сошлитесь на авторов (выше).", "Maʼlumotlardan foydalansangiz, mualliflarga havola bering (yuqorida).") + '</p></div>';
+}
+
+export function bindLoader(root, meta, lang = "ru") {
+  const code = loaderCode(meta);
+  if (!code) return;
+  const tr = pick(lang);
+  for (const button of root.querySelectorAll("[data-copy-code]")) button.onclick = async () => {
+    const text = code[button.dataset.copyCode];
+    try { await navigator.clipboard.writeText(text); toast(tr("Code copied.", "Код скопирован.", "Kod nusxalandi.")); }
+    catch { toast(text); }
+  };
+}

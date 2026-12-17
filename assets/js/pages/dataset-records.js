@@ -24,7 +24,7 @@ import { datasetMetricMode } from "../ui/dataset-metric-mode.js";
 import { renderDoiLine, bindDoiLine, mountDoiPanel } from "../ui/dataset-doi.js";
 import { mountSimilarDatasets } from "../ui/dataset-similar.js";
 import { doiUrl } from "../api/doi.js";
-import { loadSourceMeta, renderAuthors, renderAbstract, renderCitation, bindCitation, schemaFields } from "../ui/source-meta.js";
+import { loadSourceMeta, renderAuthors, renderAbstract, renderCitation, bindCitation, schemaFields, renderLoader, bindLoader } from "../ui/source-meta.js";
 
 export function createDatasetRecords({ view, store, go, getProfileState, language, publicView = false }) {
   let revision = 0;
@@ -441,7 +441,8 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
       const fileContent = demoNote + (owner && restricted && datasetFiles.length ? '<p class="small muted">' + (record.license_id === "by-agreement" ? tr("Demo files are visible to everyone; the rest only to you and to people you grant access.", "Демо-файлы видны всем; остальные — только вам и тем, кому вы выдали доступ.", "Namoyish fayllari hammaga koʻrinadi; qolganlari faqat sizga va ruxsat bergan kishilaringizga.") : tr("Your files are shown here only to you. Visitors see the description.", "Ваши файлы здесь видны только вам. Посетители видят описание.", "Bu yerda fayllaringiz faqat sizga koʻrinadi. Tashrif buyuruvchilar tavsifni koʻradi.")) + '</p>' : '') + renderDatasetFiles(datasetFiles, lang) +
         (filesFailed ? '<p class="small muted">' + tr("Files could not be loaded.", "Не удалось загрузить список файлов.", "Fayllar roʻyxatini yuklab boʻlmadi.") + ' <button type="button" class="mvp-link" id="retryDatasetFiles">' + tr("Retry", "Повторить", "Qayta urinish") + '</button></p>' : '');
       const data = (sampleOnly ? preparedData(prepared, lang) : '') + fileContent + tokens + list(materials.filter(link => link.type === "example"));
-      const api = sampleOnly ? preparedApiExample(prepared, lang) + '<p><a href="' + esc(new URL("app/index.html#demo/" + id, root).href) + '">' + tr("Try API and SQL in the demo", "Попробовать API и SQL в демо", "Namoyishda API va SQLʼni sinash") + '</a></p>' : '';
+      const sourceLoader = !sampleOnly && !restricted ? renderLoader(sourceMeta, lang) : '';
+      const api = sampleOnly ? preparedApiExample(prepared, lang) + '<p><a href="' + esc(new URL("app/index.html#demo/" + id, root).href) + '">' + tr("Try API and SQL in the demo", "Попробовать API и SQL в демо", "Namoyishda API va SQLʼni sinash") + '</a></p>' : sourceLoader;
       const kicker = [record.product_type && record.product_type !== "dataset" && productTypeName(record.product_type), prepared && tr("Preparation example", "Пример подготовки", "Tayyorlash misoli"), topic, countries, owner && statusName(record.publication_status)].filter(Boolean).map(esc).join(" · ");
       const editUrl = store.cabinetUrl("#datasets/edit/" + encodeURIComponent(id));
       const back = publicView ? datasetBackLink(lang, store.catalogUrl(lang)) : '<a class="back" href="#datasets">' + tr("My products", "Мои продукты", "Mening mahsulotlarim") + '</a>';
@@ -451,7 +452,7 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
         description: local(record.description) ? '<p class="sheet-intro">' + esc(local(record.description)) + '</p>' : renderAbstract(sourceMeta, lang),
         source: (orgLink ? '<p class="sheet-by">' + orgLink + (prepared ? ' · ' + tr("Prepared by CORE", "Подготовлено CORE", "CORE tayyorlagan") : '') + '</p>' : '') + renderAuthors(sourceMeta, lang) + sourceLink + renderDatasetRelease({ publishedAt: record.published_at, updatedAt: record.updated_at, dataVersion: record.data_version, publicationYear: record.publication_year }, lang) + renderDoiLine(record.doi || !sourceMeta ? record : { doi: sourceMeta.doi }, lang),
         facts: sheetFacts([record.record_count == null ? null : nf(record.record_count) + " " + recordUnit(record.record_count, lang), record.formats, license]) + (published ? renderDatasetStats({ id, lang, mode: metricsMode }) : ''),
-        actions: '<div class="sheet-actions">' + primary + (ownerRequest && !primary.includes('data-sheet-open="access"') ? '<button type="button" class="sheet-text-action" data-sheet-open="access">' + tr("Request access", "Запросить доступ", "Kirish soʻrovi") + '</button>' : '') + (published ? '<span data-like-slot></span>' : '') + '</div>' + renderCitation(sourceMeta, lang),
+        actions: '<div class="sheet-actions">' + primary + (ownerRequest && !primary.includes('data-sheet-open="access"') ? '<button type="button" class="sheet-text-action" data-sheet-open="access">' + tr("Request access", "Запросить доступ", "Kirish soʻrovi") + '</button>' : '') + (sourceLoader ? '<button type="button" class="sheet-text-action" data-sheet-open="api">' + tr("Load into code", "Взять в работу", "Kodga olish") + '</button>' : '') + (published ? '<span data-like-slot></span>' : '') + '</div>' + renderCitation(sourceMeta, lang),
         data: sheetSection("data", data, lang),
         passport: sheetSection("passport", passport, lang),
         access: sheetSection("access", access, lang),
@@ -476,7 +477,7 @@ export function createDatasetRecords({ view, store, go, getProfileState, languag
       }
       wireSheetActions(view);
       bindDoiLine(view, lang);
-      if (sourceMeta) bindCitation(view, sourceMeta, lang);
+      if (sourceMeta) { bindCitation(view, sourceMeta, lang); bindLoader(view, sourceMeta, lang); }
       if (publicView && published) mountSimilarDatasets(document.getElementById("datasetSimilar"), id, lang);
       if (owner) mountDoiPanel(view.querySelector("[data-doi-panel]"), {
         datasetId: id, licenseId: record.license_id, lang,

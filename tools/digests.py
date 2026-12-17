@@ -205,7 +205,7 @@ def render(lang, preview=False):
         heading = esc(local(edition["title"], lang))
         summary = esc(local(edition["summary"], lang))
         if preview:
-            parts.append('<article class="card digest-preview"><p class="small muted">%s</p><h3>%s</h3><p>%s</p><a class="btn btn-ghost btn-sm" href="digests.html#%s">%s</a></article>' % (esc(edition["date"]), heading, summary, esc(edition["id"]), tr(lang, "Read the selection", "Открыть подборку", "Tanlovni oʻqish")))
+            parts.append('<li class="digest-preview"><a href="digests.html#%s"><span class="digest-date">%s</span><b>%s</b><span class="digest-sum">%s</span></a></li>' % (esc(edition["id"]), esc(edition["date"]), heading, summary))
             continue
         if edition.get("auto"):
             meta = tr(lang, "Source snapshot", "Срез источников", "Manbalar holati") + ": " + esc(edition["date"])
@@ -229,7 +229,7 @@ def render(lang, preview=False):
         parts.append('<article class="card digest-edition" id="%s"><p class="small muted">%s · %s</p><h2>%s</h2><p class="lead">%s</p>%s<p class="note">%s</p></article>' % (
             esc(edition["id"]), esc(edition["date"]), meta, heading, summary, body, esc(local(edition["note"], lang))))
     if preview:
-        return '<div class="digest-previews">' + "".join(parts) + '</div>'
+        return '<ul class="digest-previews">' + "".join(parts) + '</ul>'
     return status_line(lang) + "".join(parts)
 
 
