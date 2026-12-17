@@ -82,5 +82,13 @@ export function expandQuery(query) {
   return { groups, semantic, translated: groups.some(g => g.en.length) };
 }
 const uz = word => uzNormalize(word).replace(/ /g, "");
+
+/* The word search matches from the start of a word: Aral finds the Aral Sea, not Karkaraly or Parallel. */
+export function hasWordStart(hay, alt) {
+  for (let at = hay.indexOf(alt); at >= 0; at = hay.indexOf(alt, at + 1)) {
+    if (at === 0 || !/[\p{L}\p{N}]/u.test(hay[at - 1])) return true;
+  }
+  return false;
+}
 /* "climat" is only a search stem when "climate" is also there; the model gets the full word. */
 const isStem = (w, all) => all.some(other => other !== w && other.startsWith(w));

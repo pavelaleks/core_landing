@@ -64,3 +64,13 @@ test("the catalog uses the shared terms instead of its own list", () => {
   assert.match(catalog, /expandQuery\(q\)\.semantic/);
   assert.doesNotMatch(catalog, /var SYN =/);
 });
+
+test("the word search matches from the start of a word", async () => {
+  const { hasWordStart } = await load("assets/js/lib/search-terms.js");
+  assert.ok(hasWordStart("the aral sea basin", "aral"));
+  assert.ok(hasWordStart("aral sea", "aral"));
+  assert.ok(hasWordStart("(soil) samples", "soil"));
+  assert.ok(!hasWordStart("karkaraly district", "aral"));
+  assert.ok(!hasWordStart("parallel corpus", "aral"));
+  assert.ok(hasWordStart("parallel corpus, aral", "aral"), "a later match at a word start still counts");
+});

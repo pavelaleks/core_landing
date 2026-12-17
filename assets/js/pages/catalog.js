@@ -7,7 +7,7 @@ import { hydrateDatasetStats, bindDatasetMetricEvents } from "../ui/dataset-metr
 import { releaseTimestamp } from "../ui/dataset-release.js";
 import { fetchDatasetStats, invalidateDatasetStats } from "../api/dataset-metrics.js";
 import { semanticScores, semanticCutoff } from "../api/semantic.js";
-import { expandQuery } from "../lib/search-terms.js";
+import { expandQuery, hasWordStart } from "../lib/search-terms.js";
 
 const SITE_ROOT = new URL("../../../", import.meta.url);
 
@@ -135,7 +135,7 @@ export async function initCatalog({ symbolsUrl }) {
       var hay = (L(it.title) + " " + (it.title.en || "") + " " + L(it.desc) + " " + (it.org.en || "") + " " + (it.org.ru || "") + " " + (ALT[it.org.en] || "") + " " + it.f + " " + fieldName(it.f) + " " + (it.fm || "")).toLowerCase();
       var groups = expandQuery(state.q).groups;
       for (var i = 0; i < groups.length; i++) {
-        if (!groups[i].alts.some(function (a) { return hay.indexOf(a) >= 0; })) return false;
+        if (!groups[i].alts.some(function (a) { return hasWordStart(hay, a); })) return false;
       }
     }
     return true;

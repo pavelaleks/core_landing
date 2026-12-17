@@ -215,16 +215,16 @@ def market_fresh(lang):
     if fresh["new"]:
         parts.append('<a href="digests.html#%s">+%s %s</a>' % (esc(fresh["anchor"]), market_number(fresh["new"], lang),
                      public_data.tr(lang, "new in 30 days", "новых за 30 дней", "30 kunda yangi")))
-    parts.append(public_data.tr(lang, "the catalog is updated daily, last checked ", "каталог обновляется каждый день, проверен ", "katalog har kuni yangilanadi, oxirgi tekshiruv ")
+    parts.append(public_data.tr(lang, "new datasets are looked for daily, last check ", "новые наборы ищем каждый день, последняя проверка ", "yangi toʻplamlar har kuni qidiriladi, oxirgi tekshiruv ")
                  + esc(public_data.format_dataset_date(fresh["checked"], lang)))
     text = " · ".join(parts)
     return '<br><span class="mk-fresh">%s</span>' % (text[0].upper() + text[1:])
 
 # Example searches under the home search box; each was checked to find datasets in its language.
 MARKET_EXAMPLES = {
-    "en": ["Samarkand", "soil", "Aral", "climate"],
-    "ru": ["Самарканд", "почва", "Арал", "климат"],
-    "uz": ["Samarqand", "tuproq", "Orol", "iqlim"],
+    "en": ["Samarkand", "soil", "water", "climate"],
+    "ru": ["Самарканд", "почва", "вода", "климат"],
+    "uz": ["Samarqand", "tuproq", "suv", "iqlim"],
 }
 
 def market_examples(lang):
@@ -250,6 +250,63 @@ def market_showcase(lang):
         cards.append('<a class="mk-card" href="%s"><span class="mk-card-where">%s</span><h3>%s</h3><span class="mk-card-size">%s</span><span class="mk-card-more">%s →</span></a>'
                      % (href, esc(where), esc(title), esc(size), public_data.tr(lang, "Get a sample", "Получить образец", "Namuna olish")))
     return '    <div class="mk-cards">\n' + "\n".join("      " + c for c in cards) + "\n    </div>"
+
+# Field descriptions in data-src/catalog.json are English; the ru/uz dataset pages show these.
+FIELD_DESC = {
+    "Persistent CORE ID (UNI-…)": ("Постоянный ID CORE (UNI-…)", "Doimiy CORE ID (UNI-…)"),
+    "Persistent CORE ID (UZM-…)": ("Постоянный ID CORE (UZM-…)", "Doimiy CORE ID (UZM-…)"),
+    "Country, ISO 3166-1 alpha-2": ("Страна, ISO 3166-1 alpha-2", "Mamlakat, ISO 3166-1 alpha-2"),
+    "Primary name": ("Основное название", "Asosiy nomi"),
+    "Name in the national language": ("Название на государственном языке", "Davlat tilidagi nomi"),
+    "Name in Russian": ("Название на русском", "Rus tilidagi nomi"),
+    "Name in English": ("Название на английском", "Ingliz tilidagi nomi"),
+    "Name, Latin script": ("Название латиницей", "Lotin yozuvidagi nomi"),
+    "Acronyms, separated by '; '": ("Сокращения через «; »", "Qisqartmalar, «; » bilan ajratilgan"),
+    "City": ("Город", "Shahar"),
+    "Latitude, WGS84": ("Широта, WGS84", "Kenglik, WGS84"),
+    "Longitude, WGS84": ("Долгота, WGS84", "Uzunlik, WGS84"),
+    "Official website": ("Официальный сайт", "Rasmiy sayt"),
+    "Year founded": ("Год основания", "Tashkil topgan yili"),
+    "ROR ID": ("ID в ROR", "ROR ID"),
+    "Wikidata QID": ("QID в Wikidata", "Wikidata QID"),
+    "OpenAlex institution ID": ("ID организации в OpenAlex", "OpenAlex’dagi tashkilot ID"),
+    "Research works in OpenAlex": ("Научные работы в OpenAlex", "OpenAlex’dagi ilmiy ishlar"),
+    "Citations in OpenAlex": ("Цитирования в OpenAlex", "OpenAlex’dagi iqtiboslar"),
+    "h-index": ("h-index (по данным OpenAlex)", "h-index (OpenAlex maʼlumotlari boʻyicha)"),
+    "Facility type (OSM)": ("Тип учреждения (OSM)", "Muassasa turi (OSM)"),
+    "Ownership": ("Форма собственности", "Mulkchilik shakli"),
+    "Region, ISO 3166-2": ("Регион, ISO 3166-2", "Hudud, ISO 3166-2"),
+    "District": ("Район", "Tuman"),
+    "Specialties, separated by ';'": ("Направления через «;»", "Yoʻnalishlar, «;» bilan ajratilgan"),
+    "Languages of the facility website": ("Языки сайта учреждения", "Muassasa sayti tillari"),
+    "Medical-tourism readiness index, 0–100": ("Индекс готовности к медтуризму, 0–100", "Tibbiy turizmga tayyorlik indeksi, 0–100"),
+    "Link to the OpenStreetMap object": ("Ссылка на объект OpenStreetMap", "OpenStreetMap obyektiga havola"),
+    "Last OSM edit date": ("Дата последней правки в OSM", "OSM’dagi oxirgi tahrir sanasi"),
+    "DOI": ("DOI", "DOI"),
+    "Title": ("Название", "Sarlavha"),
+    "Publication year": ("Год публикации", "Nashr yili"),
+    "Work type": ("Тип работы", "Ish turi"),
+    "Language": ("Язык", "Til"),
+    "Journal or repository": ("Журнал или репозиторий", "Jurnal yoki repozitoriy"),
+    "Open access (1/0)": ("Открытый доступ (1/0)", "Ochiq kirish (1/0)"),
+    "Open-access status": ("Статус открытого доступа", "Ochiq kirish holati"),
+    "License of the work": ("Лицензия работы", "Ish litsenziyasi"),
+    "Citations": ("Цитирования", "Iqtiboslar"),
+    "Primary topic": ("Основная тема", "Asosiy mavzu"),
+    "Subfield": ("Подобласть", "Kichik soha"),
+    "Field": ("Область", "Soha"),
+    "Domain": ("Направление науки", "Fan yoʻnalishi"),
+    "Keywords": ("Ключевые слова", "Kalit soʻzlar"),
+    "UN Sustainable Development Goals": ("Цели устойчивого развития ООН", "BMTning barqaror rivojlanish maqsadlari"),
+    "Number of authors": ("Число авторов", "Mualliflar soni"),
+    "Co-author countries": ("Страны соавторов", "Hammualliflar mamlakatlari"),
+    "Has co-authors outside Central Asia (1/0)": ("Есть соавторы вне Центральной Азии (1/0)", "Markaziy Osiyodan tashqaridagi hammualliflar bor (1/0)"),
+    "CORE university IDs": ("ID вузов CORE", "CORE universitet ID’lari"),
+}
+
+def field_desc(text, lang):
+    pair = FIELD_DESC.get(text)
+    return text if lang == "en" or not pair else pair[0 if lang == "ru" else 1]
 
 def emit(path, data):
     OUT[path] = data.encode("utf-8") if isinstance(data, str) else data
@@ -406,7 +463,7 @@ def base_details(ds, lang):
     columns = [f["name"] for f in ds["fields"]][:6]
     sample_table = dataset_card.table(columns, [[row.get(col) for col in columns] for row in rows[:8]])
     fields = dataset_card.table([l("Field", "Поле", "Maydon"), l("Type", "Тип", "Tur"), l("Description", "Описание", "Tavsif")],
-                                [[f["name"], f["type"], f["description"]] for f in ds["fields"]])
+                                [[f["name"], f["type"], field_desc(f["description"], lang)] for f in ds["fields"]])
     hidden_fields = ""
     if ds["withheld_fields"]:
         hidden_fields = '<p class="sheet-caption">' + l("Fields outside the public sample", "Поля за пределами открытого образца", "Ochiq namunaga kiritilmagan maydonlar") + ' · ' + esc(", ".join(ds["withheld_fields"])) + '</p>'
