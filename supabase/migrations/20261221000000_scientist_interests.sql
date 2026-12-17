@@ -2,7 +2,7 @@
 -- null = the scientist has not edited them: the cabinet shows topics from OpenAlex instead.
 -- An array = the scientist's own list (topics kept, removed or typed in), remembered as is.
 alter table public.scientist_profiles
-  add column interests text[]
+  add column if not exists interests text[]
     check (interests is null or (
       cardinality(interests) <= 20
       and array_position(interests, null) is null
