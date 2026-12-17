@@ -18,5 +18,6 @@
 | access | `assets/js/api/access.js`, `assets/js/api/dataset-files.js`, `assets/js/pages/access-requests.js` | [access.md](access.md) |
 | doi | `assets/js/api/doi.js`, `assets/js/ui/dataset-doi.js`, `supabase/functions/zenodo-doi/` | [doi.md](doi.md) |
 | contact | `assets/js/ui/contact-form.js`, `assets/contact-forms.js` | [contact.md](contact.md) |
+| university-cabinet | `cabinet/`, `supabase/migrations/*_cab_*.sql` | [university-cabinet.md](university-cabinet.md) |
 
 Спецификация — до 60 строк: назначение, границы, файлы, что модуль не делает.
