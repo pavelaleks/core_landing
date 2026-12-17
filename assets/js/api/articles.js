@@ -24,10 +24,14 @@ const FIELDS = "id,doi,display_name,publication_year,publication_date,primary_lo
 // Only letters, digits and inner hyphens reach OpenAlex: a comma or a colon would break the filter syntax.
 const clean = word => String(word || "").replace(/[^\p{L}\p{N}-]+/gu, " ").replace(/(^|\s)-+|-+(\s|$)/g, " ").trim();
 
-/* "засоление почв" → (засоление OR zasolenie) AND (почв OR pochv OR soil). */
+/* "засоление почв" → засоление AND (почв OR soil); "самарканд" → (самарканд OR samarkand).
+   A Latin spelling of a Cyrillic word is kept only for a long word with no dictionary translation (a place name):
+   short ones are real words in other languages of world science — жопа → "jopa" is Finnish for "even". */
+const LATIN_MIN = 6;
+const keepAlt = (group, alt) => alt === group.word || group.en.includes(alt) || !/[а-яёўқғҳ]/i.test(group.word) || !group.en.length && alt.length >= LATIN_MIN;
 export function articleQuery(q) {
   const groups = expandQuery(String(q || "")).groups
-    .map(group => [...new Set(group.alts.map(clean).filter(alt => alt.length > 1))])
+    .map(group => [...new Set(group.alts.filter(alt => keepAlt(group, alt)).map(clean).filter(alt => alt.length > 1))])
     .filter(alts => alts.length);
   return groups.map(alts => alts.length > 1 ? "(" + alts.join(" OR ") + ")" : alts[0]).join(" AND ");
 }

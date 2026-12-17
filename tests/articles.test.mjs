@@ -30,3 +30,11 @@ test("a foreign work shows its first institution when no author is from Central 
   assert.equal(row.institution, "University of Bonn");
   assert.equal(row.authors[0].ca, false);
 });
+
+test("a short Cyrillic word is not searched in Latin: жопа is not the Finnish jopa", async () => {
+  const { articleQuery } = await import("../assets/js/api/articles.js");
+  assert.equal(articleQuery("жопа"), "жопа");
+  assert.equal(articleQuery("самарканд"), "(самарканд OR samarkand)");
+  assert.match(articleQuery("хлопок"), /^\(хлопок OR cotton\)$/);
+  assert.equal(articleQuery("paxta"), "(paxta OR cotton)");
+});
