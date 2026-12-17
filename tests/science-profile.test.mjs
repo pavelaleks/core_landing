@@ -175,6 +175,8 @@ test("signing in from the research profile or the h-index block returns to the p
   assert.match(science, /localStorage\.getItem\("core-science-orcid"\)/);
   assert.match(science, /if \(orcid\) form\.requestSubmit\(\)/, "a known ORCID is searched at once");
   assert.match(fs.readFileSync(path.join(root, "assets/js/pages/auth-account.js"), "utf8"), /href="#profile\/science">Открыть мои работы/);
+  // The header names the scientist, not the login e-mail.
+  assert.match(cabinet, /label = fullName \|\| user\.org \|\| user\.email/);
 });
 
 test("Scopus: documents by ORCID (no name or author search), by Author ID with metrics, keys never in the URL", async () => {

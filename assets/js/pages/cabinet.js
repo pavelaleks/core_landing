@@ -83,7 +83,9 @@ export function initCabinet() {
     if (!user) { nav.innerHTML = who.innerHTML = ""; return; }
     nav.innerHTML = '<a href="#account"' + (location.hash === "#account" ? ' class="on"' : "") + '>Мой аккаунт</a><a href="#datasets">Мои продукты</a><a href="#access">Доступ</a><a href="#profile/science"' + (location.hash === "#profile/science" ? ' class="on"' : "") + '>Научный профиль</a>' +
       (user.role === "buyer" ? '<a href="#favorites">Избранное</a>' : "") + '<a href="' + esc(store.catalogUrl("ru")) + '">Общий каталог</a>';
-    who.innerHTML = '<span class="lbl" title="' + esc(user.org || user.email) + '">' + esc(user.org || user.email) + '</span><button type="button" id="logout" class="mvp-link">Выйти</button>';
+    // The scientist's full name first (from the profile, else from sign-up); the login e-mail only as a fallback.
+    const fullName = (profile.userId === user.id && profile.data?.name) || user.name || "", label = fullName || user.org || user.email;
+    who.innerHTML = '<span class="lbl" title="' + esc([fullName, user.org, user.email].filter(Boolean).join(" · ")) + '">' + esc(label) + '</span><button type="button" id="logout" class="mvp-link">Выйти</button>';
     document.getElementById("logout").onclick = async event => {
       event.currentTarget.disabled = true;
       try { await auth.signOut(); go("#login"); }
