@@ -99,6 +99,8 @@ export function createSciencePage({ view, store }) {
   async function vFind(profile) {
     let orcid = profile?.orcid || "";
     if (!orcid) { try { orcid = (await getProfile(userId()))?.orcid || ""; } catch { /* the field just stays empty */ } }
+    // The ORCID typed in the h-index block on the public page, before sign-up.
+    if (!orcid) { try { orcid = localStorage.getItem("core-science-orcid") || ""; } catch { /* stays empty */ } }
     view.innerHTML = '<span class="kicker">Научный профиль</span><h1>Ваш научный профиль: работы, h-index и статьи, где не указан ваш вуз</h1>' +
       '<p class="lead">Найдите себя в OpenAlex — открытой базе научных работ. Поиск по ORCID точнее; по ФИО покажем похожих авторов, отметьте все записи, которые ваши.</p>' +
       '<form class="card auth-profile science-search" id="scienceSearch"><label class="f"><span>ORCID</span><input name="orcid" placeholder="0000-0000-0000-0000" value="' + esc(orcid) + '" autocomplete="off"></label>' +
@@ -118,6 +120,8 @@ export function createSciencePage({ view, store }) {
       } catch (error) { message.textContent = profileErrorMessage(error, "ru"); }
       finally { form.querySelector("button").disabled = false; }
     };
+    // With a known ORCID there is nothing to type: search at once.
+    if (orcid) form.requestSubmit();
   }
 
   function renderCandidates(candidates, orcid) {
@@ -168,7 +172,7 @@ export function createSciencePage({ view, store }) {
       const openalexH = live.authors.map(a => a.h_index).filter(v => v != null);
       view.innerHTML = '<span class="kicker">Научный профиль</span><h1>Мои работы</h1>' +
         '<section class="card auth-profile science-summary"><dl class="rating-metrics">' +
-        '<div class="rating-metric"><dt>h-index</dt><dd>' + s.h + '</dd><p class="small muted">' + esc(H_INDEX_NOTE.ru) + ' Считается по работам, которые вы отметили «Моя».' +
+        '<div class="rating-metric"><dt>h-index по OpenAlex</dt><dd>' + (s.count ? s.h : '—') + '</dd><p class="small muted">' + (s.count ? '' : '<b>Отметьте свои работы в списке ниже</b> — h-index посчитается по ним. ') + esc(H_INDEX_NOTE.ru) + ' Считается по работам, которые вы отметили «Моя».' +
           (openalexH.length ? ' В OpenAlex для ваших записей: ' + openalexH.join(", ") + '.' : '') + '</p></div>' +
         '<div class="rating-metric"><dt>Работ</dt><dd>' + nf(s.count) + '</dd>' + (s.undecided ? '<p class="small muted">Ещё не разобрано: ' + nf(s.undecided) + '</p>' : '') + '</div>' +
         '<div class="rating-metric"><dt>Цитирований</dt><dd>' + nf(s.citations) + '</dd></div>' +

@@ -38,6 +38,8 @@ export function initCabinet() {
     // A grant link opened before signing in continues after the login.
     let pendingGrant = "";
     try { pendingGrant = sessionStorage.getItem("core-grant-after-login") || ""; sessionStorage.removeItem("core-grant-after-login"); } catch {}
+    // The h-index sign-up link survives a new tab (e-mail links open one): localStorage, used once.
+    try { if (!pendingGrant && localStorage.getItem("core-science-after-login")) pendingGrant = "#profile/science"; localStorage.removeItem("core-science-after-login"); } catch {}
     let pendingRequest = requestLoginDestination(location.hash);
     try {
       pendingRequest ||= requestLoginDestination(sessionStorage.getItem("core-request-after-login"));
@@ -125,7 +127,7 @@ export function initCabinet() {
       if (hash === "#reset-password") { pages.vResetPassword(); return; }
       if (hash.startsWith("#grant/")) { try { sessionStorage.setItem("core-grant-after-login", hash); } catch {} }
       // The research profile (and the h-index block's sign-up link #register/science) continues there after login.
-      if (hash === "#profile/science" || hash === "#register/science") { try { sessionStorage.setItem("core-grant-after-login", "#profile/science"); } catch {} }
+      if (hash === "#profile/science" || hash === "#register/science") { try { sessionStorage.setItem("core-grant-after-login", "#profile/science"); localStorage.setItem("core-science-after-login", "1"); } catch {} }
       if (requestLoginDestination(hash)) { try { sessionStorage.setItem("core-request-after-login", hash); } catch {} }
       if (/^#(?:login|register)(?:\/|$)/.test(hash)) pages.vLogin(hash.startsWith("#register"));
       else go("#login");

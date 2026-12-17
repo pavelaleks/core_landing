@@ -167,6 +167,14 @@ test("signing in from the research profile or the h-index block returns to the p
   assert.match(cabinet, /hash === "#profile\/science" \|\| hash === "#register\/science"/);
   assert.match(cabinet, /pendingGrant === "#profile\/science"/);
   assert.match(fs.readFileSync(path.join(root, "assets/hindex-widget.js"), "utf8"), /#register\/science/);
+  // A new tab (an e-mail link) loses sessionStorage: the way to the profile and the ORCID live in localStorage.
+  assert.match(cabinet, /localStorage\.setItem\("core-science-after-login"/);
+  assert.match(cabinet, /localStorage\.getItem\("core-science-after-login"\)/);
+  assert.match(fs.readFileSync(path.join(root, "assets/hindex-widget.js"), "utf8"), /localStorage\.setItem\("core-science-orcid"/);
+  const science = fs.readFileSync(path.join(root, "assets/js/pages/science.js"), "utf8");
+  assert.match(science, /localStorage\.getItem\("core-science-orcid"\)/);
+  assert.match(science, /if \(orcid\) form\.requestSubmit\(\)/, "a known ORCID is searched at once");
+  assert.match(fs.readFileSync(path.join(root, "assets/js/pages/auth-account.js"), "utf8"), /href="#profile\/science">Открыть мои работы/);
 });
 
 test("Scopus: documents by ORCID (no name or author search), by Author ID with metrics, keys never in the URL", async () => {

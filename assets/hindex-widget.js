@@ -19,6 +19,8 @@ for (const form of document.querySelectorAll("[data-hindex-form]")) {
     result.textContent = tr("Searching OpenAlex…", "Ищем в OpenAlex…", "OpenAlexʼda qidirilmoqda…");
     try {
       let { candidates } = await searchAuthor(orcidLike(q) ? { orcid: q } : { name: q });
+      // The cabinet picks this ORCID up after sign-up and searches by it at once (another tab is fine).
+      if (orcidLike(q)) { try { localStorage.setItem("core-science-orcid", q.trim().replace(/^https?:\/\/orcid\.org\//, "")); } catch {} }
       /* 014: "Хасанов Самарканд" finds nobody — extra words (a city, a university) break the name search.
          Retry once with the first two words and say so. */
       const words = orcidLike(q) ? [] : q.split(/\s+/).filter(Boolean), shortName = words.slice(0, 2).join(" ");
@@ -31,10 +33,10 @@ for (const form of document.querySelectorAll("[data-hindex-form]")) {
           ? tr("Nobody found. Type the name in Latin letters, as in your papers: surname and initial, without city or university.", "Никого не нашли. Напишите ФИО латиницей, как в статьях: фамилия и инициал, без города и вуза.", "Hech kim topilmadi. Ismni maqolalardagidek lotincha yozing: familiya va bosh harf, shahar va OTMsiz.")
           : tr("Nobody found. Check the ORCID iD or type only the surname and initial, as in your papers, without city or university.", "Никого не нашли. Проверьте ORCID или напишите только фамилию и инициал, как в статьях, без города и вуза.", "Hech kim topilmadi. ORCIDʼni tekshiring yoki faqat familiya va bosh harfni maqolalardagidek yozing, shahar va OTMsiz."))
         : hint + '<ul class="hindex-list">' + candidates.map(c => '<li><b>' + esc(c.name) + '</b>' + (c.institution ? ' · ' + esc(c.institution) : '') +
-            '<span class="hindex-figures"><span>' + esc(tr("works", "работ", "ishlar")) + ': <b>' + Number(c.works_count || 0).toLocaleString("ru-RU") + '</b></span>' +
-            '<span>h-index: <b>' + (c.h_index ?? "—") + '</b></span></span></li>').join("") + '</ul>' +
+            '<span class="hindex-figures"><span>' + esc(tr("works in OpenAlex", "работ в OpenAlex", "OpenAlexʼdagi ishlar")) + ': <b>' + Number(c.works_count || 0).toLocaleString("ru-RU") + '</b></span>' +
+            '<span>' + esc(tr("h-index by OpenAlex", "h-index по OpenAlex", "OpenAlex boʻyicha h-index")) + ': <b>' + (c.h_index ?? "—") + '</b></span></span></li>').join("") + '</ul>' +
           '<p class="small muted">' + esc(H_INDEX_NOTE[lang] || H_INDEX_NOTE.en) + '</p>' +
-          '<p><a class="btn btn-primary btn-sm" href="' + esc(register) + '">' + esc(tr("See the works and papers without your university — free sign-up", "Список работ и статьи без вашего вуза — после бесплатной регистрации", "Ishlar roʻyxati va OTM koʻrsatilmagan maqolalar — bepul roʻyxatdan oʻtgandan keyin")) + '</a></p>';
+          '<p><a class="btn btn-primary btn-sm" href="' + esc(register) + '">' + esc(tr("See your list of works and papers without your university — free sign-up", "Список ваших работ и статьи без вашего вуза — после бесплатной регистрации", "Ishlaringiz roʻyxati va OTM koʻrsatilmagan maqolalar — bepul roʻyxatdan oʻtgandan keyin")) + '</a></p>';
     } catch (error) {
       result.textContent = profileErrorMessage(error, lang);
     } finally { button.disabled = false; }
