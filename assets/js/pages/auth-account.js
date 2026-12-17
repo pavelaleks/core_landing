@@ -4,7 +4,6 @@ import { createProfile, ORGANIZATION_ROLES } from "../api/profiles.js";
 import { organizationName, organizationUrl } from "../api/organizations.js";
 import { databaseMessage } from "../api/query.js";
 import { organizationFields, bindOrganizationFields } from "../ui/organization-fields.js";
-import { renderAccountRatings } from "../ui/account-ratings.js";
 import { universityRegistration, universityRegistrationContinuation } from "../ui/scientist-registration.js";
 import { requestLoginContinuation } from "../url.js";
 import { saveDoiIdentity, orcidValid, normalizeOrcid } from "../api/doi.js";
@@ -134,12 +133,10 @@ export function createAuthAccountPages({ store, auth, view, go, onLogin, getProf
       '<small id="orcidHint">16 цифр с дефисами или ссылка orcid.org. По ORCID мы связываем ваши работы, даже если фамилия пишется по-разному. Бесплатно получить — <a href="https://orcid.org/register" target="_blank" rel="noopener">orcid.org</a>.</small></label>' +
       '<p class="profile-status' + (profile.orcid_confirmed ? ' is-verified' : '') + '" data-orcid-status>' + (profile.orcid ? (profile.orcid_confirmed ? "ORCID подтверждён" : "ORCID ждёт проверки командой CORE") : "ORCID не указан") + '</p>' +
       '<button class="btn btn-ghost btn-sm" type="submit">Сохранить</button><p class="auth-message" role="status" aria-live="polite" data-doi-identity-message></p></form></section>' +
-      '<div id="accountRatings"></div>' +
       '<div class="saved-actions"><a class="btn btn-primary" href="#datasets/new">Добавить продукт</a><a class="btn btn-ghost" href="#datasets">Мои продукты</a><a class="btn btn-ghost btn-sm" href="#password">Изменить пароль</a><a class="btn btn-ghost btn-sm" href="' + esc(store.catalogUrl("ru")) + '">Открыть каталог</a></div>' +
       '<p id="accountMessage" class="auth-message" role="status">' + esc(store.auth.notice || "") + '</p>';
     document.getElementById("refreshProfile").onclick = onProfileSaved;
     store.auth.notice = null;
-    renderAccountRatings(document.getElementById("accountRatings"), user.id);
     const doiForm = document.getElementById("doiIdentityForm");
     doiForm.onsubmit = async event => {
       event.preventDefault();
