@@ -1109,6 +1109,7 @@ window.CORE_UZ = {
 "Заявка попадёт к нужному человеку в команде.": "Ariza jamoadagi kerakli odamga yetib boradi.",
 "Войти": "Kirish",
 "Личный кабинет": "Shaxsiy kabinet",
+"Кабинет вуза": "Universitet kabineti",
 "Дайджесты": "Dayjestlar",
 "Сотрудничество": "Hamkorlik",
 "Научные данные университетов — для новых исследований и сотрудничества.": "Universitetlarning ilmiy maʼlumotlari — yangi tadqiqotlar va hamkorlik uchun.",

@@ -1169,6 +1169,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 
 .nav-links .nav-account-mobile{display:none}
 @media(max-width:1180px){.nav-links .nav-account-mobile{display:inline-flex}}
+@media(max-width:1180px){.nav-cta .nav-uni{display:none}}   /* на узких экранах «Кабинет вуза» — пункт меню */
 
 /* Mobile landing: one composition and one set of responsive rules. */
 @media(max-width:800px){
