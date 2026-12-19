@@ -1,9 +1,8 @@
-/* CORE admin: list and edit requests, users, organizations, datasets.
-   All reads and writes go through admin_list / admin_update in Supabase,
-   which refuse anyone who is not in public.admins. */
+/* CORE admin. Supabase checks the administrator role for reads and writes. */
 import { getSupabaseClient } from "../api/supabase-client.js";
 import { esc } from "../ui/format.js";
 import { adminListDoi, adminReviewDoi, adminDownloadFile, adminCheckZenodo, runDoi, doiUrl } from "../api/doi.js";
+import { mountUniversityAdmin } from "./admin-universities.js";
 
 const STATUS = { new: "Новая", in_progress: "В работе", done: "Закрыта" };
 const PUBLICATION = { draft: "Черновик", published: "Опубликован", unpublished: "Снят" };
@@ -31,6 +30,7 @@ const SECTIONS = {
     columns: [["name", "Название"], ["type", "Тип", v => v === "university" ? "Вуз" : "Компания"], ["country", "Страна"], ["users", "Польз."], ["datasets", "Датасеты"], ["is_verified", "Подтверждена", yes]],
     fields: [["is_verified", "Подтверждена", "bool"], ["name", "Название", "text"], ["name_ru", "Название RU", "text"], ["name_en", "Название EN", "text"], ["name_uz", "Название UZ", "text"], ["type", "Тип", "select", { university: "Вуз", company: "Компания" }], ["country", "Страна (код)", "text"], ["website", "Сайт", "text"]],
   },
+  universities: { title: "Вузы" },
   datasets: {
     title: "Продукты", key: "id",
     columns: [["updated_at", "Обновлён", day], ["product_type", "Тип", v => PRODUCT_TYPE[v] || PRODUCT_TYPE.dataset], ["title", "Название", text], ["organization_name", "Организация"], ["owner_email", "Автор"], ["publication_status", "Статус", v => PUBLICATION[v] || v]],
@@ -183,17 +183,25 @@ function renderTable(name, rows, query) {
   wrap.querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => openEditor(name, rows[+tr.dataset.i]));
 }
 
-async function show(name) {
-  if (!SECTIONS[name]) name = "requests";
+async function show(route) {
+  const [sectionName, subroute = ""] = route.split("/");
+  const name = Object.hasOwn(SECTIONS, sectionName) ? sectionName : "requests";
+  const isUniversities = name === "universities";
   view.innerHTML = '<h1>Админка</h1><nav class="adm-tabs">' + Object.entries(SECTIONS).map(([key, s]) =>
-    '<a href="#' + key + '"' + (key === name ? ' class="on"' : "") + '>' + esc(s.title) + (cache[key] ? '<b>' + cache[key].length + '</b>' : "") + '</a>').join("") +
-    '</nav><input class="adm-search" type="search" placeholder="Поиск" id="admSearch"><div id="admTable"><p class="muted" role="status">Загрузка…</p></div>';
+    '<a href="#' + key + '"' + (key === name ? ' class="on" aria-current="page"' : "") + '>' + esc(s.title) + (cache[key] ? '<b>' + cache[key].length + '</b>' : "") + '</a>').join("") +
+    '</nav>' + (isUniversities ? '<div id="admUniversities"></div>' : '<input class="adm-search" type="search" placeholder="Поиск" id="admSearch"><div id="admTable"><p class="muted" role="status">Загрузка…</p></div>');
+  if (isUniversities) {
+    await mountUniversityAdmin({ root: view.querySelector("#admUniversities"), route: subroute, rpc, client, errorText });
+    return;
+  }
+  const table = view.querySelector("#admTable");
   try {
     cache[name] = cache[name] || await (SECTIONS[name].load ? SECTIONS[name].load() : rpc("admin_list", { section: name }));
+    if (!table.isConnected) return;
     const tab = view.querySelector('.adm-tabs a[href="#' + name + '"]');
     if (tab && !tab.querySelector("b")) tab.insertAdjacentHTML("beforeend", "<b>" + cache[name].length + "</b>");
     if (name === "doi") {
-      document.getElementById("admTable").insertAdjacentHTML("beforebegin", '<p class="small"><button type="button" class="btn btn-ghost btn-sm" id="admZenodoCheck">Проверить связь с Zenodo</button> <span class="muted" id="admZenodoResult">Создаёт и сразу удаляет черновик: DOI не выпускается.</span></p>');
+      table.insertAdjacentHTML("beforebegin", '<p class="small"><button type="button" class="btn btn-ghost btn-sm" id="admZenodoCheck">Проверить связь с Zenodo</button> <span class="muted" id="admZenodoResult">Создаёт и сразу удаляет черновик: DOI не выпускается.</span></p>');
       document.getElementById("admZenodoCheck").onclick = async event => {
         const output = document.getElementById("admZenodoResult");
         event.currentTarget.disabled = true; output.textContent = "Проверяем…";
@@ -209,7 +217,7 @@ async function show(name) {
     search.oninput = () => renderTable(name, cache[name], search.value);
     renderTable(name, cache[name], "");
   } catch (error) {
-    document.getElementById("admTable").innerHTML = '<p class="err" role="alert">' + esc(errorText(error)) + '</p>';
+    table.innerHTML = '<p class="err" role="alert">' + esc(errorText(error)) + '</p>';
   }
 }
 

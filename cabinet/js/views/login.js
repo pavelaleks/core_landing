@@ -6,7 +6,7 @@ const DEMO = [
   ['algebra@core.test', 'кафедра, отчёт в работе'], ['tahlil@core.test', 'кафедра, отчёт отправлен'], ['rektor@core.test', 'руководство'],
 ];
 
-export function loginView({ onDone }) {
+export function loginView({ onDone, invitationError = '' }) {
   const email = h('input', { class: 'inp', type: 'email', autocomplete: 'username', required: true, id: 'l-email' });
   const pass = h('input', { class: 'inp', type: 'password', autocomplete: 'current-password', required: true, id: 'l-pass' });
   const err = h('div', { class: 'err', role: 'alert' });
@@ -17,6 +17,7 @@ export function loginView({ onDone }) {
       catch (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = 'Войти'; }
     } },
     h('div', null, h('h1', null, 'Вход в кабинет'), h('p', { class: 'muted', style: { margin: 0 } }, 'Научная отчётность кафедр и вуза')),
+    invitationError ? h('p', { class: 'err', role: 'alert' }, invitationError) : null,
     h('div', { class: 'fld' }, h('label', { for: 'l-email' }, 'Рабочая почта'), email),
     h('div', { class: 'fld' }, h('label', { for: 'l-pass' }, 'Пароль'), pass),
     err, btn,

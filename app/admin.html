@@ -30,6 +30,20 @@ dialog.adm-dialog::backdrop{background:rgba(0,0,0,.35)}
 .adm-dialog label.check{display:flex;align-items:center;gap:8px;color:var(--text)}
 .adm-dialog pre{font:12.5px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word;background:var(--surface);padding:10px;border-radius:8px;max-height:260px;overflow:auto}
 .adm-actions{display:flex;gap:8px;justify-content:flex-end}
+.adm-university-toolbar,.adm-university-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.adm-university-toolbar{justify-content:space-between;margin-bottom:12px}
+.adm-university-toolbar h2{margin:0}
+.adm-university-search{display:grid;gap:4px;max-width:420px;color:var(--muted);font-size:14px}
+.adm-university-search .adm-search{width:100%;margin-bottom:0}
+.adm-university-table tbody tr{cursor:auto}
+.adm-university-section{border-top:1px solid var(--line);margin-top:24px;padding-top:16px}
+.adm-university-form{display:grid;gap:10px;max-width:550px;margin:12px 0}
+.adm-university-form label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.adm-university-form :is(input,textarea,select){width:100%;min-width:0;font:inherit;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;background:var(--surface);color:var(--text)}
+.adm-university-form p{margin:0}
+.adm-university-form p:empty{display:none}
+.adm-orcid-preview{margin:0;padding-left:22px;max-height:18rem;overflow:auto;overflow-wrap:anywhere}
+.adm-university-actions [hidden]{display:none}
 </style>
 </head>
 <body class="mvp">
