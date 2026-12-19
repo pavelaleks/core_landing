@@ -1,14 +1,16 @@
 -- CORE · кабинет вуза · стартовое наполнение для боевой базы: СамГУ без людей и цифр.
--- Применять после 0001–0003 в SQL-редакторе Supabase. Повторный запуск безопасен.
+-- Применять после 20261222000300_university_onboarding.sql и загрузки справочника CORE.
 -- Что внутри: вуз, справочник подразделений (52 действующие кафедры + 20 архивных с датой
 -- закрытия; черновик, научный отдел ещё не подтвердил) и первый администратор.
 -- Кампанию 2026 открывает научный отдел кнопкой на доске кабинета.
 -- Чего нет: справочника шифров специальностей ВАК — без него не заполнить реестр соискателей.
 set search_path = cab, public;
 
-insert into orgs(id, name, short_name, kind)
-values ('10000000-0000-0000-0000-000000000001', 'Шароф Рашидов номидаги Самарқанд давлат университети', 'СамДУ', 'state')
-on conflict (id) do nothing;
+insert into orgs(id, name, short_name, kind, organization_id)
+values ('10000000-0000-0000-0000-000000000001', 'Шароф Рашидов номидаги Самарқанд давлат университети', 'СамДУ', 'state',
+        (select id from public.organizations where id = 'UNI-UZ-0138' and type = 'university'))
+on conflict (id) do update set organization_id = coalesce(orgs.organization_id, excluded.organization_id)
+where orgs.organization_id is null and excluded.organization_id is not null;
 
 -- Справочник подразделений СамГУ (черновик для подтверждения научным отделом)
 -- id стабильные: uuid5(org|code); повторный запуск обновляет записи

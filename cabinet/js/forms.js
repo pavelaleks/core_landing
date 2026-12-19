@@ -4,11 +4,20 @@ import { h, typeahead } from './ui.js';
 import { rpc } from './api.js';
 import { O, label } from './entities.js';
 
+const profileFields = ['birth_year', 'sex', 'degree', 'academic_title', 'h_index', 'scopus_author_id', 'orcid'];
+const profileLabels = { shared: 'общая карточка', foreign: 'данные ведёт другой вуз' };
+const profileHints = {
+  local: 'Изменения ФИО и года рождения обновят карточку во всех реестрах вуза.',
+  shared: 'ФИО общей карточки меняет администратор CORE. Карточку можно привязать к отчёту.',
+  foreign: 'Личные данные ведёт другой вуз. Для этой формы выберите карточку своего вуза.',
+};
+
 const peopleSearch = ctx => async q => {
   const list = await rpc('cab_people', { p_org: ctx.orgId, p_q: q, p_unit: ctx.unit }).catch(() => []);
   return list.map(p => ({
     label: p.full_name, value: p,
-    sub: [p.birth_year, p.unit_name, p.degree && p.degree !== 'none' ? label(O.degree, p.degree) : null].filter(Boolean).join(' · '),
+    sub: [p.orcid, p.birth_year, p.unit_name, p.degree && p.degree !== 'none' ? label(O.degree, p.degree) : null,
+      profileLabels[p.report_profile]].filter(Boolean).join(' · '),
   }));
 };
 
@@ -37,6 +46,8 @@ export function buildForm(def, row, ctx) {
   const extra = {};           // сложные поля: k → { collect, validate }
   const msgs = {};
   const root = h('div');
+  let applyPerson;
+  let reportProfile = row.report_profile;
   let fset = null, frow = null;
   const newGroup = title => {
     fset = h('fieldset', { class: 'fset' }, title ? h('legend', null, title) : null);
@@ -64,7 +75,7 @@ export function buildForm(def, row, ctx) {
   for (const f of def.fields) {
     if (f.group !== undefined) { newGroup(f.group); continue; }
     if (f.t === 'person') { personBlock(f); continue; }
-    if (['birth_year', 'sex', 'degree', 'academic_title', 'h_index', 'scopus_author_id', 'orcid'].includes(f.k) && inputs[f.k]) continue;
+    if (profileFields.includes(f.k) && inputs[f.k]) continue;
     let el;
     switch (f.t) {
       case 'textarea': el = h('textarea', { class: 'inp', rows: 3, value: state[f.k] ?? '' }); break;
@@ -107,19 +118,31 @@ export function buildForm(def, row, ctx) {
       linked.replaceChildren();
       if (!state.person_id) return;
       linked.append(h('div', { class: 'linked' },
-        h('span', null, 'Карточка из базы вуза: изменения ФИО и года рождения обновят её во всех реестрах'),
-        ro ? null : h('button', { type: 'button', class: 'btn ghost sm', onclick: () => { state.person_id = null; showLinked(); } }, 'Отвязать')));
+        h('span', null, profileHints[reportProfile] || 'Карточка человека связана с этой записью реестра.'),
+        ro ? null : h('button', { type: 'button', class: 'btn ghost sm', onclick: () => {
+          state.person_id = null;
+          reportProfile = null;
+          showLinked();
+          validateField({ k: 'full_name', req: true, l: 'ФИО' }, true);
+        } }, 'Отвязать')));
     };
     const box = fld({ ...f, k: 'full_name' }, h('div', { style: { position: 'relative' } }, name), state.person_id ? null : 'Если человек уже есть в базе вуза (например, совместитель), выберите его из списка');
     box.append(linked);
     showLinked();
     name.disabled = ro;
-    if (!ro) typeahead({ input: name, search: peopleSearch(ctx), onPick: it => {
-      const p = it.value;
-      state.person_id = p.id; name.value = p.full_name;
-      for (const k of ['birth_year', 'sex', 'degree']) if (inputs[k] && p[k] != null) inputs[k].value = p[k];
-      showLinked(); validateField({ k: 'full_name', req: true, l: 'ФИО' }, true);
-    } });
+    applyPerson = person => {
+      state.person_id = person.id;
+      reportProfile = person.report_profile;
+      name.value = person.full_name ?? '';
+      for (const k of profileFields) {
+        const el = inputs[k];
+        if (!el || (k === 'degree' && !f.fields.includes(k))) continue;
+        el.value = person[k] ?? (k === 'degree' ? 'none' : '');
+      }
+      showLinked();
+      validateField({ k: 'full_name', req: true, l: 'ФИО' }, true);
+    };
+    if (!ro) typeahead({ input: name, search: peopleSearch(ctx), onPick: it => applyPerson(it.value) });
     name.addEventListener('blur', () => validateField({ k: 'full_name', req: true, l: 'ФИО' }, true));
     // поля человека — сразу после ФИО, в порядке из описания
     for (const k of f.fields) {
@@ -238,13 +261,9 @@ export function buildForm(def, row, ctx) {
     el.addEventListener('change', () => {
       const c = (ctx.candidates || []).find(x => x.id === el.value);
       if (!c) return;
-      state.person_id = c.person_id;
-      inputs.full_name.value = c.full_name;
-      if (inputs.birth_year) inputs.birth_year.value = c.birth_year ?? '';
-      if (inputs.sex) inputs.sex.value = c.sex ?? '';
+      applyPerson({ ...c, id: c.person_id });
       if (inputs.degree) inputs.degree.value = c.degree;
       if (inputs.specialty_code) inputs.specialty_code.value = c.specialty_code ?? '';
-      inputs.full_name.dispatchEvent(new Event('blur'));
     });
     fld(f, el);
   }
@@ -276,7 +295,8 @@ export function buildForm(def, row, ctx) {
     const v = cur[f.k];
     let res = null;
     const empty = v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length);
-    if (extra[f.k]?.validate) res = extra[f.k].validate();
+    if (f.k === 'full_name' && state.person_id && reportProfile === 'foreign') res = { err: profileHints.foreign };
+    else if (extra[f.k]?.validate) res = extra[f.k].validate();
     else if (f.req && empty) res = { err: 'Обязательное поле' };
     else if (!empty && (f.t === 'int' || f.t === 'num')) {
       const n = Number(String(v).replace(',', '.').replace(/\s/g, ''));

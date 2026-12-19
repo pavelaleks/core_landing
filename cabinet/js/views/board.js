@@ -118,8 +118,8 @@ export async function membersView() {
       h('tbody', null, list.map(m => h('tr', { class: 'ro' },
         h('td', null, m.email), h('td', null, ROLE[m.role]), h('td', null, m.unit_name || 'весь вуз'),
         h('td', { class: 'r' }, h('button', { class: 'btn ghost sm', onclick: async () => {
-          const ok = await confirmDialog({ title: 'Отозвать доступ?', text: `${m.email} потеряет роль «${ROLE[m.role]}»${m.unit_name ? ` (${m.unit_name})` : ''}.`, ok: 'Отозвать', danger: true });
+          const ok = await confirmDialog({ title: 'Отозвать роль?', text: `${m.email} потеряет роль «${ROLE[m.role]}»${m.unit_name ? ` (${m.unit_name})` : ''}.`, ok: 'Отозвать', danger: true });
           if (!ok) return;
-          try { await busy(rpc('cab_member_remove', { p_member: m.id })); toast('Доступ отозван'); reload(); } catch (e) { toast(e.message, 'bad'); }
+          try { await busy(rpc('cab_member_remove', { p_member: m.id })); toast('Роль отозвана'); reload(); } catch (e) { toast(e.message, 'bad'); }
         } }, 'Отозвать')))))))));
 }

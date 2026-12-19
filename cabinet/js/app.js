@@ -11,6 +11,7 @@ export const S = {
   counts: null,            // счётчики текущей кафедры для меню
 };
 const app = document.getElementById('app');
+const roleKey = 'core-cabinet-role';
 
 // ---------------------------------------------------------------- маршруты
 // #/u/<unit>/<year>[/<раздел>][?open=<id>]  #/board/<unit>/<year>  #/members  #/login
@@ -24,18 +25,43 @@ function parse() {
 }
 
 async function boot() {
+  const hash = location.hash;
+  if (/^#\/?invite(?:\/|\?|$)/i.test(hash)) {
+    // Keep the one-time token out of the address bar and history before the first request.
+    history.replaceState(history.state, '', '#/login');
+    try { await acceptInvitation(hash); }
+    catch { showLogin('Не удалось принять приглашение. Проверьте ссылку из письма или попросите CORE отправить новую.'); }
+    return;
+  }
   const s = await session();
-  if (!s) return route();
-  await loadMe();
-  route();
+  if (s) await loadMe();
+  return route();
 }
 
-async function loadMe() {
+async function acceptInvitation(hash) {
+  const match = /^#\/?invite\/([\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})\/(invite|signup|magiclink|email)\/([\w-]{32,256})$/i.exec(hash);
+  if (!match) throw new Error('Invalid invitation');
+  const [, memberId, type, tokenHash] = match;
+  const { data, error } = await sb.auth.verifyOtp({ type: type.toLowerCase(), token_hash: tokenHash });
+  if (error || !data?.session) throw new Error('Invalid invitation session');
+  const membershipId = await rpc('cab_accept_invitation', { p_member: memberId });
+  if (typeof membershipId !== 'string' || membershipId !== memberId.toLowerCase()) throw new Error('Invalid membership');
+  await loadMe(membershipId);
+  localStorage.setItem(roleKey, membershipId);
+  location.replace(homePath());
+}
+
+async function loadMe(preferredMembership) {
   S.me = await busy(rpc('cab_me'));
   const ms = S.me.memberships;
+  const saved = localStorage.getItem(roleKey);
+  const selected = ms.find(m => m.membership_id && m.membership_id === (preferredMembership || saved));
+  if (preferredMembership && !selected) throw new Error('Membership not found');
   if (!ms.length) { S.role = null; return; }
-  const saved = Number(localStorage.getItem('core-cabinet-role') || 0);
-  S.role = ms[saved] || ms[0];
+  const legacyIndex = /^\d+$/.test(saved || '') ? Number(saved) : 0;
+  const next = selected || ms[legacyIndex] || ms[0];
+  if (S.role?.org_id !== next.org_id) { S.year = null; S.counts = null; }
+  S.role = next;
   const ctx = await busy(rpc('cab_org', { p_org: S.role.org_id }));
   S.org = ctx.org;
   S.units = ctx.units;
@@ -51,13 +77,23 @@ export function homePath() {
   return `#/board/${S.role.unit_id}/${S.year}`;
 }
 
+function showLogin(invitationError = '') {
+  S.me = null;
+  render(loginView({ invitationError, onDone: async () => {
+    await loadMe();
+    const to = homePath();
+    if (location.hash !== to) location.hash = to;
+    else await route();
+  } }), { bare: true });
+}
+
 async function route() {
   closeLayer();
   const { parts, query } = parse();
   const s = await session();
-  if (!s) { S.me = null; return render(loginView({ onDone: async () => { await loadMe(); const to = homePath(); if (location.hash !== to) location.hash = to; else route(); } }), { bare: true }); }
+  if (!s) return showLogin();
   if (!S.me) await loadMe();
-  if (!S.role) return render(noRole(), {});
+  if (!S.role) return render(noRole(), { bare: true });
   if (!parts.length || parts[0] === 'login') { location.replace(homePath()); return; }
   try {
     if (parts[0] === 'u' && parts[1]) {
@@ -89,10 +125,10 @@ function topbar() {
   const pop = h('div', { class: 'pop', hidden: true },
     h('div', { class: 'who' }, S.me?.email),
     ms.length > 1 ? [h('div', { class: 'sep' }), ...ms.map((m, i) => h('button', {
-      class: m === S.role ? 'on' : '', onclick: async () => { localStorage.setItem('core-cabinet-role', i); S.role = m; S.me = null; await loadMe(); location.hash = homePath(); route(); },
+      class: m === S.role ? 'on' : '', onclick: async () => { localStorage.setItem(roleKey, m.membership_id || i); S.me = null; await loadMe(); location.hash = homePath(); route(); },
     }, `${ROLE[m.role]} · ${m.unit_name}`))] : null,
     h('div', { class: 'sep' }),
-    h('button', { onclick: async () => { await signOut(); S.me = null; localStorage.removeItem('core-cabinet-role'); location.hash = '#/login'; route(); } }, 'Выйти'));
+    h('button', { onclick: async () => { await signOut(); S.me = null; localStorage.removeItem(roleKey); location.hash = '#/login'; route(); } }, 'Выйти'));
   const btn = h('button', { class: 'userbtn', 'aria-haspopup': 'menu', onclick: e => { e.stopPropagation(); pop.hidden = !pop.hidden; } },
     h('span', { class: 'avatar' }, initials), h('span', { class: 'small' }, ROLE[S.role?.role] || ''));
   document.addEventListener('click', () => { pop.hidden = true; });
