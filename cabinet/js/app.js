@@ -13,6 +13,9 @@ export const S = {
 };
 const app = document.getElementById('app');
 const roleKey = 'core-cabinet-role';
+// Архив в меню — только в локальной базе показа. На сайте включить (true), когда данные архива
+// загружены в рабочую базу: пустой архив читается как «кафедры ничего не сдали».
+const SHOW_ARCHIVE = Boolean(CONFIG.dev);
 
 // ---------------------------------------------------------------- маршруты
 // #/u/<unit>/<year>[/<раздел>][?open=<id>]  #/board/<unit>/<year>  #/members  #/login
@@ -170,8 +173,10 @@ function sidebar(where) {
   if (wide) {
     nav.push(h('div', { class: 'nav-h' }, role === 'head' ? 'Факультет' : 'Вуз'));
     nav.push(link(`#/board/${S.role.unit_id}/${S.year}`, 'Кампания отчётов', where.board === S.role.unit_id));
-    nav.push(link(archivePath(S.role.unit_id, ARCHIVE_YEAR), 'Архив 2021–2025', where.archive));
-    nav.push(link(archivePubsPath(S.role.unit_id, ARCHIVE_YEAR), 'Публикации (OpenAlex)', where.pubs));
+    if (SHOW_ARCHIVE) {
+      nav.push(link(archivePath(S.role.unit_id, ARCHIVE_YEAR), 'Архив 2021–2025', where.archive));
+      nav.push(link(archivePubsPath(S.role.unit_id, ARCHIVE_YEAR), 'Публикации (OpenAlex)', where.pubs));
+    }
     if (['science', 'core_admin'].includes(role)) nav.push(link('#/members', 'Доступ сотрудников', where.members));
   }
   if (where.unit) {
@@ -189,7 +194,7 @@ function sidebar(where) {
     nav.push(h('div', { class: 'nav-h' }, 'Сдача'));
     nav.push(link(unitPath(where.unit, where.year, 'checks'), 'Проверка и отправка', where.part === 'checks', null, c?.errors ? 'e' : null));
   }
-  if (role === 'kafedra') {
+  if (SHOW_ARCHIVE && role === 'kafedra') {
     nav.push(h('div', { class: 'nav-h' }, 'Архив'));
     nav.push(link(archiveUnitPath(S.role.unit_id, ARCHIVE_YEAR), 'Отчёты 2021–2025', where.archive));
   }
