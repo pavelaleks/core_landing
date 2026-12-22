@@ -202,7 +202,9 @@
   var layers = { unis: true, med: true };
   var mapPts = [];
   function drawMap(progress) {
-    if (!canvas) return;
+    // Hidden unless the 3D scene is unavailable; geo data arrives with graph-loader.js.
+    if (!canvas || !canvas.clientWidth) return;
+    G = window.CORE_GEO || {};
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var cw = canvas.clientWidth || 720, ch = cw * 460 / 720;
     canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
@@ -288,7 +290,9 @@
     };
     var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     var startMap = function () { if (reduce) drawMap(1); else requestAnimationFrame(animate); };
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(startMap); else startMap();
+    window.addEventListener("core:graph-ready", function () {
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(startMap); else startMap();
+    });
     var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { drawMap(1); }, 120); });
     listeners.push(function () { drawMap(1); });
     $$(".chip[data-layer]").forEach(function (b) {
@@ -320,8 +324,8 @@
   }
 
   /* ---------------- graph footer stats ---------------- */
-  var GR = window.CORE_GRAPH;
   function g3Foot() {
+    var GR = window.CORE_GRAPH;
     var el = $("#g3Foot"); if (!el || !GR) return;
     var cells = [
       [GR.unis.length, T("universities on the map", "вузов на карте")],
@@ -333,6 +337,7 @@
     el.innerHTML = cells.map(function (c) { return "<div><b>" + nf(c[0]) + "</b>" + c[1] + "</div>"; }).join("");
   }
   listeners.push(g3Foot);
+  window.addEventListener("core:graph-data", g3Foot);
 
   /* ---------------- annotation layers ---------------- */
   var anno = $("#anno");

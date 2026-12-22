@@ -106,7 +106,7 @@ python3 -I tools/build_graph.py <capubs>/data/ca_publications.sqlite <core-hub>/
 
 ## 3D-граф (CORE Graph)
 
-`assets/graph3d.js` — сцена на three.js (подключается с jsDelivr через importmap). Слои: места → знания → соавторство → датасеты → мир. Без WebGL показывается 2D-карта.
+`assets/graph3d.js` — сцена на three.js (лежит в `assets/vendor/three-0.169.0/`; граф и карту загружает `assets/graph-loader.js`, когда до них долистали). Слои: места → знания → соавторство → датасеты → мир. Без WebGL показывается 2D-карта.
 Прямая ссылка на подграф вуза: `?uni=UNI-UZ-0138`. Её можно отправить вузу перед встречей.
 
 В `data.js` нет имён авторов и контактов физических лиц. Атрибуция: © участники OpenStreetMap (ODbL), OpenAlex/ROR/Wikidata (CC0).

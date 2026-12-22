@@ -18,9 +18,6 @@
 <meta name="theme-color" content="#faf7f2">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body data-page="developers">
@@ -489,13 +486,10 @@ curl …/api/v0/datasets/<span class="s">universities</span>/croissant.json</cod
 <script src="assets/config.js"></script>
 <script src="assets/i18n-uz.js"></script>
 <script src="assets/i18n-topics.js"></script>
-<script src="assets/geo.js"></script>
 <script src="assets/data.js"></script>
-<script src="assets/graph.js"></script>
 <script src="assets/account-store.js"></script>
 <script src="assets/app.js"></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
-<script type="module" src="assets/graph3d.js"></script>
+<script src="assets/graph-loader.js" data-geo-src="assets/geo.js" data-graph-src="assets/graph.js" data-scene-src="assets/graph3d.js"></script>
 <script src="assets/vendor/supabase-2.119.2.js"></script>
 <script type="module" src="assets/account-session.js"></script>
 </body>

@@ -1,7 +1,7 @@
 /* CORE Graph — geo-anchored 3D knowledge graph (three.js) */
-import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+import * as THREE from "./vendor/three-0.169.0/three.module.min.js";
+import { OrbitControls } from "./vendor/three-0.169.0/OrbitControls.js";
+import { CSS2DRenderer, CSS2DObject } from "./vendor/three-0.169.0/CSS2DRenderer.js";
 
 const GD = window.CORE_GRAPH, D = window.CORE_DATA || {}, GEO = window.CORE_GEO || {};
 const stage = document.getElementById("graph3d");
