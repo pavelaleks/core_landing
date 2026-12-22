@@ -5,6 +5,7 @@ import { ENTITIES, ENTITY_ORDER } from './entities.js';
 import { loginView } from './views/login.js';
 import { overviewView, registryView, metricsView, checksView } from './views/unit.js';
 import { boardView, membersView } from './views/board.js';
+import { archiveBoardView, archiveUnitView, archivePubsView, archivePath, archivePubsPath, archiveUnitPath, ARCHIVE_YEAR } from './views/archive.js';
 
 export const S = {
   me: null, role: null, org: null, units: [], unitsById: {}, year: null,
@@ -15,6 +16,7 @@ const roleKey = 'core-cabinet-role';
 
 // ---------------------------------------------------------------- маршруты
 // #/u/<unit>/<year>[/<раздел>][?open=<id>]  #/board/<unit>/<year>  #/members  #/login
+// #/archive/<вуз или факультет>/<year>  #/archive-u/<кафедра>/<year>[?form=<форма>]  #/archive-pubs/<вуз>/<year>[?kind=]
 export const go = path => { location.hash = path; };
 export const unitPath = (unit, year, part) => `#/u/${unit}/${year}${part ? '/' + part : ''}`;
 
@@ -112,6 +114,18 @@ async function route() {
       return render(await boardView({ unit: parts[1], year: S.year, query }), { board: parts[1], year: S.year });
     }
     if (parts[0] === 'members') return render(await membersView(), { members: true });
+    if (parts[0] === 'archive' && parts[1]) {
+      const year = Number(parts[2]) || ARCHIVE_YEAR;
+      return render(await archiveBoardView({ scope: parts[1], year }), { archive: true });
+    }
+    if (parts[0] === 'archive-pubs' && parts[1]) {
+      const year = Number(parts[2]) || ARCHIVE_YEAR;
+      return render(await archivePubsView({ scope: parts[1], year, query }), { pubs: true });
+    }
+    if (parts[0] === 'archive-u' && parts[1]) {
+      const year = Number(parts[2]) || ARCHIVE_YEAR;
+      return render(await archiveUnitView({ unit: parts[1], year, query }), { archive: true });
+    }
     render(notFound(), {});
   } catch (e) {
     render(h('div', { class: 'page' }, h('div', { class: 'banner bad' }, h('div', null, h('div', { class: 't' }, 'Не удалось открыть страницу'), h('p', null, e.message)))), {});
@@ -144,7 +158,7 @@ function topbar() {
     h('a', { class: 'brand', href: homePath() }, h('b', null, 'CORE'), h('span', null, 'Кабинет вуза')),
     h('span', { class: 'org' }, S.org?.name || ''),
     h('span', { class: 'sp' }),
-    CONFIG.dev ? h('span', { class: 'dev-badge', title: 'Локальная база с вымышленными данными' }, 'демо-данные') : null,
+    CONFIG.dev ? h('span', { class: 'dev-badge', title: 'База на этом компьютере, не на сервере coredata.uz' }, 'локальная база') : null,
     ysel,
     h('div', { class: 'menu' }, btn, pop));
 }
@@ -156,6 +170,8 @@ function sidebar(where) {
   if (wide) {
     nav.push(h('div', { class: 'nav-h' }, role === 'head' ? 'Факультет' : 'Вуз'));
     nav.push(link(`#/board/${S.role.unit_id}/${S.year}`, 'Кампания отчётов', where.board === S.role.unit_id));
+    nav.push(link(archivePath(S.role.unit_id, ARCHIVE_YEAR), 'Архив 2021–2025', where.archive));
+    nav.push(link(archivePubsPath(S.role.unit_id, ARCHIVE_YEAR), 'Публикации (OpenAlex)', where.pubs));
     if (['science', 'core_admin'].includes(role)) nav.push(link('#/members', 'Доступ сотрудников', where.members));
   }
   if (where.unit) {
@@ -172,6 +188,10 @@ function sidebar(where) {
     nav.push(link(unitPath(where.unit, where.year, 'metrics'), 'Показатели', where.part === 'metrics', c ? `${c.data.metrics}/${c.data.metrics_total}` : null));
     nav.push(h('div', { class: 'nav-h' }, 'Сдача'));
     nav.push(link(unitPath(where.unit, where.year, 'checks'), 'Проверка и отправка', where.part === 'checks', null, c?.errors ? 'e' : null));
+  }
+  if (role === 'kafedra') {
+    nav.push(h('div', { class: 'nav-h' }, 'Архив'));
+    nav.push(link(archiveUnitPath(S.role.unit_id, ARCHIVE_YEAR), 'Отчёты 2021–2025', where.archive));
   }
   return h('nav', { class: 'side nav', 'aria-label': 'Разделы' }, nav);
 }

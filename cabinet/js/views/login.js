@@ -32,7 +32,7 @@ export function loginView({ onDone, invitationError = '' }) {
         h('span', null, 'Вход — аккаунтом coredata.uz. Нет аккаунта? ', h('a', { href: '../app/index.html#register' }, 'Зарегистрируйтесь'),
           ', затем попросите научный отдел вуза открыть доступ.')),
     CONFIG.dev ? h('div', { class: 'devbox' },
-      h('b', null, 'Локальная демо-база. '), 'Пароль у всех — из dev/gateway.py. Войти как: ',
+      h('b', null, 'Локальная база. '), 'Пароль у всех — из dev/gateway.py. Войти как: ',
       DEMO.map(([e, l], i) => [i ? ', ' : '', h('button', { type: 'button', onclick: () => { email.value = e; pass.focus(); } }, l)])) : null);
   return h('div', { class: 'login' },
     h('section', { class: 'art' },
